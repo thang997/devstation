@@ -1,13 +1,13 @@
 {
   "name": "devstation",
   "private": true,
-  "version": "0.8.6",
+  "version": "0.8.7",
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "test": "vitest run",
+    "test": "vitest run --root .",
     "tauri": "tauri",
     "app:dev": "tauri dev",
     "app:build": "tauri build",

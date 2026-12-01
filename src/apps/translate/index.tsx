@@ -1,5 +1,5 @@
 import { memo, useEffect, useState } from "react";
-import { ArrowLeftRight, Check, ExternalLink, FlaskConical, Globe, KeyRound, Languages, Save, ShieldAlert, Trash2, TriangleAlert, X } from "lucide-react";
+import { ArrowLeftRight, Check, ExternalLink, FlaskConical, Globe, KeyRound, Languages, Save, ShieldAlert, Trash2, TriangleAlert, X, Info } from "lucide-react";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { AppModule } from "../types";
 import { Picker } from "../../shell/Picker";
@@ -10,7 +10,7 @@ import { t, useT } from "../../store/lang";
 /* Web Translate: nhập link → mở trang thật trong cửa sổ riêng (`webtr-<n>`, Rust `webtr.rs`) và dịch chữ trên trang
  * theo thời gian thực (script `webtr_inject.js`). Trang ngoài chỉ gọi được lệnh dịch; khoá API ở keyring. */
 
-type Provider = "google" | "google-cloud" | "deepl";
+type Provider = "google" | "deepl";
 interface Cfg { provider: Provider; from: string; to: string }
 
 const CFG_KEY = "devstation.webtr.cfg";
@@ -36,7 +36,8 @@ const langShort = (id: string) => langLabel(id).replace(/\s*\([^)]*\)$/, "");
 const readCfg = (): Cfg => {
   try {
     const c = JSON.parse(localStorage.getItem(CFG_KEY) ?? "{}");
-    return { provider: c.provider ?? "google", from: c.from ?? "auto", to: c.to ?? "vi" };
+    // "google-cloud" (đã bỏ) → Google miễn phí.
+    return { provider: c.provider === "deepl" ? "deepl" : "google", from: c.from ?? "auto", to: c.to ?? "vi" };
   } catch { return { provider: "google", from: "auto", to: "vi" }; }
 };
 /** Thêm https:// khi người dùng gõ thiếu scheme (vd "example.com"). */
@@ -152,7 +153,6 @@ function TranslateView() {
 
   const providers: { id: Provider; label: string }[] = [
     { id: "google", label: tr("webtr.providerGoogle") },
-    { id: "google-cloud", label: tr("webtr.providerGoogleCloud") },
     { id: "deepl", label: tr("webtr.providerDeepl") },
   ];
 
@@ -208,6 +208,7 @@ function TranslateView() {
         </div>
 
         {cfg.provider === "google" && <div className="webtr-msg webtr-warn"><TriangleAlert />{tr("webtr.googleFreeHint")}</div>}
+        {cfg.provider !== "google" && <div className="webtr-msg"><Info />{tr("webtr.fallbackHint")}</div>}
         {needKey && (
           <div className="field">
             <span className="field-cap">API key</span>

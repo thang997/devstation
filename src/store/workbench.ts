@@ -77,7 +77,7 @@ const ownerOf = (apps: Record<AppId, AppState>, tabId: string) =>
 export const useWorkbench = create<WorkbenchState>((set) => ({
   activeApp: null,
   mounted: [],
-  apps: { git: freshApp("git"), http: freshApp("http"), ssh: freshApp("ssh"), tools: freshApp("tools"), db: freshApp("db"), redis: freshApp("redis"), registry: freshApp("registry"), translate: freshApp("translate"), pdf: freshApp("pdf"), editor: freshApp("editor") },
+  apps: { git: freshApp("git"), http: freshApp("http"), ssh: freshApp("ssh"), tools: freshApp("tools"), db: freshApp("db"), redis: freshApp("redis"), registry: freshApp("registry"), translate: freshApp("translate"), pdf: freshApp("pdf"), editor: freshApp("editor"), vtrans: freshApp("vtrans"), settings: freshApp("settings") },
   panelOpen: false,
   launcherOpen: false,
   logs: [],

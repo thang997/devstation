@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import type { AppId, AppManifest, AppModule } from "./types";
-import { Container, FileCode2, FileText, GitBranch, Languages, Send, SquareTerminal, Wrench, Zap, type LucideIcon } from "lucide-react";
+import { Captions, Container, Settings2, FileCode2, FileText, GitBranch, Languages, Send, SquareTerminal, Wrench, Zap, type LucideIcon } from "lucide-react";
 import { DbIcon } from "../shell/icons";
 
 /** Icon app trong launcher / status bar: SVG lucide, mỗi app một màu (`.app-ic` cỡ theo chỗ dùng). */
@@ -73,6 +73,18 @@ export const APPS: AppManifest[] = [
     description: "Text editor: syntax colors, format JSON/XML/JS, Base64/URL/JWT decode, keeps unsaved tabs",
     keywords: "editor notepad notepad++ soan thao text txt json xml js format lam dep base64 decode van ban",
     load: () => import("./editor"),
+  },
+  {
+    id: "vtrans", title: "Video Translate", icon: "", iconNode: ic(Captions, "#db61a2"),
+    description: "Video link or file → translated subtitles burned into the video (offline speech recognition)",
+    keywords: "video phu de subtitle dich translate youtube tiktok speech to text giong noi vosk srt yt-dlp",
+    load: () => import("./vtrans"),
+  },
+  {
+    id: "settings", title: "Settings", icon: "", iconNode: ic(Settings2, "#8b949e"),
+    description: "Shared settings: theme, language, translation API keys (DeepL…), AI provider keys",
+    keywords: "cai dat setting config cau hinh api key deepl gemini deepseek groq openrouter ai agent theme ngon ngu",
+    load: () => import("./settings"),
   },
 ];
 

@@ -235,6 +235,8 @@ function RepoView({ tab }: { tab: Tab }) {
   /** Số commit đang nạp trong History (tăng HISTORY_PAGE mỗi lần "Load more"); ref để refresh không đổi identity. */
   const histLimit = useRef(HISTORY_PAGE);
   const [histMore, setHistMore] = useState(false);
+  /** Lượt nạp lịch sử đầu tiên đã xong (repo lớn: `git log` về sau status vài giây → trước đó hiện Loading, không phải danh sách trống). */
+  const [histLoaded, setHistLoaded] = useState(false);
   const [selected, setSelected] = useState<Selected>(null);
   const [diff, setDiff] = useState("");
   /** Ô commit (message nằm trong CommitBox). */
@@ -283,7 +285,7 @@ function RepoView({ tab }: { tab: Tab }) {
     await Promise.all([
       traceStep(path, "status", git.status(path)).then((s) => { setStatus(s); setSummaryFrom(path, s); }, fail),
       traceStep(path, "branches", git.branches(path)).then(setBranches, fail),
-      traceStep(path, `log -n${limit}`, git.log(path, limit)).then((h) => { setHistory(h); setHistMore(h.length >= limit); }, fail),
+      traceStep(path, `log -n${limit}`, git.log(path, limit)).then((h) => { setHistory(h); setHistMore(h.length >= limit); }, fail).finally(() => setHistLoaded(true)),
       traceStep(path, "headPushed", git.headPushed(path)).then(setHeadPushed, fail),
     ]);
     traceDone(path, "refresh", t0);
@@ -967,10 +969,10 @@ function RepoView({ tab }: { tab: Tab }) {
 
       <Splitter axis="y" live="next" min={80} max={560} onResize={(d) => setHistoryH((h) => h - d)} onReset={() => setHistoryH(200)} />
       <div className="pane history" style={{ height: historyH, flex: "0 0 auto" }}>
-        <div className="pane-title">History ({history.length}{histMore ? "+" : ""})</div>
+        <div className="pane-title">History{histLoaded ? ` (${history.length}${histMore ? "+" : ""})` : ""}</div>
         <HistoryList
           history={history}
-          loaded={!!status}
+          loaded={histLoaded}
           selectedHash={selected?.type === "commit" ? selected.commit.hash : null}
           onSelect={selectCommit}
           onMenu={onCommitMenu}
@@ -1210,6 +1212,7 @@ const HistoryList = memo(function HistoryList({
       <div style={{ height: start * rowH }} />
       {rows}
       <div style={{ height: (n - end) * rowH }} />
+      {!loaded && !n && <Loading variant="row" />}
       {loaded && !n && <div className="muted small pad">{tr("git.noCommitsYet")}</div>}
       {onMore && <div ref={sentinel} className="history-sentinel">{busy && <Loading variant="row" />}</div>}
     </div>

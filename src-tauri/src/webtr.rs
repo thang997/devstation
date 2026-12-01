@@ -25,7 +25,7 @@ const MAX_TOTAL_CHARS: usize = 40_000;
 #[derive(Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TrCfg {
-    /// `google` (không key, endpoint web công khai) | `google-cloud` (Cloud Translation, API key) | `deepl`
+    /// `google` (không key, endpoint web công khai) | `deepl` (API key). Cấu hình cũ `google-cloud` (đã bỏ) → coi như `google`.
     pub provider: String,
     /// Ngôn ngữ nguồn (`auto` = tự nhận diện).
     pub from: String,
@@ -162,35 +162,6 @@ async fn google_free(texts: &[String], from: &str, to: &str, html: bool) -> Resu
     Ok(res.into_iter().flat_map(|x| x.1).collect())
 }
 
-async fn google_cloud(texts: &[String], from: &str, to: &str, html: bool) -> Result<Vec<String>, String> {
-    let key = key_of("google-cloud").ok_or("Chưa nhập API key Google Cloud Translation")?;
-    let mut out = Vec::with_capacity(texts.len());
-    for batch in chunks(texts, 128, 25_000) {
-        let mut body = serde_json::json!({ "q": batch, "target": to, "format": if html { "html" } else { "text" } });
-        if from != "auto" {
-            body["source"] = Value::String(from.into());
-        }
-        let r = http()
-            .post(format!("https://translation.googleapis.com/language/translate/v2?key={}", urlenc(&key)))
-            .header("Content-Type", "application/json")
-            .body(body.to_string())
-            .send()
-            .await
-            .map_err(|e| format!("Google Cloud: {e}"))?;
-        let st = r.status();
-        let v: Value = serde_json::from_str(&r.text().await.map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
-        if !st.is_success() {
-            let msg = v["error"]["message"].as_str().unwrap_or("lỗi không rõ");
-            return Err(format!("Google Cloud: HTTP {st} — {msg}"));
-        }
-        let arr = v["data"]["translations"].as_array().ok_or("Google Cloud: phản hồi thiếu data.translations")?;
-        for (i, it) in arr.iter().enumerate() {
-            out.push(it["translatedText"].as_str().map(String::from).unwrap_or_else(|| batch[i].clone()));
-        }
-    }
-    Ok(out)
-}
-
 async fn deepl(texts: &[String], from: &str, to: &str, html: bool) -> Result<Vec<String>, String> {
     let key = key_of("deepl").ok_or("Chưa nhập API key DeepL")?;
     // Key gói Free kết thúc bằng ":fx" → host api-free.
@@ -249,7 +220,7 @@ fn urlenc(s: &str) -> String {
 
 /// Dịch theo cấu hình, có cache theo câu (dịch vụ + cặp ngôn ngữ + câu gốc).
 /// `html` = chuỗi là HTML (trang gửi đoạn có thẻ <a i=N> đánh dấu từng mẩu) → dịch vụ giữ thẻ, dịch trọn câu.
-async fn translate_with(cfg: &TrCfg, texts: Vec<String>, html: bool) -> Result<Vec<String>, String> {
+pub(crate) async fn translate_with(cfg: &TrCfg, texts: Vec<String>, html: bool) -> Result<Vec<String>, String> {
     let prefix = format!("{}\u{1f}{}\u{1f}{}\u{1f}{}\u{1f}", cfg.provider, cfg.from, cfg.to, if html { "h" } else { "t" });
     let mut out: Vec<Option<String>> = vec![None; texts.len()];
     let mut need: Vec<String> = Vec::new();
@@ -265,7 +236,6 @@ async fn translate_with(cfg: &TrCfg, texts: Vec<String>, html: bool) -> Result<V
     }
     if !need.is_empty() {
         let got = match cfg.provider.as_str() {
-            "google-cloud" => google_cloud(&need, &cfg.from, &cfg.to, html).await?,
             "deepl" => deepl(&need, &cfg.from, &cfg.to, html).await?,
             _ => google_free(&need, &cfg.from, &cfg.to, html).await?,
         };
@@ -307,7 +277,9 @@ async fn translate<R: Runtime>(webview: tauri::Webview<R>, texts: Vec<String>, h
     if total > MAX_TOTAL_CHARS {
         return Err("Quá nhiều chữ trong một lần dịch".into());
     }
-    translate_with(&cfg, texts, html.unwrap_or(false)).await
+    // Dịch vụ đã chọn lỗi / hết hạn mức (DeepL, Google Cloud) → tự sang Google miễn phí (trang vẫn được dịch).
+    let first = cfg.provider.clone();
+    translate_auto(texts, &cfg.from, &cfg.to, html.unwrap_or(false), Some(first.as_str())).await.map(|r| r.texts)
 }
 
 pub fn plugin<R: Runtime>() -> TauriPlugin<R> {
@@ -404,5 +376,131 @@ mod tests {
         assert_eq!(c.iter().map(|x| x.len()).sum::<usize>(), 250);
         let big = vec!["a".repeat(3000), "b".repeat(3000), "c".repeat(10)];
         assert_eq!(chunks(&big, 100, 4500).len(), 2);
+    }
+}
+
+/* ───────────────────────── DeepL trước, hết hạn mức thì Google ───────────────────────── */
+
+/// DeepL đã báo hết hạn mức (HTTP 456) trong phiên này → khỏi gọi lại (mỗi lần gọi hỏng tốn một vòng mạng).
+static DEEPL_QUOTA_OUT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub(crate) struct AutoOut {
+    pub texts: Vec<String>,
+    /// `deepl` | `google`
+    pub used: &'static str,
+    /// Lý do phải bỏ qua dịch vụ đứng trước (đã có key / đã chọn mà không dùng được): `quota` | câu lỗi.
+    pub fallback: Option<String>,
+}
+
+/// Lỗi của DeepL là "hết hạn mức miễn phí" (HTTP 456)?
+fn is_quota_err(e: &str) -> bool {
+    e.contains("HTTP 456") || e.to_ascii_lowercase().contains("quota")
+}
+
+/// Dịch: DeepL nếu có key (Video Translate) hoặc khi người dùng chọn DeepL (Web Translate); hết hạn mức miễn phí (456),
+/// đã báo hết trong phiên, hoặc lỗi bất kỳ (ngôn ngữ chưa hỗ trợ / key sai / mạng) → tự dịch bằng Google miễn phí.
+/// `fallback` = lý do không dùng được DeepL (`quota` / `__NO_KEY__` / câu lỗi).
+pub(crate) async fn translate_auto(texts: Vec<String>, from: &str, to: &str, html: bool, first: Option<&str>) -> Result<AutoOut, String> {
+    use std::sync::atomic::Ordering;
+    let order: Vec<&str> = match first {
+        Some("deepl") | None => vec!["deepl", "google"],
+        Some(_) => vec!["google"],
+    };
+    let mut fallback: Option<String> = None;
+    let note = |reason: String, fb: &mut Option<String>| {
+        if fb.is_none() {
+            *fb = Some(reason);
+        }
+    };
+    for p in order {
+        if p != "google" {
+            if key_of(p).is_none() {
+                // Video Translate: chưa có key = không cấu hình → im lặng bỏ qua. Web Translate đã chọn thì báo.
+                if first.is_some() {
+                    note("__NO_KEY__".into(), &mut fallback);
+                }
+                continue;
+            }
+            if DEEPL_QUOTA_OUT.load(Ordering::Relaxed) {
+                note("quota".into(), &mut fallback);
+                continue;
+            }
+        }
+        let cfg = TrCfg { provider: p.into(), from: from.into(), to: to.into() };
+        match translate_with(&cfg, texts.clone(), html).await {
+            Ok(t) => return Ok(AutoOut { texts: t, used: if p == "deepl" { "deepl" } else { "google" }, fallback }),
+            Err(e) if p == "google" => return Err(e),
+            Err(e) => {
+                if is_quota_err(&e) {
+                    DEEPL_QUOTA_OUT.store(true, Ordering::Relaxed);
+                    note("quota".into(), &mut fallback);
+                } else {
+                    note(e, &mut fallback);
+                }
+            }
+        }
+    }
+    Err("Không dịch được".into())
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DeeplUsage {
+    /// Đã có key DeepL trong keyring.
+    has_key: bool,
+    /// Ký tự đã dùng / hạn mức trong kỳ (None = không đọc được).
+    count: Option<u64>,
+    limit: Option<u64>,
+    /// Đã báo hết hạn mức trong phiên này.
+    quota_out: bool,
+    error: Option<String>,
+}
+
+/// Hạn mức DeepL còn lại (`/v2/usage`) — để UI hiện "còn N ký tự tháng này".
+#[tauri::command]
+pub async fn webtr_deepl_usage() -> DeeplUsage {
+    use std::sync::atomic::Ordering;
+    let quota_out = DEEPL_QUOTA_OUT.load(Ordering::Relaxed);
+    let Some(key) = key_of("deepl") else {
+        return DeeplUsage { has_key: false, count: None, limit: None, quota_out, error: None };
+    };
+    let host = if key.trim().ends_with(":fx") { "https://api-free.deepl.com" } else { "https://api.deepl.com" };
+    let res = async {
+        let r = http()
+            .get(format!("{host}/v2/usage"))
+            .header("Authorization", format!("DeepL-Auth-Key {}", key.trim()))
+            .send()
+            .await
+            .map_err(|e| e.to_string())?;
+        let st = r.status();
+        if !st.is_success() {
+            return Err(if st.as_u16() == 403 { "__BAD_KEY__".to_string() } else { format!("HTTP {st}") });
+        }
+        let v: Value = serde_json::from_str(&r.text().await.map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+        Ok((v["character_count"].as_u64(), v["character_limit"].as_u64()))
+    }
+    .await;
+    match res {
+        Ok((count, limit)) => {
+            // Kỳ mới (đầu tháng) còn hạn mức → bỏ cờ hết hạn mức.
+            if let (Some(c), Some(l)) = (count, limit) {
+                if c < l {
+                    DEEPL_QUOTA_OUT.store(false, Ordering::Relaxed);
+                }
+            }
+            DeeplUsage { has_key: true, count, limit, quota_out: DEEPL_QUOTA_OUT.load(Ordering::Relaxed), error: None }
+        }
+        Err(e) => DeeplUsage { has_key: true, count: None, limit: None, quota_out, error: Some(e) },
+    }
+}
+
+#[cfg(test)]
+mod quota_tests {
+    use super::*;
+
+    #[test]
+    fn quota_errors() {
+        assert!(is_quota_err("DeepL: HTTP 456 Unknown {\"message\":\"Quota exceeded\"}"));
+        assert!(!is_quota_err("DeepL: HTTP 400 Bad Request target_lang"));
     }
 }

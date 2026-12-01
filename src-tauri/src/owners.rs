@@ -18,6 +18,12 @@ pub enum Kind {
     Redis,
     /// Lượt tải image của app Registry (đóng cửa sổ → hủy).
     RegJob,
+    /// Lượt ffmpeg / yt-dlp của app Video Translate (đóng cửa sổ → kill).
+    Media,
+    /// Lượt tải gói Vosk / nhận dạng (đóng cửa sổ → huỷ).
+    Stt,
+    /// Cửa sổ "Bắt video" (sniff-*) mở từ cửa sổ này (đóng cửa sổ app → đóng theo).
+    Sniff,
 }
 
 #[derive(Default)]
@@ -75,6 +81,9 @@ pub fn cleanup(app: &AppHandle, label: &str) {
                 Kind::Redis => {
                     let _ = crate::redis::redis_disconnect(app.state(), id).await;
                 }
+                Kind::Media => crate::media::media_cancel(id),
+                Kind::Stt => crate::stt::stt_cancel(id),
+                Kind::Sniff => crate::sniff::sniff_close(app.clone(), id),
             }
         }
     });

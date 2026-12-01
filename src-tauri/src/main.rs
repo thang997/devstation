@@ -4,9 +4,16 @@
 use tauri::Manager;
 
 mod editor;
+mod aikeys;
 mod db;
 mod git;
 mod http;
+mod media;
+mod sniff;
+mod hlsdl;
+mod ocr;
+mod lyrics;
+mod whisper;
 mod owners;
 mod pdf;
 mod pdfsig;
@@ -14,6 +21,7 @@ mod procjob;
 mod redis;
 mod registry;
 mod sftp;
+mod stt;
 mod ssh;
 mod webtr;
 mod update;
@@ -35,6 +43,11 @@ fn write_text_file(path: String, content: String) -> Result<(), String> {
 }
 
 fn main() {
+    // Tiến trình con nhận dạng giọng nói (stt.rs): chạy Vosk rồi thoát — KHÔNG dựng Tauri / single-instance / cập nhật.
+    let argv: Vec<String> = std::env::args().collect();
+    if argv.get(1).map(String::as_str) == Some("--stt-worker") {
+        std::process::exit(stt::worker_main(argv.get(2).map(String::as_str).unwrap_or("en")));
+    }
     // Vừa tắt app để cài bản cập nhật mà mở lại ngay khi trình cài chưa xong → chờ ngầm rồi mở bản mới (không nháy cửa sổ).
     #[cfg(all(windows, not(debug_assertions)))]
     update::defer_if_installing();
@@ -61,6 +74,7 @@ fn main() {
         .setup(|app| {
             git::init(app.handle().clone());
             pdf::init(app.handle());
+            media::init();
             Ok(())
         })
         // Đóng cửa sổ app (nút X) / tải lại trang: React không kịp dọn → Rust đóng mọi phiên của cửa sổ đó.
@@ -75,6 +89,43 @@ fn main() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            aikeys::ai_key_save,
+            aikeys::ai_key_has,
+            aikeys::ai_key_forget,
+            aikeys::ai_key_test,
+            aikeys::ai_translate,
+            stt::stt_status,
+            stt::stt_cancel,
+            stt::stt_download,
+            stt::stt_remove,
+            stt::stt_transcribe,
+            stt::stt_translate,
+            media::media_ffmpeg,
+            media::media_probe,
+            media::media_extract,
+            media::media_cancel,
+            media::media_temp_path,
+            media::media_write,
+            media::media_read,
+            media::media_remove,
+            media::media_move,
+            media::media_subtitle,
+            media::media_ytdlp,
+            webtr::webtr_deepl_usage,
+            media::media_browsers,
+            media::media_url_info,
+            media::media_download,
+            media::media_download_stream,
+            sniff::sniff_open,
+            ocr::ocr_langs,
+            lyrics::lyrics_find,
+            whisper::stt_whisper_local,
+            whisper::stt_whisper_cloud,
+            ocr::ocr_subs,
+            sniff::sniff_close,
+            media::media_read_text,
+            media::media_reveal,
+            media::media_open,
             app_info,
             write_text_file,
             db::db_connect,

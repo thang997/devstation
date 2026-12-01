@@ -1,6 +1,6 @@
 [package]
 name = "devstation"
-version = "0.8.6"
+version = "0.8.7"
 edition = "2021"
 license = "LicenseRef-Proprietary"
 publish = false
@@ -17,6 +17,9 @@ serde_json = "1"
 # App Database: rustls để khỏi phụ thuộc OpenSSL trên Windows; sqlite tự build kèm.
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "mysql", "sqlite"] }
 futures-util = "0.3"
+# Giải mã đoạn HLS AES-128 (hlsdl.rs). MIT/Apache.
+aes = "0.8"
+cbc = "0.1"
 # App Git: gọi git.exe bất đồng bộ, stream output.
 tokio = { version = "1", features = ["process", "io-util", "macros", "rt-multi-thread", "sync", "time"] }
 # App Redis: client async, TLS qua rustls (không cần OpenSSL).
@@ -40,7 +43,9 @@ tauri-plugin-dialog = "2"
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
 bytes = "1"
-zip = { version = "2", default-features = false }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+# Nạp libvosk.dll lúc chạy (tải về khi dùng lần đầu, không đóng gói). ISC.
+libloading = "0.8"
 # App PDF: kiểm chữ ký số (ByteRange, CMS/PKCS#7, timestamp, phát hiện sửa sau khi ký). BSD-2-Clause, RustCrypto thuần.
 underskrift = { version = "0.1.4", default-features = false, features = ["verify", "tsp"] } # "tsp": verify cần (crate thiếu khai báo)
 x509-cert = "0.2"
@@ -56,6 +61,7 @@ spki = "0.7"
 lopdf = "0.39"
 # Mở file .pdf từ Explorer khi app đang chạy → chuyển sang tiến trình đang chạy thay vì mở bản thứ hai (MIT/Apache).
 tauri-plugin-single-instance = "2"
+mp4 = "0.14"
 
 # Sẽ thêm theo từng giai đoạn:
 #   rusqlite (lưu workspace/history),
@@ -65,7 +71,11 @@ tauri-plugin-single-instance = "2"
 [target.'cfg(windows)'.dependencies]
 keyring = { version = "3", default-features = false, features = ["windows-native"] }
 # Job Object: tiến trình ssh/sftp con tự chết khi app thoát kiểu gì cũng vậy (procjob.rs). MIT/Apache.
-windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_System_Registry", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_Security_Cryptography"] }
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_System_Registry", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_Security_Cryptography", "Win32_Storage_FileSystem", "Win32_System_SystemInformation"] }
+# Nghe phản hồi mạng của cửa sổ "Bắt video" (sniff.rs) — cùng bản với wry của Tauri. MIT.
+webview2-com = "0.39"
+windows-core = "0.62"
+windows = { version = "0.62", features = ["Win32_System_Com", "Foundation", "Foundation_Collections", "Globalization", "Graphics_Imaging", "Media_Ocr", "Security_Cryptography", "Storage_Streams"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # Secret Service qua D-Bus (GNOME Keyring/KWallet). crypto-rust để khỏi phụ thuộc OpenSSL.

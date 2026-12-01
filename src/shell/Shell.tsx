@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { ChevronUp, SquareTerminal, X } from "lucide-react";
+import { ChevronUp, Settings2, SquareTerminal, X } from "lucide-react";
 import { appById, orderedApps } from "../apps/registry";
 import { requestCloseTabs, useWorkbench } from "../store/workbench";
 import { toggleTheme, useTheme } from "../store/theme";
@@ -123,6 +123,7 @@ export function Shell() {
             />
           </svg>
         </button>
+        <button className="sb-settings" title={tr("shell.openSettings")} aria-label={tr("shell.openSettings")} onClick={() => void launchApp("settings")}><Settings2 /></button>
         <VersionLabel />
         <OutputButton />
       </footer>

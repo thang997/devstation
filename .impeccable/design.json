@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T04:45:00Z",
+  "title": "Design System: DevStation",
+  "extensions": {
+    "colorMeta": {
+      "canvas": { "role": "neutral", "displayName": "Night Canvas", "tonalRamp": ["#010409", "#0d1117", "#161b22", "#21262d", "#30363d", "#484f58", "#6e7681", "#8b949e"] },
+      "surface": { "role": "neutral", "displayName": "Panel Slate" },
+      "raised": { "role": "neutral", "displayName": "Raised Slate" },
+      "well": { "role": "neutral", "displayName": "Well Black (light: white)" },
+      "line": { "role": "neutral", "displayName": "Hairline" },
+      "ink": { "role": "neutral", "displayName": "Ink" },
+      "ink-muted": { "role": "neutral", "displayName": "Ink Muted" },
+      "primary": { "role": "primary", "displayName": "Commit Blue", "tonalRamp": ["#051d4d", "#0c2d6b", "#0d419d", "#1158c7", "#1f6feb", "#388bfd", "#58a6ff", "#a5d6ff"] },
+      "accent": { "role": "primary", "displayName": "Focus Blue" },
+      "selection": { "role": "primary", "displayName": "Selection Wash" },
+      "tab-marker": { "role": "secondary", "displayName": "Tab Coral" },
+      "ok": { "role": "signal", "displayName": "Ok Green", "tonalRamp": ["#04260f", "#033a16", "#0f5323", "#196c2e", "#2ea043", "#3fb950", "#56d364", "#aff5b4"] },
+      "warn": { "role": "signal", "displayName": "Caution Amber", "tonalRamp": ["#341a00", "#4b2900", "#693e00", "#845306", "#9e6a03", "#bb8009", "#d29922", "#f8e3a1"] },
+      "danger": { "role": "signal", "displayName": "Alarm Red", "tonalRamp": ["#490202", "#67060c", "#8e1519", "#b62324", "#da3633", "#f85149", "#ff7b72", "#ffdcd7"] }
+    },
+    "typographyMeta": {
+      "title": { "displayName": "Title", "purpose": "Single-page screen headings with the app icon." },
+      "body": { "displayName": "Body", "purpose": "Default for everything: buttons, inputs, list rows." },
+      "secondary": { "displayName": "Secondary", "purpose": "Status bar, hints, Output log." },
+      "label": { "displayName": "Label", "purpose": "Pane title strips, side heads, field captions." },
+      "tag": { "displayName": "Tag", "purpose": "DEV / STAGING / PROD environment tags." },
+      "mono": { "displayName": "Mono", "purpose": "Code, paths, SHAs, commands, data only." }
+    },
+    "shadows": [
+      { "name": "float", "value": "0 8px 24px #010409cc", "purpose": "Picker menu, context menu, toast." },
+      { "name": "overlay", "value": "0 12px 48px #000a", "purpose": "Modal dialogs." },
+      { "name": "launcher", "value": "0 16px 48px #010409cc, 0 0 0 1px #30363d80", "purpose": "Ctrl+G launcher box." },
+      { "name": "focus-ring", "value": "0 0 0 2px var(--accent)", "purpose": "Keyboard :focus-visible only." }
+    ],
+    "motion": [
+      { "name": "control-state", "value": "background .12s, border-color .12s", "purpose": "Button hover/press." },
+      { "name": "spinner", "value": "spin .7s linear infinite", "purpose": "The one loading spinner." },
+      { "name": "progress", "value": "width .2s", "purpose": "Progress bar fill." }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default action button: raised slate, hairline border, 3px radius, icon before label.",
+      "html": "<button class=\"ds-btn\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 12a9 9 0 1 1-3-6.7L21 8\"/><path d=\"M21 3v5h-5\"/></svg>Refresh</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 6px; background: #21262d; color: #e6edf3; border: 1px solid #30363d; border-radius: 3px; padding: 3px 12px; font: 500 13px system-ui, 'Segoe UI', sans-serif; cursor: pointer; transition: background .12s, border-color .12s; } .ds-btn:hover { background: #30363d; border-color: #8b949e; } .ds-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px #2f81f7; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one solid-blue action per screen (Commit, Start, Save).",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"6 3 20 12 6 21 6 3\"/></svg>Start</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 6px; background: #1f6feb; color: #fff; border: 1px solid transparent; border-radius: 3px; padding: 3px 12px; font: 500 13px system-ui, 'Segoe UI', sans-serif; cursor: pointer; transition: background .12s; } .ds-btn-primary:hover { background: #1a63d4; } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 2px #2f81f7; } .ds-btn-primary:disabled { background: #21262d; border-color: #30363d; color: #8b949e; cursor: default; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Well-black field, hairline border, accent border on focus, no glow.",
+      "html": "<input class=\"ds-input\" placeholder=\"https://example.com\">",
+      "css": ".ds-input { background: #010409; color: #e6edf3; border: 1px solid #30363d; border-radius: 3px; padding: 4px 8px; font: 13px system-ui, 'Segoe UI', sans-serif; min-width: 260px; } .ds-input::placeholder { color: #8b949e; } .ds-input:focus { outline: none; border-color: #2f81f7; }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "list-row-selected",
+      "description": "Joined option buttons; the selected one uses the neutral selection wash, never solid blue.",
+      "html": "<div class=\"ds-seg\"><button class=\"on\">Burn into video</button><button>Add subtitle track</button></div>",
+      "css": ".ds-seg { display: inline-flex; } .ds-seg button { background: #21262d; color: #8b949e; border: 1px solid #30363d; margin-left: -1px; padding: 3px 12px; font: 500 13px system-ui, 'Segoe UI', sans-serif; cursor: pointer; border-radius: 0; } .ds-seg button:first-child { border-radius: 3px 0 0 3px; margin-left: 0; } .ds-seg button:last-child { border-radius: 0 3px 3px 0; } .ds-seg button:hover { color: #e6edf3; background: #30363d; } .ds-seg button.on { background: #1f6feb33; border-color: #2f81f7; color: #e6edf3; position: relative; z-index: 1; } .ds-seg button:focus-visible { outline: none; box-shadow: 0 0 0 2px #2f81f7; position: relative; z-index: 2; }"
+    },
+    {
+      "name": "Pane with title strip",
+      "kind": "card",
+      "refersTo": "pane",
+      "description": "Square content frame; label-style title strip on Panel Slate.",
+      "html": "<div class=\"ds-pane\"><div class=\"ds-pane-title\">CHANGES</div><div class=\"ds-pane-body\">src/main.rs</div></div>",
+      "css": ".ds-pane { background: #0d1117; border: 1px solid #30363d; border-radius: 0; min-width: 280px; font: 13px system-ui, 'Segoe UI', sans-serif; color: #e6edf3; } .ds-pane-title { background: #161b22; color: #8b949e; font-size: 11px; font-weight: 600; padding: 6px 10px; border-bottom: 1px solid #30363d; } .ds-pane-body { padding: 8px 10px; font-family: 'Cascadia Mono', Consolas, monospace; font-size: 12px; }"
+    },
+    {
+      "name": "Environment tags",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Text tags instead of colored dots; PROD is red, always.",
+      "html": "<span class=\"ds-env dev\">DEV</span> <span class=\"ds-env staging\">STAGING</span> <span class=\"ds-env prod\">PROD</span>",
+      "css": ".ds-env { font: 700 9px system-ui, 'Segoe UI', sans-serif; letter-spacing: .4px; line-height: 1.5; border: 1px solid currentColor; border-radius: 3px; padding: 0 4px; } .ds-env.dev { color: #3fb950; } .ds-env.staging { color: #d29922; } .ds-env.prod { color: #f85149; }"
+    },
+    {
+      "name": "Sidebar row",
+      "kind": "nav",
+      "refersTo": "list-row-selected",
+      "description": "Dense list row; click selects (selection wash), double-click opens; PROD row tinted red.",
+      "html": "<div class=\"ds-side\"><div class=\"ds-side-item\">staging-db</div><div class=\"ds-side-item sel\">local-mysql</div><div class=\"ds-side-item prod\">crm-prod <span class=\"ds-env prod\">PROD</span></div></div>",
+      "css": ".ds-side { background: #161b22; width: 240px; font: 13px system-ui, 'Segoe UI', sans-serif; color: #e6edf3; padding: 4px 0; } .ds-side-item { display: flex; align-items: center; gap: 6px; padding: 4px 10px; cursor: pointer; } .ds-side-item:hover { background: #21262d; } .ds-side-item.sel { background: #1f6feb33; } .ds-side-item.prod { background: #f851491a; } .ds-env { font: 700 9px system-ui, sans-serif; border: 1px solid currentColor; border-radius: 3px; padding: 0 4px; color: #f85149; }"
+    },
+    {
+      "name": "Error box",
+      "kind": "custom",
+      "description": "Inline error, square, shown in place — never a popup.",
+      "html": "<div class=\"ds-error\">Permission denied (publickey).</div>",
+      "css": ".ds-error { background: #f851491a; border: 1px solid #f851494d; color: #ffa198; padding: 10px; border-radius: 0; font: 13px system-ui, 'Segoe UI', sans-serif; min-width: 280px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Night Workbench",
+    "overview": "DevStation là cái bàn làm việc mở từ sáng tới tối, bên cạnh editor: nền tối, dày đặc, mọi dụng cụ nằm đúng chỗ quen thuộc. Hình hài lấy từ GitHub Desktop (bảng màu Primer dark) và bố cục IDE (VS Code, Termius, Navicat): sidebar + thanh tab + vùng làm việc, các khung ghép sát nhau và sát mép cửa sổ. Không có gì để \"ngắm\"; giao diện lùi lại để dữ liệu (diff, lưới kết quả, terminal, cây key) đứng trước.\n\nMàu là tín hiệu, không phải trang trí. Một màu xanh dương duy nhất cho hành động chính; đỏ dành cho lỗi và môi trường PROD (an toàn, không phải thẩm mỹ); xanh lá / vàng chỉ khi phản ánh trạng thái thật. Mỗi app có icon lucide + một màu riêng — chỉ dùng ở icon app (launcher, màn hình chính, status bar), không loang vào giao diện bên trong.\n\nMật độ cao là chủ ý: chữ 13px, hàng danh sách 4px đệm, nút 3px×12px. Người dùng là developer quen thuật ngữ, ưu tiên tốc độ và lượng thông tin trên màn hình hơn lời hướng dẫn. Theme sáng là bản dịch trung thành của cùng hệ thống (Primer light, nền xám dịu thay vì trắng gắt), không phải một thiết kế khác.",
+    "keyCharacteristics": [
+      "Tối mặc định, sáng là bản dịch 1-1 qua biến CSS (`:root[data-theme]`).",
+      "Khung vuông ghép sát như IDE; chỉ nút, ô nhập, nhãn nhỏ được bo.",
+      "Một xanh dương cho hành động chính; đỏ = lỗi / PROD; không chấm màu \"trang trí\".",
+      "Chữ hệ thống 13px, số tabular, monospace chỉ cho mã / dữ liệu / đường dẫn.",
+      "Phẳng: chiều sâu bằng các bậc nền, bóng chỉ cho lớp nổi (menu, dropdown, modal).",
+      "Mọi nút có chữ đều có icon lucide đứng trước."
+    ],
+    "rules": [
+      { "name": "The One Blue Rule", "body": "Mỗi màn hình chỉ có một khối xanh đặc: nút hành động chính. Lựa chọn đang bật (segmented, tab) dùng nền chọn trung tính hoặc gạch chân, không dùng nền xanh đặc.", "section": "colors" },
+      { "name": "The Red Means Danger Rule", "body": "Đỏ chỉ cho lỗi và PROD. Cảnh báo / thành công một phần dùng vàng. Hỏi xác nhận dùng `confirmDialog`, không dùng khung đỏ.", "section": "colors" },
+      { "name": "The No Decorative Dot Rule", "body": "Chấm màu chỉ khi phản ánh trạng thái thật (tunnel chạy / dừng). Host, kết nối dùng icon trung tính + nhãn chữ DEV / STAGING / PROD.", "section": "colors" },
+      { "name": "The Tabular Rule", "body": "`body { font-variant-numeric: tabular-nums }` — số đổi không làm chữ nhảy; nhãn nút đổi trạng thái dùng `<Swap>` để giữ bề rộng.", "section": "typography" },
+      { "name": "The Mono Is Data Rule", "body": "Monospace chỉ cho mã / đường dẫn / lệnh / dữ liệu, không dùng làm \"phong cách kỹ thuật\" cho chữ thường.", "section": "typography" },
+      { "name": "The No Layout Shift Rule", "body": "Đổi giá trị không đổi bố cục: Picker có `min-width` theo mục dài nhất, nhãn nút đổi trạng thái chồng bằng `<Swap>`, vùng tiến trình giữ chỗ.", "section": "layout" },
+      { "name": "The Hidden Tab Rule", "body": "Tab ẩn dùng `content-visibility: hidden`, không `display: none`; mỗi tab là `memo` để chuyển tab không vẽ lại.", "section": "layout" },
+      { "name": "The Flat At Rest Rule", "body": "Khung, pane, card không có bóng. Bóng chỉ khi một lớp nổi lên trên lớp khác.", "section": "elevation" },
+      { "name": "The Square Container Rule", "body": "Thứ gì chứa thứ khác thì vuông; thứ gì bấm hoặc gõ được thì bo 3px. Không có ngoại lệ \"card bo góc\".", "section": "shapes" },
+      { "name": "The No Side Stripe Rule", "body": "Không dùng sọc màu 2px+ bên cạnh dòng / khung làm điểm nhấn (trừ dấu hiệu chọn / PROD dạng inset 2px của hàng sidebar).", "section": "shapes" }
+    ],
+    "dos": [
+      "Do dùng biến CSS (`var(--bg-1)`, `var(--line)`…) cho mọi màu nền/viền/chữ — theme sáng chỉ đổi biến.",
+      "Do đặt icon lucide trước chữ của mọi nút, mọi mục menu chuột phải.",
+      "Do giữ khung vuông, nút / ô nhập bo 3px.",
+      "Do để lỗi tại chỗ (`.error-box`), cảnh báo bằng vàng, xác nhận bằng `confirmDialog`.",
+      "Do gắn PROD bằng nhãn chữ + nền đỏ nhạt + hỏi lại trước thao tác ghi.",
+      "Do dùng một cột giữa ≤760px + nhãn trên trường cho màn hình một trang dạng form."
+    ],
+    "donts": [
+      "Don't đặt cứng mã màu của theme tối (vd. `#010409`) trong quy tắc dùng chung — theme sáng sẽ hỏng.",
+      "Don't dùng emoji / ký tự Unicode làm icon (chỉ ✓ / ⚠ / ✗ trong chuỗi trạng thái thuần chữ).",
+      "Don't dùng nhiều hơn một khối xanh đặc trên một màn hình.",
+      "Don't dùng chấm màu cố định làm \"trạng thái\" khi nó không phản ánh trạng thái thật.",
+      "Don't bo góc khung chứa, thêm bóng cho khung ở trạng thái nghỉ, hay dùng sọc màu bên cạnh làm điểm nhấn.",
+      "Don't viết chuỗi giao diện thẳng trong code — thêm khoá vào cả `en.json` và `vi.json`."
+    ]
+  }
+}

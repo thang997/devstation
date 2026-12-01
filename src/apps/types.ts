@@ -11,7 +11,7 @@ export interface Tab {
   danger?: boolean;
 }
 
-export type AppId = "git" | "http" | "ssh" | "tools" | "db" | "redis" | "registry" | "translate" | "pdf" | "editor";
+export type AppId = "git" | "http" | "ssh" | "tools" | "db" | "redis" | "registry" | "translate" | "pdf" | "editor" | "vtrans" | "settings";
 
 /** Một dòng trong launcher (Ctrl+G). */
 export interface Command {
