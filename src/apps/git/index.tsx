@@ -19,7 +19,7 @@ import { git, errText, type Branch, type Commit, type FileChange, type GitAccoun
 import { CommitView, FileDiff } from "./DiffParts";
 import { Archive, ArchiveRestore, ArrowDownToLine, ArrowUpFromLine, Check, Cloud, CloudDownload, Copy, Download, ExternalLink, EyeOff, FolderGit2, FolderOpen, GitBranch, GitBranchPlus, GitCommitHorizontal, GitMerge, History, LogIn, LogOut, Minus, Pencil, Plus, RefreshCw, RotateCcw, Save, Search, Settings, Trash2, TriangleAlert, Undo2, X } from "lucide-react";
 import { refreshAllSummaries, repoName, setSummaryFrom, useRepos, type Repo } from "./repos";
-import { toggleTrace, traceDone, traceOn, traceStep } from "./trace";
+import { initTrace, toggleTrace, traceDone, traceOn, traceStep } from "./trace";
 import { openRepoSettings, RepoSettingsHost } from "./RepoSettings";
 
 function openRepo(r: Repo) {
@@ -1776,6 +1776,7 @@ function GitRoot() {
   const tr = useT();
   const accOpen = useAccountOpen();
   const cloneOpen = useCloneOpen();
+  useEffect(() => { initTrace(); }, []);
   return (
     <>
       <TabbedLayout appId="git" TabView={GitTab} empty={<GitEmpty />} />

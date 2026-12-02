@@ -29,7 +29,11 @@ function sync() {
     });
   }
 }
-sync();
+/** Áp trạng thái log cho Rust — gọi khi View Git mount (đã có quyền app), KHÔNG ở cấp module: launcher nạp sẵn
+ *  module khi rê chuột, lúc cửa sổ chưa được cấp lệnh Git. */
+export function initTrace() {
+  if (on) sync();
+}
 
 export const traceOn = () => on;
 

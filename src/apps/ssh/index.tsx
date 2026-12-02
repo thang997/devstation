@@ -41,9 +41,6 @@ if (typeof window !== "undefined") {
   idle(() => void loadTerminal().catch(() => {}));
 }
 
-// Mở app SSH (tải module trong cửa sổ này) → biết tunnel nào đang chạy rồi tự mở các tunnel đánh dấu ⚡.
-// Tunnel đi theo cửa sổ SSH: đóng cửa sổ là Rust tắt hết (owners.rs), KHÔNG chạy nền.
-void syncRunningTunnels().then(() => startAutostartTunnels());
 
 const newHost = (folderId = ""): SavedHost => ({ id: uid("h"), name: "", host: "", port: 22, user: "", keyPath: "", prod: false, folderId });
 
@@ -1238,6 +1235,11 @@ function SshRoot() {
   useEffect(() => {
     let un: (() => void) | undefined;
     void listen<{ id: string; line?: string; closed?: boolean }>("ssh-tunnel", (ev) => onTunnelEvent(ev.payload.id, ev.payload)).then((f) => { un = f; });
+    // Mở app SSH → biết tunnel nào đang chạy rồi tự mở các tunnel đánh dấu ⚡ (một lần mỗi cửa sổ).
+    // Ở đây (View đã mount = AppHost đã xin quyền app) chứ KHÔNG ở cấp module: launcher nạp sẵn module khi rê chuột
+    // qua app, lúc cửa sổ chưa có quyền SSH → "ssh_tunnel_open not allowed by ACL" và cờ autostarted đã bật nên không thử lại.
+    // Tunnel đi theo cửa sổ SSH: đóng cửa sổ là Rust tắt hết (owners.rs), KHÔNG chạy nền.
+    void syncRunningTunnels().then(() => startAutostartTunnels());
     return () => un?.();
   }, []);
   // Vào phiên → thu sidebar (danh sách host thành dropdown ở toolbar); đóng hết phiên → mở lại.

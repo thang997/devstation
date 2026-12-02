@@ -1124,7 +1124,7 @@ dependencies = [
 
 [[package]]
 name = "devstation"
-version = "0.8.9"
+version = "0.8.10"
 dependencies = [
  "aes",
  "base64 0.22.1",
