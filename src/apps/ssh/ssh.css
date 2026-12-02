@@ -219,6 +219,8 @@
 
 .cmdh-list { border: 1px solid var(--line); border-radius: 0; height: 400px; overflow: auto; }
 
+.cmdh-srvnote { margin: 0 0 6px; }
+
 .cmdh-row { display: flex; align-items: flex-start; gap: 10px; padding: 6px 10px; border-bottom: 1px solid var(--line); cursor: default; content-visibility: auto; contain-intrinsic-size: auto 34px; }
 
 .cmdh-row:hover, .cmdh-row:focus { background: var(--bg-3); outline: none; }

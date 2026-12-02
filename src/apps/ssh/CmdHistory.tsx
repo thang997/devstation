@@ -133,6 +133,7 @@ export function CmdHistoryModal({ hostKey, title, cfg, allowServer, onClose }: {
           ) : null}
         </div>
         {src === "server" && serverErr && <div className="error-box">{serverErr}</div>}
+        {src === "server" && server?.some((r) => !r.ts) && <div className="muted small cmdh-srvnote">{tr("ssh.cmdHistServerNoTime")}</div>}
         <div className="cmdh-list" role="listbox" onKeyDown={(e) => listNav(e, { row: ".cmdh-row" })}>
           {src === "server" && serverBusy && !server ? <Loading /> : rows.length === 0 ? (
             <div className="muted small pad">

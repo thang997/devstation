@@ -106,6 +106,16 @@
 
 .empty-repo { text-align: left; display: flex; padding: 7px 12px; }
 
+.empty-repo.hi { border-color: var(--accent); background: var(--bg-2); }
+
+.git-empty .empty-repo-search { position: relative; width: min(420px, 80vw); margin-top: 4px; }
+
+.git-empty .empty-repo-search svg.lucide { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+
+.git-empty .empty-repo-search input { width: 100%; padding-left: 30px; box-sizing: border-box; }
+
+.empty-repo-none { padding: 8px 12px; text-align: center; }
+
 .dv-inner { display: inline-block; min-width: 100%; padding-bottom: 6px; }
 
 .dv-l { display: flex; white-space: pre; tab-size: 4; }

@@ -8,7 +8,10 @@
 //! - `ESC ] 633;DSP BEL` — dấu nhắc mà không có mục mới (Enter trống, Ctrl+C, lệnh bị bỏ do ignorespace/ignoredups).
 //! ConPTY (Windows 10) cho OSC đi qua nguyên vẹn (đã thử); Rust lọc các chuỗi này khỏi luồng gửi xterm.
 //! Dòng khởi tạo: bắt đầu bằng dấu cách (ignorespace), tự xoá khỏi `history` nếu vẫn bị ghi, rồi tự xoá khỏi màn hình
-//! (lùi con trỏ đúng số dòng đã chiếm theo `$COLUMNS`). Chỉ bash; shell khác (zsh, sh, container) → vẫn đoán như cũ.
+//! (lùi con trỏ đúng số dòng đã chiếm theo `$COLUMNS`).
+//! Server chưa đặt `HISTTIMEFORMAT` → hook đặt nó RỖNG: bash chỉ ghi dòng `#<epoch>` vào ~/.bash_history khi biến này
+//! được đặt (kể cả rỗng), còn lệnh `history` chỉ in giờ khi biến khác rỗng → tab "Lịch sử trên server" có giờ cho
+//! các phiên mở từ app mà người dùng không thấy gì khác. Lệnh ghi trước đó (không có `#epoch`) không lấy lại được giờ. Chỉ bash; shell khác (zsh, sh, container) → vẫn đoán như cũ.
 
 use base64::Engine;
 
@@ -35,6 +38,7 @@ __ds_h() {
 }
 case "$(builtin history 1)" in *__DS_INIT*) builtin history -d "$(builtin history 1 | awk '{print $1}')" 2>/dev/null;; esac
 __ds_n=$(builtin history 1 | awk '{print $1}')
+[ -z "${HISTTIMEFORMAT+x}" ] && HISTTIMEFORMAT=
 PROMPT_COMMAND="__ds_h${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
 printf '\033]633;DSREADY\007'
 fi

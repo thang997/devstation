@@ -16,7 +16,7 @@ xung đột báo rõ). Nhánh hiển thị **thời gian hoạt động gần nh
 đổi tên (`git_rename_branch`, chỉ nhánh local), xoá (`git_delete_branch`: local `git branch -d`, nhánh chưa merge thì hỏi rồi **xoá ép** `-D`;
 remote `git push --delete`), copy tên. Chuyển nhánh khi còn thay đổi chưa commit mà git từ chối (`__DIRTY__`):
 hỏi rồi **mang theo thay đổi** sang nhánh mới (`git_switch_bring`: stash -u → switch → stash pop) thay vì báo lỗi đỏ.
-Danh sách repo lưu tạm localStorage.
+Danh sách repo lưu tạm localStorage. **Màn hình chính của Git** (`GitEmpty`, chưa mở tab repo nào) có ô **tìm repo** tự focus: lọc theo tên + đường dẫn (bỏ dấu, nhiều từ đều phải khớp), ↑/↓/PageUp/PageDown chọn (tự cuộn vào tầm nhìn), Enter mở, Esc xoá ô tìm.
 Chuột phải file trong danh sách: stage/unstage, bỏ thay đổi, copy đường dẫn, mở Explorer, bỏ qua
 (thêm .gitignore theo file / thư mục chứa / đuôi; file đã track thì hỏi trước khi `git rm --cached`).
 Chuột phải commit trong Lịch sử (kiểu GitHub Desktop): sửa message commit cuối chưa push (amend),

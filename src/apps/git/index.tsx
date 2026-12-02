@@ -17,7 +17,7 @@ import { Loading } from "../../shell/Loading";
 import { rowKey } from "../../shell/listNav";
 import { git, errText, type Branch, type Commit, type FileChange, type GitAccount, type RemoteOp, type Status } from "./api";
 import { CommitView, FileDiff } from "./DiffParts";
-import { Archive, ArchiveRestore, ArrowDownToLine, ArrowUpFromLine, Check, Cloud, CloudDownload, Copy, Download, ExternalLink, EyeOff, FolderGit2, FolderOpen, GitBranch, GitBranchPlus, GitCommitHorizontal, GitMerge, History, LogIn, LogOut, Minus, Pencil, Plus, RefreshCw, RotateCcw, Save, Settings, Trash2, TriangleAlert, Undo2, X } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowDownToLine, ArrowUpFromLine, Check, Cloud, CloudDownload, Copy, Download, ExternalLink, EyeOff, FolderGit2, FolderOpen, GitBranch, GitBranchPlus, GitCommitHorizontal, GitMerge, History, LogIn, LogOut, Minus, Pencil, Plus, RefreshCw, RotateCcw, Save, Search, Settings, Trash2, TriangleAlert, Undo2, X } from "lucide-react";
 import { refreshAllSummaries, repoName, setSummaryFrom, useRepos, type Repo } from "./repos";
 import { toggleTrace, traceDone, traceOn, traceStep } from "./trace";
 import { openRepoSettings, RepoSettingsHost } from "./RepoSettings";
@@ -1698,22 +1698,65 @@ function GitTab({ tab }: { tab: Tab }) {
   return <RepoView tab={tab} />;
 }
 
+/** Bỏ dấu tiếng Việt + chữ thường để lọc repo. */
+const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+
 function GitEmpty() {
   const tr = useT();
   const repos = useRepos((s) => s.repos);
   useEffect(() => { void refreshAllSummaries(); }, []);
+  const [q, setQ] = useState("");
+  const [sel, setSel] = useState(0);
+  const listRef = useRef<HTMLDivElement>(null);
+  /** Lọc theo tên + đường dẫn, mọi từ gõ vào đều phải khớp (không phân biệt dấu / hoa thường). */
+  const shown = useMemo(() => {
+    const words = fold(q).split(/s+/).filter(Boolean);
+    if (!words.length) return repos;
+    return repos.filter((r) => { const h = fold(`${r.name} ${r.path}`); return words.every((w) => h.includes(w)); });
+  }, [repos, q]);
+  const cur = Math.min(sel, Math.max(0, shown.length - 1));
+  useLayoutEffect(() => {
+    listRef.current?.querySelector<HTMLElement>(`[data-i="${cur}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [cur, shown]);
+  const onKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    const n = shown.length;
+    if (e.key === "ArrowDown" && n) { e.preventDefault(); setSel((cur + 1) % n); }
+    else if (e.key === "ArrowUp" && n) { e.preventDefault(); setSel((cur - 1 + n) % n); }
+    else if (e.key === "PageDown" && n) { e.preventDefault(); setSel(Math.min(n - 1, cur + 10)); }
+    else if (e.key === "PageUp" && n) { e.preventDefault(); setSel(Math.max(0, cur - 10)); }
+    else if (e.key === "Enter" && shown[cur]) { e.preventDefault(); openRepo(shown[cur]); }
+    else if (e.key === "Escape" && q) { e.preventDefault(); e.stopPropagation(); setQ(""); setSel(0); }
+  };
   return (
     <div className="welcome git-empty">
       <h1><GitBranch /> Git</h1>
       {repos.length > 0 ? (
         <>
           <p className="muted">{tr("git.pickARepositoryToOpen")}</p>
-          <div className="empty-repo-list">
-            {repos.map((r) => (
-              <button key={r.path} className="empty-repo" onClick={() => openRepo(r)} title={r.path}>
+          <div className="empty-repo-search">
+            <Search />
+            <input
+              autoFocus
+              value={q}
+              placeholder={tr("git.filterRepository")}
+              onChange={(e) => { setQ(e.target.value); setSel(0); }}
+              onKeyDown={onKey}
+            />
+          </div>
+          <div className="empty-repo-list" ref={listRef}>
+            {shown.map((r, i) => (
+              <button
+                key={r.path}
+                data-i={i}
+                className={`empty-repo ${i === cur ? "hi" : ""}`}
+                onClick={() => openRepo(r)}
+                onMouseMove={() => { if (i !== cur) setSel(i); }}
+                title={r.path}
+              >
                 <FolderGit2 /><span className="grow ellipsis">{r.name}</span>
               </button>
             ))}
+            {!shown.length && <div className="muted empty-repo-none">{tr("git.noRepoMatch")}</div>}
           </div>
         </>
       ) : (

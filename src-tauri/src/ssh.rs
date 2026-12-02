@@ -1104,6 +1104,18 @@ pub struct TunnelCfg {
     remote_port: Option<u16>,
 }
 
+/// Cổng local còn trống không (thử bind 127.0.0.1 và ::1 — ssh nghe cả hai). Máy không có IPv6 thì bỏ qua ::1.
+fn local_port_free(port: u16) -> Result<(), String> {
+    use std::net::{Ipv4Addr, Ipv6Addr, TcpListener};
+    let busy = |r: std::io::Result<TcpListener>| matches!(r, Err(e) if e.kind() == std::io::ErrorKind::AddrInUse);
+    if busy(TcpListener::bind((Ipv4Addr::LOCALHOST, port))) || busy(TcpListener::bind((Ipv6Addr::LOCALHOST, port))) {
+        return Err(format!(
+            "Cổng local {port} đang được chương trình khác dùng (tunnel khác, hoặc dịch vụ cài trên máy như MySQL) — đổi Local port hoặc dừng tunnel đang chiếm cổng"
+        ));
+    }
+    Ok(())
+}
+
 /// Mở tunnel bằng `ssh -N`. BatchMode=yes để không treo chờ mật khẩu (tunnel cần key/agent).
 #[tauri::command]
 pub async fn ssh_tunnel_open(app: AppHandle, window: tauri::Window, state: State<'_, SshState>, cfg: TunnelCfg) -> Result<(), String> {
@@ -1128,6 +1140,12 @@ pub async fn ssh_tunnel_open(app: AppHandle, window: tauri::Window, state: State
         }
         _ => return Err("Loại tunnel không hợp lệ".into()),
     };
+    // -L/-D nghe cổng trên máy này. ssh.exe trên Windows bật SO_REUSEADDR → cổng đã có tiến trình khác nghe
+    // (tunnel khác, MySQL cài trên máy…) thì ssh VẪN bind được, ExitOnForwardFailure không bắt → tunnel "chạy"
+    // nhưng kết nối rơi vào tiến trình kia. Tự thử bind trước (không SO_REUSEADDR) để báo lỗi rõ.
+    if cfg.kind != "R" {
+        local_port_free(cfg.local_port)?;
+    }
 
     let mut c = std::process::Command::new("ssh");
     c.args(["-N", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=accept-new", "-o", "ExitOnForwardFailure=yes", "-o", "ServerAliveInterval=30"]);
