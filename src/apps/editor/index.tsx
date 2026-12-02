@@ -1,4 +1,5 @@
 import { useEffect, useState, type DragEvent } from "react";
+import "./editor.css";
 import { FileCode2, FilePlus, FileText, FolderOpen, Keyboard, X } from "lucide-react";
 import type { AppModule, Tab } from "../types";
 import { TabbedLayout } from "../../shell/TabbedLayout";

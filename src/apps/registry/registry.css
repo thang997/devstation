@@ -1,0 +1,67 @@
+/* CSS riêng của app registry — chỉ nạp khi app được mở (import trong index.tsx → nằm trong chunk của app).
+   Quy ước chung (màu, nút, ô nhập, .pane, .grid, Picker, Modal…) ở src/styles.css. */
+
+/* App Registry (Harbor) */
+.reg-session { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+
+.reg-top { padding: 6px 10px; border-bottom: 1px solid var(--line); gap: 8px; }
+
+.reg-body { display: flex; flex: 1; min-height: 0; }
+
+.reg-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; flex-shrink: 0; }
+
+.reg-pane.grow { flex: 1; }
+
+.reg-list { flex: 1; overflow: auto; min-height: 0; }
+
+.reg-row { display: flex; align-items: center; gap: 6px; padding: 5px 10px; cursor: pointer; border-left: 2px solid transparent; }
+
+.reg-row:hover { background: var(--bg-3); }
+
+.reg-row.on { background: var(--sel); border-left-color: var(--primary); }
+
+.reg-grid { width: 100%; }
+
+.reg-grid td { vertical-align: middle; }
+
+.reg-grid tr:hover td { background: var(--bg-3); }
+
+.reg-tag { display: inline-block; padding: 0 6px; margin: 1px 4px 1px 0; border: 1px solid var(--line); border-radius: 10px; font-size: 12px; font-family: var(--mono, monospace); }
+
+.reg-actions { white-space: nowrap; text-align: right; }
+
+.reg-actions button { padding: 2px 8px; margin-left: 4px; }
+
+.reg-jobs { border-top: 1px solid var(--line); max-height: 180px; overflow: auto; padding: 4px 10px; }
+
+.reg-jobs-total { padding: 2px 0 4px; text-align: right; }
+
+.reg-job { display: flex; align-items: center; gap: 10px; padding: 3px 0; }
+
+.reg-job-name { width: 32%; min-width: 160px; }
+
+.reg-job-stat { width: 34%; min-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.reg-repo-title { display: flex; align-items: center; gap: 6px; }
+
+.reg-repo-title input[type=checkbox], .reg-row input[type=checkbox] { margin: 0; flex: 0 0 auto; }
+
+.reg-bulk { padding: 1px 8px; font-size: 12px; }
+
+.reg-list { display: flex; flex-direction: column; }
+
+.reg-loading-full { min-height: 120px; }
+
+.reg-loading-more { flex: 0 0 auto; padding: 8px; }
+
+.reg-list > * { flex-shrink: 0; }
+
+.reg-list > .reg-loading-full { flex: 1 0 auto; }
+
+.reg-jobs-head { display: flex; align-items: center; gap: 8px; }
+
+.reg-jobs-head .reg-jobs-total { margin: 0; }
+
+.reg-jobs-clear { padding: 2px 8px; font-size: 12px; }
+
+.reg-jobs-more { padding: 2px 8px; }

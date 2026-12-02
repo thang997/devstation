@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { Check, Copy, History, Pencil, RefreshCw, Server, StickyNote, Trash2, X } from "lucide-react";
+import { Check, Copy, History, Layers, Pencil, RefreshCw, Server, StickyNote, Trash2, X } from "lucide-react";
 import { Modal } from "../../shell/Modal";
 import { Loading } from "../../shell/Loading";
 import { copyText } from "../../shell/clipboard";
@@ -7,7 +7,7 @@ import { confirmDialog } from "../../shell/confirm";
 import { listNav, rowKey } from "../../shell/listNav";
 import { useT } from "../../store/lang";
 import { ssh, errText, type ConnectCfg } from "./api";
-import { clearCommands, removeCommand, setNote, useCmdHistory, useCmdNotes } from "./cmdHistoryStore";
+import { clearCommands, groupRuns, removeCommand, setNote, useCmdHistory, useCmdNotes, type CmdEntry } from "./cmdHistoryStore";
 import { cmdKind, KIND_ORDER, type CmdKind } from "./cmdKind";
 import type { TKey } from "../../store/lang";
 
@@ -25,7 +25,8 @@ const kindOf = (cmd: string) => {
 };
 
 type Src = "app" | "server";
-interface Row { cmd: string; ts?: number; n?: number }
+type Row = Pick<CmdEntry, "cmd" | "code" | "exact" | "n"> & { ts?: number | null };
+const GROUP_KEY = "devstation.ssh.cmdHistGroup";
 
 /** Lịch sử lệnh của host: lệnh đã gõ trong app (+ thời gian, số lần) hoặc `~/.bash_history` trên server; copy, ghi chú. */
 export function CmdHistoryModal({ hostKey, title, cfg, allowServer, onClose }: {
@@ -44,7 +45,10 @@ export function CmdHistoryModal({ hostKey, title, cfg, allowServer, onClose }: {
   const [onlyNoted, setOnlyNoted] = useState(false);
   /** Lọc theo loại tác vụ (null = tất cả, "none" = chưa nhận ra). */
   const [kindF, setKindF] = useState<CmdKind | "none" | null>(null);
-  const [server, setServer] = useState<string[] | null>(null);
+  const [server, setServer] = useState<Row[] | null>(null);
+  /** Gộp lệnh trùng (mỗi lệnh một dòng + số lần) thay vì mỗi lần chạy một dòng như `history`. */
+  const [group, setGroup] = useState(() => localStorage.getItem(GROUP_KEY) === "1");
+  const toggleGroup = () => setGroup((g) => { localStorage.setItem(GROUP_KEY, g ? "0" : "1"); return !g; });
   const [serverErr, setServerErr] = useState("");
   const [serverBusy, setServerBusy] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
@@ -59,7 +63,10 @@ export function CmdHistoryModal({ hostKey, title, cfg, allowServer, onClose }: {
   };
   useEffect(() => { if (src === "server" && server == null && !serverBusy) loadServer(); }, [src]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const base: Row[] = useMemo(() => (src === "app" ? local : (server ?? []).map((cmd) => ({ cmd }))), [src, local, server]);
+  const base: Row[] = useMemo(() => {
+    const list: Row[] = src === "app" ? local : server ?? [];
+    return group ? groupRuns(list as CmdEntry[]) : list;
+  }, [src, local, server, group]);
   /** Số lệnh mỗi loại (trên toàn danh sách nguồn, chưa lọc) cho các nút lọc. */
   const counts = useMemo(() => {
     const c = new Map<CmdKind | "none", number>();
@@ -79,11 +86,12 @@ export function CmdHistoryModal({ hostKey, title, cfg, allowServer, onClose }: {
   const api = useRef({
     copy: (cmd: string) => void copyText(cmd),
     edit: (cmd: string) => setEditing(cmd),
-    remove: (cmd: string) => removeCommand(hostKey, cmd),
+    remove: (cmd: string, ts?: number | null) => removeCommand(hostKey, cmd, ts ?? undefined),
     save: (cmd: string, note: string) => { setNote(hostKey, cmd, note); setEditing(null); },
     cancel: () => setEditing(null),
   });
-  api.current.remove = (cmd) => removeCommand(hostKey, cmd);
+  // Gộp trùng: xoá mọi lần chạy của lệnh; không gộp: xoá đúng lần chạy đó.
+  api.current.remove = (cmd, ts) => removeCommand(hostKey, cmd, group ? undefined : ts ?? undefined);
   api.current.save = (cmd, note) => { setNote(hostKey, cmd, note); setEditing(null); };
 
   const copyAll = () => void copyText(rows.map((r) => r.cmd).join("\n"));
@@ -106,6 +114,7 @@ export function CmdHistoryModal({ hostKey, title, cfg, allowServer, onClose }: {
         <div className="toolbar">
           <input className="grow" autoFocus placeholder={tr("ssh.cmdHistSearch")} value={q} onChange={(e) => setQ(e.target.value)} />
           <label className="check small"><input type="checkbox" checked={onlyNoted} onChange={(e) => setOnlyNoted(e.target.checked)} />{tr("ssh.cmdHistOnlyNoted")}</label>
+          <button className={group ? "on" : ""} aria-pressed={group} onClick={toggleGroup} title={tr("ssh.cmdHistGroupHint")}><Layers />{tr("ssh.cmdHistGroup")}</button>
           <button disabled={!rows.length} onClick={copyAll} title={tr("ssh.cmdHistCopyAllHint")}><Copy />{tr("ssh.cmdHistCopyAll")}</button>
           {src === "server" && <button disabled={serverBusy} onClick={loadServer}><RefreshCw />{tr("ssh.refresh")}</button>}
           {src === "app" && <button className="danger" disabled={!local.length} onClick={clear}><Trash2 />{tr("ssh.cmdHistClear")}</button>}
@@ -130,12 +139,14 @@ export function CmdHistoryModal({ hostKey, title, cfg, allowServer, onClose }: {
               {q || onlyNoted ? tr("ssh.cmdHistNoMatch") : src === "app" ? tr("ssh.cmdHistEmpty") : tr("ssh.cmdHistServerEmpty")}
             </div>
           ) : (
-            rows.map((r) => (
+            rows.map((r, i) => (
               <CmdRow
-                key={r.cmd}
+                key={group ? r.cmd : `${r.ts ?? ""}:${i}:${r.cmd}`}
                 cmd={r.cmd}
-                ts={r.ts}
-                n={r.n}
+                ts={r.ts ?? undefined}
+                n={group ? r.n : undefined}
+                code={r.code ?? null}
+                exact={!!r.exact}
                 note={notes[r.cmd] ?? ""}
                 editing={editing === r.cmd}
                 removable={src === "app"}
@@ -153,13 +164,13 @@ export function CmdHistoryModal({ hostKey, title, cfg, allowServer, onClose }: {
 type RowApi = React.MutableRefObject<{
   copy: (cmd: string) => void;
   edit: (cmd: string) => void;
-  remove: (cmd: string) => void;
+  remove: (cmd: string, ts?: number | null) => void;
   save: (cmd: string, note: string) => void;
   cancel: () => void;
 }>;
 
-const CmdRow = memo(function CmdRow({ cmd, ts, n, note, editing, removable, api }: {
-  cmd: string; ts?: number; n?: number; note: string; editing: boolean; removable: boolean; api: RowApi;
+const CmdRow = memo(function CmdRow({ cmd, ts, n, code, exact, note, editing, removable, api }: {
+  cmd: string; ts?: number; n?: number; code: number | null; exact: boolean; note: string; editing: boolean; removable: boolean; api: RowApi;
 }) {
   const tr = useT();
   return (
@@ -172,7 +183,7 @@ const CmdRow = memo(function CmdRow({ cmd, ts, n, note, editing, removable, api 
       onKeyDown={(e) => rowKey(e, {
         Enter: () => api.current.copy(cmd),
         F2: () => api.current.edit(cmd),
-        Delete: removable ? () => api.current.remove(cmd) : undefined,
+        Delete: removable ? () => api.current.remove(cmd, ts) : undefined,
       })}
     >
       <div className="cmdh-main">
@@ -187,13 +198,14 @@ const CmdRow = memo(function CmdRow({ cmd, ts, n, note, editing, removable, api 
         ) : null}
       </div>
       <div className="cmdh-meta muted small">
+        {code != null && code !== 0 ? <span className="cmdh-code" title={tr("ssh.cmdHistExitCode", { code })}>{code}</span> : null}
         {n && n > 1 ? <span>×{n}</span> : null}
-        {ts ? <span title={new Date(ts).toLocaleString()}>{fmtTime(ts)}</span> : null}
+        {ts ? <span className="cmdh-time" title={tr(exact ? "ssh.cmdHistTimeExact" : "ssh.cmdHistTimeGuess", { time: new Date(ts).toLocaleString() })}>{fmtTime(ts)}</span> : null}
       </div>
       <div className="row-actions">
         <button className="icon-btn" title={tr("ssh.cmdHistCopy")} onClick={() => api.current.copy(cmd)}><Copy /></button>
         <button className="icon-btn" title={note ? tr("ssh.cmdHistEditNote") : tr("ssh.cmdHistAddNote")} onClick={() => api.current.edit(cmd)}><Pencil /></button>
-        {removable && <button className="icon-btn" title={tr("ssh.cmdHistRemove")} onClick={() => api.current.remove(cmd)}><Trash2 /></button>}
+        {removable && <button className="icon-btn" title={tr("ssh.cmdHistRemove")} onClick={() => api.current.remove(cmd, ts)}><Trash2 /></button>}
       </div>
     </div>
   );
@@ -227,9 +239,12 @@ function NoteEditor({ initial, onSave, onCancel }: { initial: string; onSave: (v
   );
 }
 
+/** Giờ chạy kiểu `history` có HISTTIMEFORMAT: hôm nay chỉ giờ:phút:giây, ngày khác thêm ngày. */
 function fmtTime(ts: number): string {
   const d = new Date(ts);
   const now = new Date();
-  const hm = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  return d.toDateString() === now.toDateString() ? hm : `${d.toLocaleDateString()} ${hm}`;
+  const hms = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  if (d.toDateString() === now.toDateString()) return hms;
+  const date = d.toLocaleDateString([], { day: "2-digit", month: "2-digit", ...(d.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}) });
+  return `${date} ${hms}`;
 }

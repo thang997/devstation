@@ -1,0 +1,31 @@
+/* CSS riêng của app translate — chỉ nạp khi app được mở (import trong index.tsx → nằm trong chunk của app).
+   Quy ước chung (màu, nút, ô nhập, .pane, .grid, Picker, Modal…) ở src/styles.css. */
+
+/* Web Translate */
+.webtr { height: 100%; overflow: auto; display: flex; justify-content: center; padding: 28px 16px; }
+
+.webtr-box { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 12px; }
+
+.webtr-box h2 { margin: 0; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+
+.webtr-url { display: flex; gap: 8px; }
+
+.webtr-url input { font-size: 14px; padding: 7px 10px; }
+
+.webtr-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+
+.webtr-swap { margin-bottom: 4px; }
+
+.webtr-bad { color: var(--danger); }
+
+.webtr-row > .field { min-width: 160px; }
+
+.webtr-key { display: flex; gap: 8px; align-items: center; }
+
+.webtr-hist { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+
+.webtr-hist-h { display: flex; align-items: center; gap: 10px; }
+
+.webtr-hist-list { max-height: 240px; overflow: auto; border-top: 1px solid var(--line-muted); }
+
+.webtr-hist-row { display: flex; align-items: center; gap: 8px; cursor: pointer; }

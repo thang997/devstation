@@ -62,7 +62,6 @@
 :root[data-theme="light"] .error-box { background: #cf222e14; border-color: #cf222e55; color: #a40e26; }
 :root[data-theme="light"] .diff .add { background: #2da44e26; color: #0a3f1d; }
 :root[data-theme="light"] .diff .del { background: #cf222e1f; color: #82071e; }
-:root[data-theme="light"] .diff .hunk { background: #ddf4ff; color: #0550ae; }
 :root[data-theme="light"] .history-row .mono,
 :root[data-theme="light"] .ref { color: #0550ae; }
 :root[data-theme="light"] .ref { background: #ddf4ff; border-color: #54aeff66; }
@@ -128,12 +127,6 @@ input::placeholder, textarea::placeholder { color: #7d8590; } /* 5:1 trên --bg-
 .ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .danger-text { color: var(--danger); }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
-.dot.red { background: var(--danger); }
-.dot.green { background: var(--ok); }
-.dot.yellow { background: var(--warn); }
-.dot.grey { background: var(--muted); }
-/* Chấm trạng thái kết nối trên toolbar tab SSH — nhỏ hơn chấm danh sách. */
-.dot.status-dot { width: 6px; height: 6px; margin-right: 0; }
 .icon-btn { border: none; background: none; padding: 0 4px; }
 .icon-btn:hover { background: var(--bg-3); border: none; }
 
@@ -186,7 +179,6 @@ input::placeholder, textarea::placeholder { color: #7d8590; } /* 5:1 trên --bg-
 .tree-row .method { width: 40px; }
 /* Nhóm routine (Procedures / Functions / Events) dưới một database. */
 .tree-row.sub { padding-top: 2px; padding-bottom: 2px; text-transform: uppercase; letter-spacing: .3px; }
-.routine-ic { flex: 0 0 auto; width: 16px; text-align: center; color: var(--muted); font-style: normal; }
 .tree-rename { flex: 1; padding: 1px 6px; min-width: 0; }
 
 .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
@@ -228,19 +220,11 @@ input::placeholder, textarea::placeholder { color: #7d8590; } /* 5:1 trên --bg-
 /* ── Nội dung tab ────────────────────────────── */
 .view { display: flex; flex-direction: column; height: 100%; gap: 8px; padding: 8px; }
 .toolbar { display: flex; align-items: center; gap: 6px; }
-/* Toolbar app DB nhiều nút → cho xuống dòng thay vì đè lên nhau khi cửa sổ hẹp. */
-.db-toolbar { flex-wrap: wrap; row-gap: 6px; }
-.db-toolbar > button, .db-toolbar > label, .db-toolbar > .picker, .db-toolbar > .db-active { flex: 0 0 auto; white-space: nowrap; }
 .split { flex: 1; display: flex; gap: 8px; min-height: 0; }
 .pane {
   flex: 1; display: flex; flex-direction: column; min-height: 0;
   background: var(--bg); border: 1px solid var(--line); border-radius: 0;
 }
-.pane.narrow { flex: 0 0 280px; padding-bottom: 8px; }
-.pane.narrow > * { margin-left: 8px; margin-right: 8px; }
-.pane.narrow > .pane-title { margin: 0; }
-/* width:100% + margin 8px hai bên sẽ tràn khung → để flex tự giãn thay vì 100%. */
-.pane.narrow > .block { width: auto; align-self: stretch; }
 .pane.history { flex: 0 0 160px; }
 .pane-title {
   display: flex; align-items: center; gap: 6px; padding: 6px 10px; font-size: 11px;
@@ -248,28 +232,17 @@ input::placeholder, textarea::placeholder { color: #7d8590; } /* 5:1 trên --bg-
   border-radius: 0;
 }
 .empty { flex: 1; display: grid; place-items: center; color: var(--muted); padding: 20px; }
-.commit-msg { min-height: 70px; resize: vertical; margin-top: auto; margin-bottom: 6px; }
 .io { flex: 1; margin: 0; border: none; resize: none; padding: 10px; background: transparent; overflow: auto; white-space: pre-wrap; }
 .io:focus { box-shadow: none; }
 .error-box {
   margin: 10px; padding: 10px; border-radius: 0;
   background: #f851491a; border: 1px solid #f851494d; color: #ffa198;
 }
-/* Hộp thao tác với commit: trung tính (không phải lỗi), nổi để dễ thấy. */
-.commit-action { background: var(--bg-2); border: 1px solid var(--line); color: var(--fg); }
-.commit-action textarea { width: 100%; min-height: 84px; resize: vertical; margin: 8px 0; }
-.commit-action input { width: 100%; margin: 8px 0; }
-.commit-action b { color: var(--fg); }
-/* Form lưu request vào collection (trong modal, app HTTP). */
-.save-form { max-width: none; width: 100%; padding: 0; }
-.save-form label input, .save-form label select { width: 100%; }
 
 /* Ô chọn kiểu "field" + Picker thay cho select native (hover đẹp như bên Git). */
 .field { display: flex; flex-direction: column; gap: 4px; }
 .field-cap { color: var(--muted); font-size: 12px; font-weight: 600; }
 .picker-field .picker, .picker-field .picker-btn { width: 100%; }
-/* Dropdown method trong toolbar: bề rộng cố định, chữ đậm, màu theo method. */
-.method-picker .picker-btn { width: 104px; font-weight: 700; }
 .picker-item.m-GET, .picker-item.m-POST, .picker-item.m-PUT, .picker-item.m-PATCH,
 .picker-item.m-DELETE, .picker-item.m-HEAD, .picker-item.m-OPTIONS { font-weight: 700; }
 
@@ -288,44 +261,11 @@ input::placeholder, textarea::placeholder { color: #7d8590; } /* 5:1 trên --bg-
 .method-select option { background: var(--bg-2); font-weight: 700; }
 .m-HEAD, .m-OPTIONS { color: var(--muted); }
 
-/* Thanh công cụ nhỏ phía trên ô Body (format/minify JSON). */
-.body-toolbar { display: flex; align-items: center; gap: 10px; padding: 4px 10px; border-bottom: 1px solid var(--line); }
-
-/* Tab Auth + Script + modal Biến. */
-.auth-editor { padding: 10px; max-width: 560px; }
-.auth-editor label select { max-width: 240px; }
-.script-editor { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: auto; }
-.script-help { padding: 6px 10px; border-bottom: 1px solid var(--line); }
-/* Hai khối script: Pre-request + After response, mỗi khối một ô soạn. */
-.script-section { display: flex; flex-direction: column; min-height: 160px; flex: 1; border-bottom: 1px solid var(--line); }
-.script-title { padding: 5px 10px; font-size: 11px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--muted); background: var(--bg-2); }
-.script-pre, .script-post { min-height: 110px; }
-.script-msg { padding: 4px 10px; font-size: 12px; border-top: 1px solid var(--line); color: var(--ok); }
-.var-row { display: flex; align-items: center; gap: 6px; }
-.var-row input { flex: 1; min-width: 0; }
-.var-k { flex: 0 0 140px; color: var(--accent); }
-
 /* ── HTTP client ── */
 .http .insecure { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); padding-right: 8px; }
 .http .insecure input { margin: 0; }
-.req-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: auto; }
-.req-raw { flex: 1; width: 100%; min-height: 0; resize: none; border: 0; background: transparent; padding: 8px 10px; }
-.req-raw:focus-visible { outline: none; }
 
 .kv { display: flex; flex-direction: column; padding: 6px; gap: 4px; }
-.kv-row { display: grid; grid-template-columns: 20px 1fr 1.4fr 24px; align-items: center; gap: 6px; }
-.kv-row input[type="checkbox"] { margin: 0; }
-.kv-row input { padding: 3px 7px; }
-.kv-add { align-self: flex-start; border: 1px dashed var(--line); background: none; color: var(--muted); margin-top: 2px; }
-.kv-add:hover { color: var(--fg); border-color: #8b949e; background: none; }
-
-.res-meta { display: flex; align-items: center; gap: 8px; }
-.res-status { font-weight: 700; }
-.res-raw { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 8px 10px; white-space: pre-wrap; word-break: break-word; font-size: 12px; }
-.res-headers { flex: 1; min-height: 0; overflow: auto; padding: 6px 10px; font-size: 12px; }
-.res-h { display: grid; grid-template-columns: minmax(120px, 240px) 1fr; gap: 10px; padding: 3px 0; border-bottom: 1px solid #30363d55; }
-.res-hk { color: var(--muted); font-weight: 600; word-break: break-all; }
-.res-hv { word-break: break-all; }
 
 /* Màu theo nhóm mã trạng thái (2xx..5xx) — dùng cho response và chấm trong lịch sử. */
 .st-2 { color: var(--ok); }
@@ -349,125 +289,24 @@ input::placeholder, textarea::placeholder { color: #7d8590; } /* 5:1 trên --bg-
 
 /* Thẻ tài khoản đăng nhập trong Tài khoản Git. */
 .account-form { max-width: none; width: 100%; padding: 0; }
-/* Danh sách nhánh trong modal Merge. */
-.merge-list { display: flex; flex-direction: column; gap: 2px; max-height: 50vh; overflow: auto; }
-.merge-row { display: flex; align-items: center; gap: 8px; text-align: left; background: none; border: 1px solid transparent; padding: 6px 8px; }
-.merge-row:hover { background: var(--bg-3); border-color: var(--line); }
-.merge-ic { flex: 0 0 auto; }
-.merge-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
-.merge-name { font-weight: 600; }
-.merge-sub { min-width: 0; }
-.account-card { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 0; background: var(--bg-2); }
-.account-avatar {
-  width: 32px; height: 32px; flex: 0 0 auto; border-radius: 50%; display: grid; place-items: center;
-  background: var(--primary); color: #fff; font-weight: 700; font-size: 15px;
-}
 
 .terminal { flex: 1; background: #010409; border: 1px solid var(--line); border-radius: 0; padding: 10px; }
 
 /* ── SSH ── */
 .side-item:hover .row-actions, .side-item:focus-within .row-actions, .side-item.sel .row-actions { visibility: visible; }
-.ssh-view { gap: 6px; }
-/* Dải thống kê server (CPU/RAM/net/disk) kiểu MobaXterm. */
-.ssh-stats { display: flex; align-items: center; gap: 14px; flex: 0 0 auto; flex-wrap: wrap;
-  padding: 4px 8px; font-size: 11px; color: var(--muted); background: var(--bg-2);
-  border: 1px solid var(--line); border-radius: 3px; }
-.stat-item { display: inline-flex; align-items: center; gap: 5px; }
-.stat-label { color: var(--muted); font-weight: 600; letter-spacing: .3px; display: inline-flex; align-items: center; gap: 4px; }
-.stat-label svg { opacity: .85; }
-.stat-val { color: var(--fg); font-variant-numeric: tabular-nums; }
-.stat-bar { width: 54px; height: 6px; background: var(--bg-3); border-radius: 3px; overflow: hidden; }
-.stat-fill { display: block; height: 100%; background: var(--ok, #2ea043); border-radius: 3px; transition: width .4s; }
-.stat-fill.warm { background: var(--warn, #d29922); }
-.stat-fill.hot { background: var(--danger, #f85149); }
-.ssh-stats .net .stat-val { min-width: 62px; }
-.ssh-body { display: flex; flex: 1; min-height: 0; }
-.ssh-term-wrap { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
-.ssh-files-wrap { display: flex; min-height: 0; overflow: hidden; }
 .icon-btn.on { color: var(--primary); }
-.xterm-host { flex: 1; min-height: 0; overflow: hidden; background: #010409; border: 1px solid var(--line); border-radius: 0; padding: 4px 6px; }
-/* Terminal (xterm) dùng scrollbar overlay kiểu VS Code (`.slider`, màu xám sáng đặt inline) —
-   không phải scrollbar native. Override `.slider` (cần !important vì màu đặt inline) cho khớp app. */
-.xterm .xterm-scrollable-element > .scrollbar.vertical { width: 7px !important; }
-.xterm .xterm-scrollable-element > .scrollbar.vertical > .slider {
-  width: 7px !important;
-  background: var(--line) !important;
-  border-radius: 0;
-  border: 1px solid transparent;
-  background-clip: content-box;
-}
-.xterm .xterm-scrollable-element > .scrollbar.vertical > .slider:hover {
-  background: #484f58 !important;
-  background-clip: content-box;
-}
-
-/* ── SFTP panel (duyệt file remote kiểu MobaXterm) ── */
-.sftp-panel { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0;
-  background: var(--bg-2); border: 1px solid var(--line); border-radius: 0; overflow: hidden; }
-.sftp-bar { display: flex; align-items: center; gap: 4px; padding: 5px 8px; border-bottom: 1px solid var(--line); }
-.sftp-title { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .5px; text-transform: uppercase; }
-.sftp-path { padding: 6px 8px; border-bottom: 1px solid var(--line); }
-.sftp-path input { width: 100%; background: var(--bg-1); border: 1px solid var(--line); border-radius: 3px;
-  padding: 3px 8px; color: var(--fg); font-size: 12px; }
-.sftp-path input:focus { border-color: var(--primary); outline: none; }
-.sftp-err { margin: 6px 8px 0; }
 /* Tiêu đề cột: sticky ở đầu vùng cuộn (nền đục + z-index để KHÔNG lộ hàng phía sau). */
-/* Khối header + hàng ".." dính trên đỉnh vùng cuộn (không mất khi kéo xuống). */
-.sftp-sticky { position: sticky; top: 0; z-index: 2; background: var(--bg-2); }
-.sftp-head { display: flex; align-items: center; gap: 8px; padding: 6px 10px;
-  font-size: 10px; font-weight: 700; letter-spacing: .5px; color: var(--muted);
-  border-bottom: 1px solid var(--line); background: var(--bg-2); flex: 0 0 auto; }
-/* Ô icon rỗng ở header phải giữ đúng 16px (bằng icon ở các hàng) mới thẳng cột. */
-.sftp-head .sftp-ic { flex: 0 0 16px; width: 16px; }
 /* KHÔNG padding-top: sticky top:0 dính sát mép, không chừa khe cho hàng cuộn lọt lên trên header. */
-/* overflow-x: hidden → KHÔNG có scroll ngang khi panel hẹp (cột tên tự cắt ellipsis thay vì tràn). */
-.sftp-list { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 0 0 4px; }
-.sftp-row { display: flex; align-items: center; gap: 8px; padding: 3px 10px; cursor: default; }
-/* Cột tên phải co được xuống 0 (min-width:0) thì ellipsis mới ăn, không đẩy hàng rộng ra. */
-.sftp-row > .grow, .sftp-head > .grow { min-width: 0; }
-.sftp-row:hover { background: var(--bg-3); }
-.sftp-row.sel { background: var(--sel); }
-.sftp-row:focus-visible { outline: none; background: var(--sel); }
-.sftp-up { cursor: pointer; }
-.sftp-up .grow { color: var(--muted); font-weight: 600; }
-.sftp-ic { flex: 0 0 auto; font-size: 13px; width: 16px; text-align: center; }
-/* File Excel (.xls/.xlsx): chip vuông xanh, chữ X trắng — dễ nhận ra hơn biểu đồ. */
-.sftp-ic.xls { box-sizing: border-box; width: 16px; height: 13px; line-height: 13px; border-radius: 3px;
-  font-size: 9px; font-weight: 800; color: #fff; background: #217346; }
-/* File script (.sh…): chip `>_` kiểu cửa sổ terminal (giống Termius). */
-.sftp-ic.term { box-sizing: border-box; width: 16px; height: 13px; line-height: 11px; font-family: ui-monospace, Menlo, Consolas, monospace;
-  font-size: 8px; font-weight: 700; letter-spacing: -.5px; color: var(--ok, #2ea043);
-  background: color-mix(in srgb, var(--ok, #2ea043) 18%, transparent); border-radius: 3px; }
-.sftp-size { flex: 0 0 auto; width: 56px; text-align: right; }
-/* Cột "Last modified": gọn lại để panel hẹp không tràn (dùng gap thay padding-left). */
-.sftp-time { flex: 0 0 auto; width: 120px; padding-left: 8px; }
 .sftp-center { display: flex; flex: 1; align-items: center; justify-content: center; gap: 8px; color: var(--muted);
   padding: 16px; text-align: center; }
 .sftp-center.col { flex-direction: column; }
-.sftp-busy { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-top: 1px solid var(--line);
-  color: var(--muted); font-size: 12px; }
-.sftp-preview { max-height: 70vh; overflow: auto; }
-.sftp-text { margin: 0; padding: 10px; white-space: pre; font-size: 12px; }
-.sftp-edit { display: block; width: 100%; height: 65vh; margin: 0; padding: 10px; border: 0; border-radius: 0; resize: none; white-space: pre; overflow: auto; font-size: 12px; tab-size: 4; background: var(--bg); color: var(--fg); outline: none; }
-.sftp-img { display: flex; justify-content: center; padding: 10px; }
-.sftp-img img { max-width: 100%; height: auto; }
-.ssh-host .dot, .ssh-tunnel .dot { margin-right: 0; }
 .side-search-row { display: flex; align-items: center; gap: 6px; padding: 2px 8px 6px; }
-.side-search-ic { opacity: .6; font-size: 11px; }
 .side-search {
   flex: 1; min-width: 0; background: var(--bg-1); border: 1px solid var(--line);
   border-radius: 3px; padding: 3px 8px; color: var(--fg); font-size: 12px;
 }
 .side-search:focus { border-color: var(--primary); outline: none; }
 .ssh-fields { display: flex; flex-direction: column; gap: 8px; padding-left: 10px; border-left: 1px solid var(--line); margin-left: 2px; }
-/* Sơ đồ đường đi của tunnel (local → server → đích). */
-.tun-flow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 8px 10px;
-  background: var(--bg-2); border: 1px solid var(--line); border-radius: 0; font-size: 12px; }
-.tun-node { font-family: "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace; padding: 2px 7px; border-radius: 3px; white-space: nowrap; }
-.tun-node.you { background: color-mix(in srgb, var(--primary) 22%, transparent); color: var(--fg); }
-.tun-node.srv { background: var(--bg-3); color: var(--muted); }
-.tun-node.tgt { background: color-mix(in srgb, var(--ok, #2ea043) 22%, transparent); color: var(--fg); }
-.tun-arrow { color: var(--muted); font-weight: 700; }
 /* PROD: tô nền cảnh báo + nhãn PROD thay cho chấm đỏ (chấm đỏ dễ hiểu nhầm là mất kết nối). Dùng chung mọi app. */
 .side-item.prod { background: color-mix(in srgb, var(--danger) 14%, transparent); }
 .side-item.prod:hover { background: color-mix(in srgb, var(--danger) 22%, transparent); }
@@ -487,9 +326,6 @@ input::placeholder, textarea::placeholder { color: #7d8590; } /* 5:1 trên --bg-
 .env-tag.staging { color: var(--warn); }
 .env-tag.prod { color: var(--danger); }
 .env-tag.use { color: var(--ok); font-size: 9px; }
-/* Picker "database đang chạy query" trên toolbar app DB. */
-.db-active { display: inline-flex; margin-left: 8px; }
-.tun-toggle { color: var(--ok); }
 .dot.tun-running { background: var(--ok); }
 .dot.tun-starting { background: var(--warn); }
 .dot.tun-error { background: var(--danger); }
@@ -536,14 +372,6 @@ kbd {
 .form label input, .form label select { color: var(--fg); font-size: 13px; font-weight: 400; }
 .form label.check { flex-direction: row; align-items: center; gap: 6px; }
 .form-row { display: flex; gap: 8px; }
-
-/* ── App Database ────────────────────────────── */
-.db-session { display: flex; height: 100%; }
-.db-session > .view { flex: 1; min-width: 0; }
-.db-tables { width: 220px; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: var(--bg-2); }
-.db-tables input { margin: 8px; }
-.db-table-list { flex: 1; overflow: auto; }
-.db-editor { flex: 0 0 150px; resize: vertical; padding: 8px; tab-size: 2; }
 .db-timeout { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; color: var(--muted); }
 .db-timeout input { width: 44px; background: var(--bg-1); border: 1px solid var(--line); border-radius: 3px; padding: 2px 4px; color: var(--fg); font-size: 12px; }
 .db-timeout input:focus { border-color: var(--primary); outline: none; }
@@ -566,33 +394,11 @@ kbd {
 button .spinner { width: 0.85em; height: 0.85em; margin: 0.15em; }
 .icon-btn .spinner { width: 11px; height: 11px; margin: 2px; }
 @keyframes spin { to { transform: rotate(360deg); } }
-/* Danh sách container Docker (modal trong app SSH). */
-.docker-list { display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow: auto; }
-.docker-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 0; background: var(--bg-2); cursor: default; }
-.docker-row:hover { border-color: var(--primary); }
-.docker-ic { font-size: 18px; flex: 0 0 auto; }
 .sql-preview {
   margin: 0; padding: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 0;
   font-size: 12px; white-space: pre-wrap; word-break: break-word; max-height: 120px; overflow: auto;
 }
-/* Popup gợi ý SQL (tên bảng/cột/database/từ khoá) — định vị theo con trỏ. */
-.sql-sug {
-  position: fixed; z-index: 200; min-width: 200px; max-width: 280px; max-height: 250px; overflow: auto;
-  background: var(--bg-2); border: 1px solid var(--line); border-radius: 0; padding: 4px;
-  box-shadow: 0 8px 24px #0008;
-}
-.sug-item { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 0; cursor: pointer; }
-.sug-item.on { background: var(--sel); }
-.sug-kind {
-  flex: 0 0 16px; text-align: center; font-size: 10px; font-weight: 700; color: var(--muted);
-}
-.sug-kind.table { color: var(--ok); }
-.sug-kind.col { color: var(--accent); }
-.sug-kind.db { color: var(--warn); }
 .grid-wrap { flex: 1; overflow: auto; min-height: 0; }
-/* Nhiều kết quả khi chạy nhiều câu lệnh (như Navicat): xếp dọc, cuộn chung. */
-.results-list { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
-.results-list > .result-pane { flex: 0 0 auto; height: 260px; }
 .grid { border-collapse: collapse; font-size: 12px; white-space: nowrap; }
 .grid th, .grid td { border: 1px solid var(--line-muted); padding: 3px 8px; max-width: 360px; overflow: hidden; text-overflow: ellipsis; text-align: left; }
 /* Header bảng kết quả: cùng kiểu với header panel SFTP (chữ nhỏ, in hoa, xám). */
@@ -605,67 +411,28 @@ button .spinner { width: 0.85em; height: 0.85em; margin: 0.15em; }
 .hover-only { visibility: hidden; }
 .side-item:hover .hover-only { visibility: visible; }
 .error-box.pre { white-space: pre-wrap; font-family: "Cascadia Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Ubuntu Mono", monospace; font-size: 12px; max-height: 140px; overflow: auto; margin: 0; }
-.progress-text { max-width: 320px; }
 .pane.changes { display: flex; flex-direction: column; gap: 6px; }
-.file-lists { flex: 1; overflow: auto; min-height: 0; margin: 0 !important; position: relative; /* mốc offsetTop cho nhóm file ảo hoá */ }
-.file-row { white-space: nowrap; } /* dòng cao đều (danh sách ảo hoá) */
-.file-group { display: flex; align-items: center; padding: 6px 10px 2px; font-size: 11px; font-weight: 600; color: var(--muted); }
-.file-row { display: flex; align-items: center; gap: 6px; padding: 2px 10px; cursor: pointer; border-radius: 0; }
-.file-check { flex: 0 0 auto; width: 14px; height: 14px; margin: 0 6px 0 0; cursor: pointer; accent-color: var(--primary); }
-.file-row:hover { background: var(--bg-3); }
-.file-row.on { background: var(--sel); }
 .row-actions { visibility: hidden; display: flex; }
-.file-row:hover .row-actions, .file-row:focus-within .row-actions, .file-row.on .row-actions { visibility: visible; }
 .st { width: 14px; font-weight: 700; font-size: 11px; text-align: center; font-family: "Cascadia Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Ubuntu Mono", monospace; }
 .st-M { color: var(--warn); }
 .st-A, .st-U, .st-C { color: var(--ok); }
 .st-D { color: var(--danger); }
 .st-R, .st-T { color: var(--accent); }
 .st-\! { color: var(--danger); }
-.commit-msg { min-height: 70px; margin: 0 8px; }
 .pane.changes .check { flex-direction: row; display: flex; align-items: center; gap: 6px; color: var(--muted); }
 .diff { flex: 1; overflow: auto; font-size: 12px; padding: 4px 0; white-space: pre; tab-size: 4; }
 .diff > div { padding: 0 10px; min-height: 17px; }
 .diff .add { background: #3fb9501f; color: #7ee787; }
 .diff .del { background: #f851491a; color: #ffa198; }
-.diff .hunk { color: #79c0ff; background: #388bfd26; }
 .diff .meta { color: var(--muted); }
 .pane.history { flex: 0 0 200px; }
-.history-list { flex: 1; overflow: auto; }
-.history-row { display: flex; align-items: center; gap: 10px; padding: 3px 10px; cursor: pointer; border-radius: 0; }
-.history-row:hover { background: var(--bg-3); }
-.history-row.on { background: var(--sel); }
-.history-row .mono { color: #79c0ff; }
-.history-row .time { width: 70px; text-align: right; }
 .ref {
   font-size: 10px; padding: 0 6px; margin-right: 5px; border-radius: 2em;
   background: #1f6feb26; border: 1px solid #1f6feb66; color: #79c0ff; font-weight: 500;
 }
 .ref.remote { background: var(--bg-3); border-color: var(--line); color: var(--muted); }
 .ref.head { background: #23863626; border-color: #23863680; color: #7ee787; }
-.commit-actions { margin: 0 8px; flex-wrap: wrap; }
-/* Panel Changes hẹp: hai nút không đủ chỗ thì xuống dòng, mỗi nút chiếm cả hàng — chữ không bị bẻ nhiều dòng. */
-.commit-actions > button { flex: 1 1 auto; min-width: 0; white-space: nowrap; }
-.commit-actions .primary { width: auto; }
-
-/* ── App Redis ───────────────────────────────── */
-.pane.rkeys { flex: 0 0 300px; }
-.rkey-list { flex: 1; overflow: auto; padding: 4px; }
-.rkey { padding: 2px 8px; border-radius: 0; cursor: pointer; display: flex; align-items: center; gap: 4px; }
-.rkey:hover { background: var(--bg-3); }
-.rkey.on { background: var(--sel); }
-/* Cây key: folder đậm hơn, có mũi tên gấp/mở + số key. */
-.rkey-folder { font-weight: 600; }
-.rkey-caret { flex: 0 0 10px; width: 10px; font-size: 9px; color: var(--muted); text-align: center; }
-.rkey-count { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
 .rkey-more { display: block; width: calc(100% - 16px); margin: 6px 8px; }
-.kind-badge {
-  font-size: 10px; font-weight: 600; padding: 0 6px; border-radius: 2em;
-  border: 1px solid currentColor; opacity: .9;
-}
-.rstring { flex: 1; display: flex; flex-direction: column; min-height: 0; gap: 6px; padding: 6px 10px; }
-.rstring .toolbar { flex: 0 0 auto; }
-.rinfo { font-size: 12px; white-space: pre; }
 
 /* ── Picker: dropdown kiểu GitHub Desktop ───── */
 .picker { position: relative; display: inline-flex; min-width: 0; }
@@ -710,11 +477,6 @@ button .spinner { width: 0.85em; height: 0.85em; margin: 0.15em; }
 .ctx-sep { height: 1px; margin: 4px 0; background: var(--line); }
 .repo-item.on { background: var(--sel); }
 
-/* Nhóm Fetch/Pull/Push tách khỏi phần còn lại của toolbar. */
-.remote-actions {
-  display: flex; gap: 6px; padding-left: 8px; margin-left: 2px; border-left: 1px solid var(--line);
-}
-
 /* ── Thanh kéo co giãn khối ─────────────────── */
 .splitter { flex: 0 0 5px; align-self: stretch; background: transparent; position: relative; touch-action: none; }
 .splitter.x { cursor: col-resize; }
@@ -737,21 +499,14 @@ body.resizing { cursor: inherit; user-select: none; }
 
 /* Không cho nội dung rộng đẩy khung khi kéo giãn. */
 .pane, .pane-title, .split > .pane, .file-lists, .file-row, .history-row { min-width: 0; }
-.history-list { overflow-x: hidden; }
-.history-row .author { max-width: 170px; }
-.history-row .mono { flex: 0 0 auto; }
-.history-row .time { flex: 0 0 auto; }
 
 /* ── Repo switcher / clone / account ─────────── */
 .tb-sep { width: 1px; align-self: stretch; margin: 2px 2px; background: var(--line); }
 .picker-x { border: none; background: none; color: var(--muted); border-radius: 3px; padding: 0 4px; visibility: hidden; }
 .picker-item:hover .picker-x { visibility: visible; }
 .picker-x:hover { background: var(--danger-bg); color: #fff; border: none; }
-.form-sep { height: 1px; background: var(--line); margin: 6px 0; }
 button.link { background: none; border: none; color: var(--accent); padding: 0; text-decoration: underline; }
 button.link:hover { background: none; border: none; color: #79c0ff; }
-.git-empty .empty-repo-list { display: flex; flex-direction: column; gap: 4px; width: min(420px, 80vw); margin: 4px 0 12px; max-height: 40vh; overflow: auto; }
-.empty-repo { text-align: left; display: flex; padding: 7px 12px; }
 
 /* ── Tắt app đang chạy ──────────────────────── */
 .sb-close { padding: 0 6px; color: var(--muted); }
@@ -769,104 +524,15 @@ button.link:hover { background: none; border: none; color: #79c0ff; }
 .update-bar > div { height: 100%; background: var(--primary); transition: width .2s; }
 .statusbar .sb-version { color: var(--muted); font-size: 11px; }
 .home-version { margin-left: 10px; font-size: 13px; font-weight: 400; color: var(--muted); vertical-align: middle; }
-
-
-/* Sửa dữ liệu trên bảng kết quả (kiểu Navicat) */
-.grid td.editable { cursor: cell; }
-.grid td.edited { background: color-mix(in srgb, var(--warn) 22%, transparent); }
 .grid td.editing { padding: 0; }
 .cell-input { width: 100%; min-width: 140px; box-sizing: border-box; border: 1px solid var(--primary); border-radius: 0; background: var(--bg); color: var(--fg); font: inherit; padding: 2px 7px; outline: none; }
-.grid-hint { font-size: 11px; font-weight: 400; margin-left: 4px; }
-.grid-dirty { color: var(--warn); margin-left: 4px; font-weight: 600; }
-.grid-note { margin: 4px 8px 0; font-size: 12px; }
 
 /* Khung thông tin bảng đang chọn (dưới danh sách bảng, kiểu "Object info" của Navicat) */
-/* Khung thông tin bảng: cột bên phải vùng làm việc (không che danh sách bảng). */
-.db-info-side { flex: 0 0 auto; display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); background: var(--bg); }
-.db-table-info { flex: 1; min-height: 0; overflow: auto; padding: 8px 10px 10px; font-size: 12px; }
-.db-table-info-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
-.db-table-info-list { margin: 0; }
-.db-table-info-row { display: flex; gap: 8px; padding: 2px 0; border-bottom: 1px dashed var(--line-muted); }
-.db-table-info-row dt { flex: 0 0 40%; color: var(--muted); }
-.db-table-info-row dd { white-space: normal !important; word-break: break-word; }
-.db-table-info-row dd { margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.db-table-info-actions { display: flex; gap: 6px; margin-top: 8px; }
-
-/* Thanh phân trang dưới bảng kết quả */
-.grid-pager { display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-top: 1px solid var(--line); background: var(--bg-2); font-size: 12px; flex: 0 0 auto; }
-.grid-pager-page { padding: 0 6px; font-variant-numeric: tabular-nums; }
-.grid-pager-spin { width: 12px; height: 12px; border-width: 2px; margin-left: 4px; }
 .grid-wrap.busy { opacity: .55; pointer-events: none; }
 
 /* Kéo thả file vào sidebar HTTP (collection Postman / file curl) */
 .side-list.file-drop { position: relative; outline: 2px dashed var(--primary); outline-offset: -4px; background: color-mix(in srgb, var(--primary) 8%, transparent); }
 .file-drop-hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; color: var(--primary); font-weight: 600; pointer-events: none; z-index: 5; }
-
-/* Struct sync: danh sách thay đổi chọn được + tiến trình */
-.sync-progress { display: flex; flex-direction: column; gap: 3px; }
-.sync-pick { border: 1px solid var(--line); background: var(--bg-2); }
-.sync-pick-head { display: flex !important; flex-direction: row !important; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--line); color: var(--fg) !important; }
-.sync-pick-list { max-height: 300px; overflow: auto; }
-.sync-pick-table { display: flex; align-items: center; gap: 8px; padding: 4px 8px; cursor: pointer; }
-.sync-pick-table:hover { background: var(--bg-3); }
-.sync-pick-item { display: flex !important; flex-direction: row !important; align-items: center; gap: 8px; padding: 3px 8px 3px 44px; font-weight: 400 !important; color: var(--fg) !important; cursor: pointer; }
-.sync-pick-item:hover { background: var(--bg-3); }
-.sync-pick-item code { font-size: 11px; }
-.sync-item-name { flex: 0 0 auto; }
-.sync-badge { font-size: 10px; font-weight: 700; padding: 0 5px; border: 1px solid currentColor; }
-.sync-badge.new { color: var(--ok); }
-.sync-badge.alter { color: var(--warn); }
-.sync-act { width: 12px; text-align: center; font-weight: 700; }
-.sync-act.add { color: var(--ok); }
-.sync-act.modify { color: var(--warn); }
-.sync-act.drop { color: var(--danger); }
-
-.db-progress { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); max-width: 360px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.db-progress .update-bar { display: inline-block; width: 80px; margin: 0; flex: 0 0 auto; }
-.db-progress .update-bar > span { display: block; height: 100%; background: var(--primary); transition: width .2s; }
-
-/* Wizard nhiều bước (Struct sync) */
-.wizard-steps { display: flex; gap: 0; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
-.wizard-step { display: inline-flex; align-items: center; gap: 6px; background: none; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 14px; color: var(--muted); font-weight: 600; }
-.wizard-step.on { color: var(--fg); border-bottom-color: var(--primary); }
-.wizard-step.done { color: var(--ok); }
-.wizard-step:disabled { opacity: 1; cursor: default; }
-.wizard-step:not(:disabled):hover { color: var(--fg); background: var(--bg-3); }
-.wizard-num { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid currentColor; font-size: 11px; }
-.wizard-step.on .wizard-num { background: var(--primary); border-color: var(--primary); color: #fff; }
-
-/* Gợi ý SQL: đoạn khớp */
-.sql-sug .sug-hl { color: var(--primary); font-weight: 700; }
-
-/* App Registry (Harbor) */
-.reg-session { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-.reg-top { padding: 6px 10px; border-bottom: 1px solid var(--line); gap: 8px; }
-.reg-body { display: flex; flex: 1; min-height: 0; }
-.reg-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; flex-shrink: 0; }
-.reg-pane.grow { flex: 1; }
-.reg-list { flex: 1; overflow: auto; min-height: 0; }
-.reg-row { display: flex; align-items: center; gap: 6px; padding: 5px 10px; cursor: pointer; border-left: 2px solid transparent; }
-.reg-row:hover { background: var(--bg-3); }
-.reg-row.on { background: var(--sel); border-left-color: var(--primary); }
-.reg-grid { width: 100%; }
-.reg-grid td { vertical-align: middle; }
-.reg-grid tr:hover td { background: var(--bg-3); }
-.reg-tag { display: inline-block; padding: 0 6px; margin: 1px 4px 1px 0; border: 1px solid var(--line); border-radius: 10px; font-size: 12px; font-family: var(--mono, monospace); }
-.reg-actions { white-space: nowrap; text-align: right; }
-.reg-actions button { padding: 2px 8px; margin-left: 4px; }
-.reg-jobs { border-top: 1px solid var(--line); max-height: 180px; overflow: auto; padding: 4px 10px; }
-.reg-jobs-total { padding: 2px 0 4px; text-align: right; }
-.reg-job { display: flex; align-items: center; gap: 10px; padding: 3px 0; }
-.reg-job-name { width: 32%; min-width: 160px; }
-.reg-job-stat { width: 34%; min-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.reg-repo-title { display: flex; align-items: center; gap: 6px; }
-.reg-repo-title input[type=checkbox], .reg-row input[type=checkbox] { margin: 0; flex: 0 0 auto; }
-.reg-bulk { padding: 1px 8px; font-size: 12px; }
-.reg-list { display: flex; flex-direction: column; }
-.reg-loading-full { min-height: 120px; }
-.reg-loading-more { flex: 0 0 auto; padding: 8px; }
-.reg-list > * { flex-shrink: 0; }
-.reg-list > .reg-loading-full { flex: 1 0 auto; }
 /* Kéo-thả sắp thứ tự app trong launcher. */
 .launcher-app[draggable=true] { cursor: grab; }
 .launcher-app.dragging { opacity: .45; }
@@ -874,86 +540,12 @@ button.link:hover { background: none; border: none; color: #79c0ff; }
 .launcher-list.drop-end { box-shadow: inset 0 -2px 0 var(--primary); }
 /* Sơ đồ quan hệ khoá ngoại (ER) — app DB. */
 .er { display: flex; flex-direction: column; height: 78vh; min-height: 420px; margin: -14px; }
-.er-bar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-.er-bar button { padding: 2px 10px; }
-.er-zoom { width: 40px; text-align: right; }
-.er-search { position: relative; width: 220px; }
-.er-search .side-search { width: 100%; }
-.er-sug { position: absolute; top: 100%; left: 0; right: 0; z-index: 5; background: var(--bg-2); border: 1px solid var(--line); max-height: 260px; overflow: auto; }
-.er-sug-item { padding: 4px 8px; cursor: pointer; }
-.er-sug-item:hover { background: var(--sel); }
-.er-canvas { flex: 1; min-height: 0; position: relative; overflow: hidden; background: var(--bg); cursor: grab;
-  background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 22px 22px; }
-.er-canvas svg { display: block; user-select: none; }
-body.er-dragging, body.er-dragging * { cursor: grabbing !important; user-select: none; }
-.er-foot { padding: 5px 10px; border-top: 1px solid var(--line); display: flex; gap: 6px; flex-wrap: wrap; }
 /* ── Git: xem diff / commit kiểu GitHub Desktop (DiffParts.tsx) ── */
 .dv { flex: 1; min-height: 0; overflow: auto; font-size: 12px; line-height: 19px; background: var(--bg); }
-.dv-inner { display: inline-block; min-width: 100%; padding-bottom: 6px; }
-.dv-l { display: flex; white-space: pre; tab-size: 4; }
-.dv-g { flex: 0 0 auto; padding: 0 8px 0 4px; text-align: right; color: var(--muted); opacity: .7; user-select: none; box-sizing: content-box; }
-.dv-s { flex: 0 0 auto; width: 16px; text-align: center; user-select: none; color: var(--muted); }
-.dv-t { flex: 1; padding-right: 16px; }
 .dv-add { background: #2ea04326; }
-.dv-add .dv-g { background: #2ea0433d; color: var(--fg); }
-.dv-add .dv-s { color: #3fb950; }
 .dv-del { background: #f8514926; }
-.dv-del .dv-g { background: #f851493d; color: var(--fg); }
-.dv-del .dv-s { color: #f85149; }
-.dv-hunk { background: #388bfd1a; color: var(--muted); }
-.dv-hunk .dv-g { background: #388bfd26; }
-.dv-hunk .dv-t { padding-left: 16px; font-style: italic; }
-.dv-note .dv-t { color: var(--muted); padding-left: 10px; font-style: italic; }
-.dv-raw { white-space: pre-wrap; padding: 8px 10px; }
-.dv-fhead { padding: 5px 10px; border-bottom: 1px solid var(--line); background: var(--bg-2); font-size: 12px; font-weight: 600; flex: 0 0 auto; }
-.dv-multi { flex: 1; overflow: auto; }
-.dv-multi .dv { overflow: visible; }
 :root[data-theme="light"] .dv-add { background: #dafbe1; }
-:root[data-theme="light"] .dv-add .dv-g { background: #aceebb; }
 :root[data-theme="light"] .dv-del { background: #ffebe9; }
-:root[data-theme="light"] .dv-del .dv-g { background: #ffcecb; }
-:root[data-theme="light"] .dv-hunk { background: #ddf4ff; }
-:root[data-theme="light"] .dv-hunk .dv-g { background: #b6e3ff; }
-
-.cv { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.cv-head { padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--bg-2); flex: 0 0 auto; }
-.cv-subject { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
-.cv-body { white-space: pre-wrap; color: var(--muted); font-size: 12.5px; max-height: 140px; overflow: auto; margin-bottom: 6px; }
-.cv-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.cv-avatar { width: 20px; height: 20px; border-radius: 50%; background: var(--primary); color: #fff; display: inline-grid; place-items: center; font-size: 11px; font-weight: 700; }
-.cv-author { color: var(--fg); }
-.cv-hash { cursor: pointer; }
-.cv-hash:hover { color: var(--primary); }
-.cv-add { color: #3fb950; font-weight: 600; }
-.cv-del { color: #f85149; font-weight: 600; }
-:root[data-theme="light"] .cv-add { color: #1a7f37; }
-:root[data-theme="light"] .cv-del { color: #cf222e; }
-.cv-split { flex: 1; min-height: 0; display: flex; }
-.cv-files { flex: 0 0 auto; overflow: auto; border-right: 1px solid var(--line); background: var(--bg); }
-.cv-file { display: flex; align-items: center; gap: 8px; padding: 4px 10px; cursor: pointer; }
-.cv-file:hover { background: var(--bg-3); }
-.cv-file.on { background: var(--sel); }
-.cv-fname { font-weight: 500; }
-.cv-counts { flex: 0 0 auto; font-family: var(--mono, monospace); }
-.cv-st { flex: 0 0 auto; width: 16px; height: 16px; display: inline-grid; place-items: center; font-size: 10px; font-weight: 700; border: 1px solid currentColor; border-radius: 3px; }
-.cv-st.st-A { color: #3fb950; }
-.cv-st.st-M { color: #d29922; }
-.cv-st.st-D { color: #f85149; }
-.cv-st.st-R, .cv-st.st-C { color: #58a6ff; }
-.cv-diff { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-/* Thông tin commit thu gọn được (mặc định thu gọn: một dòng). */
-.cv-head { padding: 6px 12px; }
-.cv-head.open { padding: 10px 14px; }
-.cv-subject-row { display: flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0; user-select: none; }
-.cv-subject-row:hover .cv-caret { color: var(--fg); }
-.cv-caret { flex: 0 0 auto; width: 12px; color: var(--muted); font-size: 11px; display: inline-flex; align-items: center; }
-.cv-head .cv-subject { margin-bottom: 0; font-size: 13px; min-width: 0; }
-.cv-head:not(.open) .cv-subject { flex: 1 1 auto; }
-.cv-head.open .cv-subject { font-size: 14px; flex: 1; }
-.cv-head.open .cv-body { margin: 6px 0 6px 20px; }
-.cv-head.open .cv-meta { margin-left: 20px; }
-.cv-mini { flex: 0 0 auto; display: flex; gap: 5px; align-items: center; white-space: nowrap; }
-.cv-more { padding: 0 4px; border: 1px solid var(--line); border-radius: 3px; line-height: 12px; }
 /* ── Icon SVG (lucide-react): cỡ theo cỡ chữ, màu theo chữ (currentColor) → đồng bộ theme sáng/tối ── */
 svg.lucide { width: 1.15em; height: 1.15em; stroke-width: 1.9; flex: 0 0 auto; vertical-align: -0.2em; }
 button svg.lucide { pointer-events: none; }
@@ -971,26 +563,7 @@ svg.lucide.spin { animation: spin .8s linear infinite; }
 .picker-check svg.lucide { width: 13px; height: 13px; }
 .caret svg.lucide { width: 12px; height: 12px; vertical-align: 0; display: block; }
 .side-toggle svg.lucide { width: 15px; height: 15px; }
-
-/* SSH app: icon lucide trong SFTP / sidebar */
-.sftp-ic { display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
-.sftp-ic svg.lucide { width: 15px; height: 15px; vertical-align: middle; }
-.sftp-ic.k-dir { color: var(--warn); }
-.sftp-ic.k-dir svg.lucide { fill: color-mix(in srgb, var(--warn) 25%, transparent); }
-.sftp-ic.k-link, .sftp-ic.k-web { color: var(--accent); }
-.sftp-ic.k-image, .sftp-ic.k-video, .sftp-ic.k-audio, .sftp-ic.k-slide { color: #a371f7; }
-.sftp-ic.k-archive, .sftp-ic.k-disk, .sftp-ic.k-make { color: #db6d28; }
-.sftp-ic.k-code, .sftp-ic.k-docker, .sftp-ic.k-db { color: var(--accent); }
-.sftp-ic.k-sheet { color: var(--ok); }
-.sftp-ic.k-pdf, .sftp-ic.k-git { color: var(--danger); }
-.sftp-ic.k-key, .sftp-ic.k-lock { color: var(--warn); }
-.docker-ic { display: inline-flex; color: var(--accent); }
 .tree-caret svg.lucide { width: 12px; height: 12px; vertical-align: -0.1em; }
-.tun-node svg.lucide { width: 13px; height: 13px; vertical-align: -0.15em; }
-/* Redis: hàng thư mục có mũi tên + icon thư mục. */
-.rkey-caret { flex: 0 0 auto; width: auto; display: inline-flex; align-items: center; gap: 3px; font-size: 12px; }
-.rkey-caret svg.lucide { width: 13px; height: 13px; }
-.tun-count-on { color: var(--ok); }
 
 /* JSON đẹp (src/shell/JsonView.tsx) */
 .json-view { margin: 0; white-space: pre; overflow: auto; tab-size: 2; }
@@ -1003,78 +576,15 @@ svg.lucide.spin { animation: spin .8s linear infinite; }
 :root[data-theme="light"] .json-view .js-str { color: #0a3069; }
 :root[data-theme="light"] .json-view .js-num { color: #953800; }
 :root[data-theme="light"] .json-view .js-bool { color: #cf222e; }
-.rstring .json-view { flex: 1; min-height: 0; }
 .rjson-badge { font-size: 10px; padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); font-weight: 600; }
-.rjson-bad { color: var(--danger); display: inline-flex; align-items: center; gap: 4px; }
-
-/* Lưới kết quả DB: bấm tiêu đề cột để sắp xếp */
-.result-pane .grid th { text-transform: none; letter-spacing: 0; font-size: 11px; }
-.grid th.sortable { cursor: pointer; user-select: none; }
-.grid th.sortable:hover { color: var(--fg); background: var(--bg-3); }
-.grid th .th-in { display: inline-flex; align-items: center; gap: 4px; }
-.grid th .th-in svg.lucide { width: 12px; height: 12px; flex: 0 0 auto; }
 .grid th.sorted { color: var(--primary); }
-.grid th .th-sort-idle { opacity: 0; }
-.grid th.sortable:hover .th-sort-idle { opacity: .5; }
 .tab .x { display: inline-flex; align-items: center; }
 .tab .x svg.lucide { width: 13px; height: 13px; }
-.ssh-side-tabs { flex: 0 0 auto; }
-.ssh-side-tabs button { flex: 1; justify-content: center; }
-.ssh-side-tabs .badge { margin-left: 2px; }
-.tun-badge-on { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
-
-/* DB: kết quả các câu không trả bảng — một danh sách dòng thay vì nhiều lưới */
-.exec-log { flex: 0 0 auto; max-height: 35%; display: flex; flex-direction: column; min-height: 0; }
-.exec-log.full { flex: 1; max-height: none; }
-.exec-log-list { overflow: auto; min-height: 0; padding: 2px 0; font-size: 12px; }
-.exec-log-row { display: flex; align-items: center; gap: 8px; padding: 3px 10px; }
-.exec-log-row:hover { background: var(--bg-3); }
-.exec-log-no { flex: 0 0 auto; min-width: 26px; text-align: right; }
-.exec-log-ok { flex: 0 0 auto; color: var(--ok); width: 13px; height: 13px; }
-.exec-log-sql { flex: 1; min-width: 0; }
-.exec-log-n { flex: 0 0 auto; color: var(--ok); }
-.exec-log-ms { flex: 0 0 auto; min-width: 54px; text-align: right; }
-
-/* DB: Edit table (tab Columns / Indexes / Foreign keys / … / DDL) */
-.struct-modal { display: flex; flex-direction: column; height: 68vh; min-height: 360px; margin: -14px; }
-.struct-tabs { flex: 0 0 auto; }
-.struct-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-.struct-body .grid-wrap { flex: 1; min-height: 0; }
-.struct-ddl { margin: 0; white-space: pre; overflow: auto; flex: 1; }
-.struct-act { width: 1%; white-space: nowrap; text-align: right; }
-.struct-foot { flex: 0 0 auto; padding: 8px 12px; border-top: 1px solid var(--line); }
-.struct-new td { background: color-mix(in srgb, var(--ok) 7%, transparent); }
-.struct-new.bad td { background: color-mix(in srgb, var(--danger) 10%, transparent); }
-.struct-new .cell-input { width: 100%; min-width: 80px; }
-.struct-new .picker, .struct-new .picker-btn { width: 100%; max-width: 260px; }
-.struct-moved td { background: color-mix(in srgb, var(--warn) 12%, transparent); }
-.struct-new-grid { margin-top: 10px; }
-.struct-badge-new { color: var(--ok); }
 
 /* App Tools: Base64 file + JWT verify. */
 .pane.file-drop { position: relative; outline: 2px dashed var(--primary); outline-offset: -4px; }
-.tool-file { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-.tool-file-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .tool-check { display: inline-flex; align-items: center; gap: 6px; font-weight: normal; color: var(--muted); cursor: pointer; }
 .tool-check input { margin: 0; }
-.tool-note { display: flex; align-items: center; gap: 6px; padding: 6px 10px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); }
-.jwt-key-title { border-top: 1px solid var(--line); }
-.io.jwt-key { flex: 0 0 140px; }
-.jwt-info { padding: 8px 10px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
-.jwt-status { display: flex; align-items: center; gap: 6px; font-weight: 600; }
-.jwt-status.ok { color: var(--ok); }
-.jwt-status.bad { color: var(--danger); }
-.jwt-status.warn { color: var(--warn); }
-.jwt-status.muted { font-weight: normal; }
-.jwt-claim { font-size: 12px; }
-.jwt-claim.ok { color: var(--ok); }
-.jwt-claim.bad { color: var(--danger); }
-.jwt-claim code { color: var(--muted); margin-right: 4px; }
-.csr-info { gap: 8px; }
-.csr-dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; font-size: 12px; }
-.csr-dl dt { color: var(--muted); }
-.csr-dl dd { margin: 0; word-break: break-word; }
-.csr-fmt { padding: 0; border-bottom: none; }
 
 /* Thông báo "Đã copy" (copyText trong shell/clipboard.tsx) — nổi trên mọi thứ, phía trên status bar. */
 .copy-toast {
@@ -1100,29 +610,6 @@ svg.lucide.spin { animation: spin .8s linear infinite; }
 .combo-item { padding: 3px 10px; font-size: 12px; }
 .combo-item.hi { background: var(--sel); }
 
-/* Edit table: dòng đang sửa mục đã có. */
-.struct-edit td { background: color-mix(in srgb, var(--primary) 7%, transparent); }
-.struct-edit.changed td { background: color-mix(in srgb, var(--warn) 12%, transparent); }
-.struct-edit.bad td { background: color-mix(in srgb, var(--danger) 10%, transparent); }
-.struct-edit .cell-input { width: 100%; min-width: 80px; }
-.struct-edit-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.struct-edit-line .picker-btn { max-width: 240px; }
-.struct-body .grid tbody tr { height: 26px; }
-
-/* Header bảng trong Edit table: modal không tự cuộn (chỉ lưới cuộn) + header dính đúng đỉnh, phủ kín hàng bên dưới. */
-.modal-body:has(> .struct-modal) { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
-.modal-body > .struct-modal { margin: 0; }
-.struct-body .grid { border-collapse: separate; border-spacing: 0; width: 100%; }
-.struct-body .grid th, .struct-body .grid td { border-width: 0 1px 1px 0; }
-.struct-body .grid th { top: 0; z-index: 3; box-shadow: 0 1px 0 var(--line); }
-.struct-bad td { background: color-mix(in srgb, var(--danger) 10%, transparent); }
-.struct-ref-t { margin-right: 6px; color: var(--muted); }
-.grid td.cell.editing .picker-btn { max-width: 260px; }
-
-/* Bảng kết quả lớn: cô lập bố cục — đổi cỡ khung (kéo thanh ngăn, đổi cỡ cửa sổ) không bắt trình duyệt đo lại
-   kích thước nội tại của cả bảng (min-content của flex item) mỗi khung hình. Khung cuộn vẫn giãn theo flex. */
-.result-pane > .grid-wrap { contain: strict; }
-
 /* Mọi bảng .grid: viền TÁCH RỜI (separate) thay vì collapse — với collapse, header sticky không mang viền theo
    nên dữ liệu lộ qua khe khi cuộn ("header bay"). Mỗi ô chỉ vẽ viền phải + dưới, cột đầu thêm viền trái. */
 .grid { border-collapse: separate; border-spacing: 0; }
@@ -1132,8 +619,6 @@ svg.lucide.spin { animation: spin .8s linear infinite; }
 /* Lưới kết quả: cột cố định (bề rộng tính sẵn) + dòng đệm của virtualization. */
 .grid.fixed { table-layout: fixed; }
 .grid.fixed .cell-input { min-width: 0; }
-.grid-pad td { padding: 0 !important; border: 0 !important; background: none !important; }
-.grid tbody tr.grid-pad:hover { background: none; }
 
 /* Số có cùng bề rộng (đếm dòng, trang, ms, %, KB/s…) → giá trị đổi không làm chữ/nút xung quanh nhảy. */
 body { font-variant-numeric: tabular-nums; }
@@ -1143,31 +628,10 @@ body { font-variant-numeric: tabular-nums; }
 .swap { display: inline-grid; }
 .swap > span { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
 .swap > .swap-off { visibility: hidden; }
-
-/* Git: banner đang merge dở (MERGE_HEAD) + nút Abort merge. */
-.merge-banner { display: flex; align-items: center; gap: 8px; padding: 6px 8px; margin: 6px 0; font-size: 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--ok) 10%, transparent); }
-.merge-banner.bad { background: color-mix(in srgb, var(--warn) 14%, transparent); }
-.merge-banner button { flex: none; }
-
-/* Web Translate */
-.webtr { height: 100%; overflow: auto; display: flex; justify-content: center; padding: 28px 16px; }
-.webtr-box { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 12px; }
-.webtr-box h2 { margin: 0; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-.webtr-url { display: flex; gap: 8px; }
-.webtr-url input { font-size: 14px; padding: 7px 10px; }
-.webtr-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
-.webtr-swap { margin-bottom: 4px; }
 .webtr-msg { display: flex; gap: 6px; align-items: flex-start; font-size: 12px; color: var(--muted); line-height: 1.45; }
 .webtr-msg svg.lucide { flex: none; margin-top: 1px; }
 .webtr-warn { color: var(--warn); }
 .webtr-ok { color: var(--ok); }
-.webtr-bad { color: var(--danger); }
-.webtr-row > .field { min-width: 160px; }
-.webtr-key { display: flex; gap: 8px; align-items: center; }
-.webtr-hist { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
-.webtr-hist-h { display: flex; align-items: center; gap: 10px; }
-.webtr-hist-list { max-height: 240px; overflow: auto; border-top: 1px solid var(--line-muted); }
-.webtr-hist-row { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 
 .redis-offline, .conn-offline { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 100%; text-align: center; }
 .redis-offline > svg.lucide, .conn-offline > svg.lucide { width: 28px; height: 28px; color: var(--muted); }
@@ -1187,152 +651,15 @@ body { font-variant-numeric: tabular-nums; }
 .update-bar.indeterminate > div { width: 30%; transition: none; animation: update-bar-indet 1.2s ease-in-out infinite; }
 @keyframes update-bar-indet { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
 @media (prefers-reduced-motion: reduce) { .update-bar.indeterminate > div { animation: none; width: 100%; opacity: .5; } }
-.tun-autostart { opacity: .7; display: inline-flex; }
-.tun-err-ic { display: inline-flex; flex: none; }
-.docker-modal-body { min-height: 480px; }
-.field-error { display: block; margin-top: 2px; font-weight: normal; }
 input.invalid, input[aria-invalid="true"] { border-color: var(--danger); }
-.sftp-list:focus { outline: none; }
-.rkey-empty { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
-.reg-jobs-head { display: flex; align-items: center; gap: 8px; }
-.reg-jobs-head .reg-jobs-total { margin: 0; }
-.reg-jobs-clear { padding: 2px 8px; font-size: 12px; }
-.reg-jobs-more { padding: 2px 8px; }
-.unsaved-dot { color: var(--warn); font-weight: 700; margin-left: 2px; }
-.http-msg { display: flex; gap: 6px; align-items: flex-start; white-space: pre-line; }
-.http-msg > span { flex: 1; min-width: 0; }
-.tools-welcome { flex-wrap: wrap; justify-content: center; max-width: 560px; margin-top: 8px; }
 /* History cuộn vô hạn: dòng ngoài màn hình bỏ qua layout/vẽ (danh sách có thể vài nghìn commit). */
-/* .history-row: danh sách đã ảo hoá (HistoryList) — không cần content-visibility; dòng phải cao đều (một hàng, cắt …). */
-.history-row { white-space: nowrap; }
-.history-sentinel { min-height: 1px; }
-/* Lịch sử lệnh SSH */
-.cmdh { min-height: 460px; }
-.cmdh .subtabs { border-bottom: none; padding: 0; }
-.cmdh-list { border: 1px solid var(--line); border-radius: 0; height: 400px; overflow: auto; }
-.cmdh-row { display: flex; align-items: flex-start; gap: 10px; padding: 6px 10px; border-bottom: 1px solid var(--line); cursor: default; content-visibility: auto; contain-intrinsic-size: auto 34px; }
-.cmdh-row:hover, .cmdh-row:focus { background: var(--bg-3); outline: none; }
-.cmdh-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.cmdh-cmd { font-family: var(--mono, monospace); white-space: pre-wrap; word-break: break-all; }
-.cmdh-note { color: var(--warn); font-size: 12px; display: flex; gap: 5px; align-items: center; cursor: text; }
-.cmdh-note-edit { display: flex; gap: 4px; align-items: center; }
-.cmdh-note-edit input { flex: 1; }
-.cmdh-meta { display: flex; gap: 8px; white-space: nowrap; padding-top: 2px; }
-.cmdh-row .row-actions { display: flex; gap: 2px; visibility: hidden; }
-.cmdh-row:hover .row-actions, .cmdh-row:focus-within .row-actions { visibility: visible; }
 .picker-folder { font-weight: 600; }
 .picker-folder .picker-check svg.lucide { width: 12px; height: 12px; }
-/* Nhãn loại tác vụ trong Lịch sử lệnh SSH */
-.cmdh-line { display: flex; gap: 8px; align-items: baseline; min-width: 0; }
-.cmdh-line .cmdh-cmd { flex: 1; min-width: 0; }
-.cmdh-kind { --k: var(--muted); flex: none; width: 64px; text-align: center; font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 10px; line-height: 18px; color: var(--k); background: color-mix(in srgb, var(--k) 14%, transparent); border: 1px solid color-mix(in srgb, var(--k) 35%, transparent); }
-.cmdh-kind.none { background: none; border-color: transparent; }
 .k-read { --k: var(--muted); } .k-write { --k: var(--ok); } .k-modify { --k: var(--warn); } .k-delete { --k: var(--danger); }
 .k-service { --k: #a371f7; } .k-install { --k: #db6d28; } .k-network { --k: var(--accent); }
-.cmdh-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
-.cmdh-chip { --k: var(--muted); padding: 1px 10px; border-radius: 12px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
-.cmdh-chip.on { border-color: var(--k); background: color-mix(in srgb, var(--k) 16%, transparent); color: var(--fg); }
-.cmdh-chip:not([class*=' k-']).on { --k: var(--accent); }
-.cmdh-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--k); display: inline-block; }
-
-/* ───────── App PDF ───────── */
-.pdf-app { height: 100%; display: flex; flex-direction: column; position: relative; }
-.pdf-app > .tabbed { flex: 1; min-height: 0; }
-.pdf-app.file-drop::after { content: ""; position: absolute; inset: 4px; border: 2px dashed var(--primary); border-radius: 0; background: color-mix(in srgb, var(--primary) 8%, transparent); pointer-events: none; z-index: 5; }
-.pdf-tab { height: 100%; display: flex; flex-direction: column; min-height: 0; }
-.pdf-toolbar { padding: 4px 8px; border-bottom: 1px solid var(--line); background: var(--bg-2); flex: 0 0 auto; gap: 2px; }
-.pdf-toolbar .icon-btn { height: 26px; min-width: 26px; justify-content: center; }
-.pdf-toolbar .icon-btn:disabled { opacity: .4; }
-.pdf-sep { width: 1px; height: 18px; background: var(--line); margin: 0 6px; }
-.pdf-page-input { width: 44px; text-align: center; padding: 2px 4px; }
-.pdf-page-total { margin: 0 4px 0 2px; min-width: 34px; }
-.pdf-find { display: flex; align-items: center; gap: 2px; border: 1px solid var(--line); border-radius: 3px; padding: 0 2px 0 8px; background: var(--bg-1); }
-.pdf-find > svg.lucide:first-child { color: var(--muted); }
-.pdf-find input { border: none; background: none; width: 200px; padding: 3px 4px; box-shadow: none; }
-.pdf-find input:focus { outline: none; box-shadow: none; }
-.pdf-find.nf input { color: var(--danger); }
-.pdf-find-count { min-width: 52px; text-align: right; }
-.pdf-sig-btn { position: relative; }
-.pdf-sig-btn.lv-valid { color: var(--ok); }
-.pdf-sig-btn.lv-unknown { color: var(--warn); }
-.pdf-sig-btn.lv-invalid { color: var(--danger); }
-.pdf-badge { position: absolute; top: -2px; right: -4px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: var(--bg-3); color: var(--fg); font-size: 10px; line-height: 15px; text-align: center; border: 1px solid var(--line); }
-.pdf-badge.inline { position: static; margin-left: 4px; }
-.pdf-banner { display: flex; align-items: center; gap: 8px; padding: 5px 10px; border-bottom: 1px solid var(--line); font-size: 12.5px; flex: 0 0 auto; }
-.pdf-banner button { padding: 2px 10px; }
-.pdf-banner.lv-valid { background: color-mix(in srgb, var(--ok) 12%, var(--bg-2)); }
-.pdf-banner.lv-unknown { background: color-mix(in srgb, var(--warn) 14%, var(--bg-2)); }
-.pdf-banner.lv-invalid { background: color-mix(in srgb, var(--danger) 16%, var(--bg-2)); }
-.pdf-body { flex: 1; min-height: 0; display: flex; }
-.pdf-side { flex: 0 0 auto; display: flex; flex-direction: column; min-height: 0; background: var(--bg-2); border-right: 1px solid var(--line); }
-.pdf-side .subtabs button { padding: 4px 8px; }
-.pdf-side-body { flex: 1; min-height: 0; overflow: auto; }
-.pdf-side-empty { padding: 14px 12px; font-size: 12.5px; }
-.pdf-stage { position: relative; flex: 1; min-width: 0; }
-.pdf-scroll { position: absolute; inset: 0; overflow: auto; background: var(--bg-3); }
-.pdf-scroll:focus { outline: none; }
-.pdf-scroll .pdfViewer { padding: 8px 0 16px; }
-.pdf-scroll .pdfViewer .page { box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
-/* pdf.js tính kích thước trang theo content-box (viền 9px nằm NGOÀI). App đặt * { box-sizing: border-box } → canvas bị ép hẹp
-   18px (794 → 776px) → trình duyệt co ảnh → chữ mờ. Trả trang về content-box để canvas hiển thị đúng 1:1. */
-.pdfViewer .page, .pdfViewer .page .canvasWrapper { box-sizing: content-box; }
-.pdf-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 70%, transparent); z-index: 3; }
-.pdf-overlay .error-box { max-width: 560px; }
-.pdf-password { width: 340px; }
-.pdf-password-title { display: flex; align-items: center; gap: 8px; font-weight: 600; }
-.error-text { color: var(--danger); }
-.pdf-printing-box { flex-direction: row; align-items: center; gap: 12px; }
-.pdf-thumbs { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 6px; }
-.pdf-thumb { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border: 1px solid transparent; background: none; border-radius: 0; color: var(--muted); }
-.pdf-thumb canvas { width: 140px; height: auto; aspect-ratio: var(--thumb-ar, 1 / 1.4142); background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
-.pdf-thumb:hover { background: var(--bg-3); border-color: transparent; }
-.pdf-thumb.on { border-color: var(--primary); background: var(--sel); color: var(--fg); }
-.pdf-outline-row { font-size: 12.5px; }
-.pdf-sig-list { padding: 4px 0; }
-.pdf-sig-row { user-select: none; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-bottom: 1px solid var(--line-muted); cursor: pointer; align-items: flex-start; }
-.pdf-sig-row:hover { background: var(--bg-3); }
-.pdf-sig-row:focus { outline: none; background: var(--sel); }
-.pdf-sig-line { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; }
-.pdf-sig-state { color: var(--muted); }
-.pdf-sig-row.warn .pdf-sig-state { color: var(--warn); }
 .link-btn { border: none; background: none; padding: 0; color: var(--accent); display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 .link-btn:hover { background: none; border: none; text-decoration: underline; }
-.inline-ic { width: 1em; height: 1em; vertical-align: -2px; margin-right: 2px; }
-svg.sig-ic.valid { color: var(--ok); }
-svg.sig-ic.unknown { color: var(--warn); }
-svg.sig-ic.invalid { color: var(--danger); }
-.sig-modal-title { display: inline-flex; align-items: center; gap: 8px; }
-.sig-details { display: flex; flex-direction: column; gap: 12px; }
-.sig-checks { display: flex; flex-direction: column; gap: 6px; }
-.sig-check { display: flex; gap: 8px; align-items: flex-start; padding: 7px 10px; border-radius: 0; background: var(--bg-2); border: 1px solid var(--line); line-height: 1.45; }
-.sig-check > svg.lucide { flex: 0 0 auto; margin-top: 2px; }
-.sig-check.ok > svg.lucide { color: var(--ok); }
-.sig-check.warn { border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
-.sig-check.warn > svg.lucide { color: var(--warn); }
-.sig-check.bad { border-color: color-mix(in srgb, var(--danger) 50%, var(--line)); }
-.sig-check.bad > svg.lucide { color: var(--danger); }
-.sig-check.info > svg.lucide { color: var(--muted); }
-.sig-trust-cta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
-.pdf-kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; font-size: 12.5px; }
-.pdf-kv dt { color: var(--muted); }
-.pdf-kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-.sel-text { user-select: text; cursor: text; }
-.cert-chain { display: flex; flex-direction: column; gap: 6px; }
-.cert-card { border: 1px solid var(--line); border-radius: 0; background: var(--bg-2); }
-.cert-head { display: flex; align-items: center; gap: 8px; width: 100%; border: none; background: none; text-align: left; padding: 6px 10px; border-radius: 0; }
-.cert-head:hover { background: var(--bg-3); border: none; }
-.cert-role { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; min-width: 62px; }
-.cert-name { flex: 1; min-width: 0; font-weight: 600; }
-.cert-tag { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; padding: 0 6px; border-radius: 10px; border: 1px solid var(--line); }
-.cert-tag.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
-.cert-tag.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
-.cert-body { padding: 4px 12px 10px 32px; display: flex; flex-direction: column; gap: 10px; }
 .pdf-wrap { flex-wrap: wrap; }
-.sig-issues summary { cursor: pointer; color: var(--muted); font-size: 12px; }
-.sig-issues ul { margin: 6px 0 0; padding-left: 18px; }
-.pdf-modal-actions { margin-top: 2px; }
-.trust-row { display: flex; align-items: flex-start; gap: 6px; }
-.trust-row .icon-btn { margin-top: 4px; }
 .pdf-home { height: 100%; overflow: auto; display: flex; justify-content: center; padding: 48px 20px; }
 .pdf-home-inner { width: min(620px, 100%); display: flex; flex-direction: column; gap: 16px; }
 .pdf-home-head { display: flex; align-items: center; gap: 14px; }
@@ -1347,107 +674,22 @@ svg.pdf-home-ic { width: 40px; height: 40px; color: #ff7b72; }
 .pdf-recent { max-height: 40vh; overflow: auto; margin: 0 -14px; }
 .pdf-recent-row { padding: 5px 14px; }
 .pdf-recent-row:hover .row-actions, .pdf-recent-row:focus-within .row-actions { visibility: visible; }
-.pdf-recent-dir { max-width: 45%; direction: rtl; text-align: left; }
-/* In: chỉ hiện các trang đã vẽ ra ảnh. */
-.pdf-print-host { display: none; }
 @media print {
   @page { margin: 0; }
-  body.pdf-printing > *:not(.pdf-print-host) { display: none !important; }
-  body.pdf-printing { background: #fff; overflow: visible; height: auto; }
-  body.pdf-printing .pdf-print-host { display: block; }
-  .pdf-print-page { page-break-after: always; break-after: page; }
-  .pdf-print-page:last-child { page-break-after: auto; break-after: auto; }
-  .pdf-print-page img { display: block; max-width: 100%; }
 }
 .pdf-dev-note { display: flex; gap: 6px; align-items: flex-start; color: var(--warn); }
 .pdf-dev-note svg.lucide { flex: 0 0 auto; margin-top: 1px; }
-/* Modal chi tiết chữ ký: đang kiểm lại (sau Trust) → phủ mờ + dòng loading; xong → nháy phần đã cập nhật. */
-.sig-details { position: relative; }
-.sig-details.busy > :not(.sig-busy) { opacity: .45; pointer-events: none; transition: opacity .15s; }
-.sig-busy { position: sticky; top: 0; z-index: 2; display: flex; justify-content: center; padding: 6px 10px; border-radius: 0; background: var(--bg-2); border: 1px solid var(--line); }
 @keyframes sig-flash { 0% { box-shadow: 0 0 0 2px var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--bg-2)); } 100% { box-shadow: 0 0 0 0 transparent; } }
-.cert-chain.flash .cert-card, .sig-checks.flash .sig-check { animation: sig-flash 1.4s ease-out; }
-
-/* ── Editor ── */
-.ed-app { position: relative; display: flex; flex-direction: column; min-height: 0; height: 100%; }
-.ed-app.file-drop::after { content: ""; position: absolute; inset: 4px; border: 2px dashed var(--primary); border-radius: 0; background: color-mix(in srgb, var(--primary) 8%, transparent); pointer-events: none; z-index: 5; }
-.ed-tab { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-.ed-tab > .toolbar { flex: 0 0 auto; border-bottom: 1px solid var(--line); padding: 4px 8px; gap: 4px; }
-.ed-body { flex: 1; min-height: 0; display: flex; }
-.ed-host { flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
-.ed-host .cm-editor { height: 100%; }
-.ed-status { flex: 0 0 auto; display: flex; align-items: center; gap: 14px; padding: 2px 10px; border-top: 1px solid var(--line); background: var(--bg-2); font-size: 12px; color: var(--muted); min-height: 24px; }
-.ed-status button { border: none; background: none; color: var(--muted); padding: 1px 4px; font-size: 12px; }
-.ed-status button:hover { color: var(--fg); background: var(--bg-3); }
-.ed-status .picker > button { border: none; background: none; padding: 1px 4px; font-size: 12px; min-width: 0 !important; }
-.ed-status .bad { color: var(--danger); }
-.ed-status .good { color: var(--ok); }
-.ed-msg { max-width: 50%; }
-.ed-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px 22px; }
-.ed-keys h4 { margin: 0 0 4px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
-.ed-keys .row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-bottom: 1px solid var(--line-muted); font-size: 12.5px; }
-.ed-keys kbd { font-family: inherit; font-size: 11.5px; padding: 0 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; background: var(--bg-2); white-space: nowrap; }
-.ed-keys mark { background: color-mix(in srgb, var(--warn) 35%, transparent); color: inherit; }
-.ed-exts { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 4px 12px; }
-.ed-ext { display: flex; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 0; min-height: 30px; }
-.ed-ext b { min-width: 74px; font-weight: 600; }
-.ed-ext.on b { color: var(--ok); }
-.ed-ext button { padding: 2px 8px; font-size: 12px; }
 .tb-sep { width: 1px; align-self: stretch; background: var(--line); margin: 2px 4px; }
-.icon-btn.on { color: var(--accent); background: var(--bg-3); }
-.pdf-home-ic.ed-home-ic { color: #3fb950; } /* cùng màu icon Editor trong launcher */
-/* Xem trước HTML: khung phẳng như .pane, nội dung trên nền trắng như trình duyệt (HTML không đặt màu nền). */
-.ed-preview-wrap { display: flex; min-width: 0; min-height: 0; }
-.ed-preview { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; border-left: 1px solid var(--line); }
-.ed-preview .pane-title { border-radius: 0; }
-.ed-preview-note { font-weight: normal; }
-.ed-preview-frame { flex: 1; width: 100%; border: 0; background: #fff; }
+.icon-btn.on { color: var(--accent); background: var(--bg-3); } /* cùng màu icon Editor trong launcher */
 
 /* Git — Repository settings */
 .rs { display: flex; flex-direction: column; gap: 14px; }
-.rs-sec { display: flex; flex-direction: column; gap: 6px; }
-.rs-cap { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
-.rs-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.rs-val { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rs-link { color: var(--accent); text-decoration: none; cursor: pointer; }
-.rs-link:hover { text-decoration: underline; }
-.rs-sub { padding-left: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rs-remote { display: flex; flex-direction: column; gap: 3px; }
-.rs-name { flex: none; font-family: var(--mono, monospace); }
-.rs-name-input { width: 110px; flex: none; }
-
-/* SSH — Docker: gom container theo service */
-.docker-group { display: flex; flex-direction: column; gap: 6px; }
-.docker-group:not(.solo) > .docker-row { margin-left: 22px; }
-.docker-group-head { display: flex; align-items: center; gap: 6px; padding: 4px 6px; cursor: pointer; user-select: none; color: var(--fg); min-width: 0; }
-.docker-group-head:hover { background: var(--bg-2); }
-.docker-group-head > svg { flex: none; color: var(--muted); }
-.docker-group-head > svg + svg { color: var(--accent); }
-.docker-group-head .badge { flex: none; }
 .badge.warn { color: var(--warn, #d29922); border-color: currentColor; }
-
-.docker-row.orphan { border-color: var(--warn); }
-.docker-orphan { display: flex; align-items: center; gap: 4px; color: var(--warn); min-width: 0; margin-top: 2px; }
-.docker-orphan > svg { flex: none; }
-.docker-row .error-box { margin-top: 4px; }
 
 /* Tools — Video → Audio (AudioExtract.tsx). */
 .ax-pane { flex: 1; min-height: 0; }
 .ax-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow: auto; min-height: 0; }
-.ax-ff { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); min-width: 0; }
-.ax-ff.ok > svg { color: var(--ok); }
-.ax-ff-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.ax-ff-missing { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid var(--line); background: var(--bg-2); color: var(--fg); }
-.ax-ff-missing svg { color: var(--warn); }
-.ax-ff-cmd { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.ax-ff-cmd code { padding: 3px 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 3px; }
-.ax-src { display: flex; align-items: center; gap: 10px; }
-.ax-file { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); background: var(--bg-2); min-width: 0; }
-.ax-file > svg { width: 22px; height: 22px; color: var(--primary); flex: 0 0 auto; }
-.ax-file-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.ax-file-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ax-file-meta { display: flex; gap: 12px; font-size: 12px; }
-.ax-file-meta span { display: inline-flex; align-items: center; gap: 4px; }
 .ax-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .ax-label { width: 110px; color: var(--muted); font-size: 12px; }
 .ax-seg { display: inline-flex; flex-wrap: wrap; }
@@ -1459,109 +701,19 @@ svg.pdf-home-ic { width: 40px; height: 40px; color: #ff7b72; }
 .ax-seg > button.on { background: var(--sel); border-color: var(--accent); color: var(--fg); position: relative; z-index: 1; }
 .ax-seg > button:focus-visible { position: relative; z-index: 2; }
 .ax-hint { font-size: 12px; padding-left: 120px; }
-.ax-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.ax-progress { display: flex; flex-direction: column; gap: 4px; min-width: 220px; flex: 0 1 360px; }
-.ax-progress-label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
-.ax-progress .update-bar { margin: 0; }
 .update-bar.indeterminate > div { width: 30% !important; animation: ax-indet 1.1s ease-in-out infinite; }
 @keyframes ax-indet { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
-.ax-cancelled { display: flex; align-items: center; gap: 6px; font-size: 12px; }
-.ax-done { display: flex; flex-direction: column; border: 1px solid var(--line); }
-.ax-done-row { display: flex; align-items: center; gap: 8px; padding: 5px 8px; font-size: 12px; min-width: 0; }
-.ax-done-row + .ax-done-row { border-top: 1px solid var(--line); }
-.ax-done-row svg.ok { color: var(--ok); flex: 0 0 auto; }
-.ax-done-path { font-weight: normal; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ax-note { font-size: 11px; margin-top: auto; }
 
 /* Tools — Speech → Text (SpeechToText.tsx). */
 .stt-pack { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
-.stt-hint { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
-.stt-result { display: flex; flex-direction: column; border: 1px solid var(--line); min-height: 0; }
-.stt-result-head { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-bottom: 1px solid var(--line); background: var(--bg-2); font-size: 12px; font-weight: 600; }
-.io.stt-text { min-height: 180px; height: 260px; resize: vertical; border: 0; }
-.stt-actions { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-top: 1px solid var(--line); flex-wrap: wrap; }
-.stt-sep { width: 1px; height: 18px; background: var(--line); margin: 0 4px; }
-
-/* App Video Translate (vtrans). */
-.vt-url { display: flex; gap: 6px; }
-.vt-url input { flex: 1; min-width: 0; }
-.vt-checks { gap: 16px; }
-.vt-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; }
-.vt-step { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
-.vt-step.run { color: var(--fg); font-weight: 600; }
-.vt-step.done { color: var(--ok); }
-.vt-step svg.lucide { width: 14px; height: 14px; }
-.vt-step-time { color: var(--muted); font-weight: 400; }
-.vt-step-total { color: var(--fg); }
-
-/* Video Translate — màn hình một trang: cột giữa ≤760px, nhãn trên trường (cùng khuôn với Web Translate .webtr). */
-.vt { height: 100%; overflow: auto; display: flex; justify-content: center; padding: 28px 16px; }
-.vt-box { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 12px; position: relative; align-self: flex-start; }
-.vt-box.file-drop { outline: 2px dashed var(--primary); outline-offset: 8px; }
-.vt-box h2 { margin: 0; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-.vt-box > p { margin: -6px 0 0; }
-.vt-box > .ax-seg { align-self: flex-start; }
-.vt-box .error-box { margin: 0; }
-.vt-url input { font-size: 14px; padding: 7px 10px; }
-/* Bắt video trong trình duyệt: khối vuông, đầu kiểu .pane-title + danh sách luồng */
-.vt-sniff { border: 1px solid var(--line); background: var(--bg-1); }
-.vt-sniff-head { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--bg-2); border-bottom: 1px solid var(--line); font-size: 12px; }
-.vt-sniff-head > svg.lucide { color: var(--accent); }
-.vt-sniff-row { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-bottom: 1px solid var(--line); }
-.vt-sniff-row:last-of-type { border-bottom: none; }
-.vt-sniff-kind { flex: none; min-width: 44px; text-align: center; font-size: 11px; font-weight: 600; padding: 1px 6px; border: 1px solid var(--line); border-radius: 3px; color: var(--muted); }
-.vt-sniff-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 12px; }
-.vt-sniff-url { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.vt-sniff-rec { color: var(--ok); }
-.vt-sniff-drm { color: var(--danger); }
-.vt-sniff-note { padding: 6px 10px; font-size: 11px; border-top: 1px solid var(--line); }
 .vt-row { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
 .vt-row > .field { min-width: 160px; }
 .vt-inline { display: flex; gap: 6px; align-items: center; }
 .vt-grow { flex: 1; min-width: 220px; align-self: center; }
-.vt-checks { display: flex; gap: 16px; flex-wrap: wrap; }
-.vt-models { align-items: center; flex-wrap: wrap; }
-.vt-model { display: inline-flex; align-items: center; gap: 2px; color: var(--fg); }
-.vt-result { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--ok) 45%, var(--line)); background: color-mix(in srgb, var(--ok) 8%, var(--bg)); }
-.vt-result > svg.ok { color: var(--ok); width: 20px; height: 20px; flex: 0 0 auto; }
-.vt-result-main { flex: 1; min-width: 0; }
-.vt-result-title { font-weight: 600; }
-/* Nút hành động kế tiếp nổi bật mà không thành khối xanh đặc thứ hai (The One Blue Rule). */
-button.primary-outline { background: transparent; border-color: var(--accent); color: var(--accent); }
-button.primary-outline:hover { background: var(--sel); border-color: var(--accent); }
-.vt-box .ax-actions { min-height: 28px; }
-.vt-box .ax-hint { padding-left: 0; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.vt-update { align-items: center; flex-wrap: wrap; }
-.vt-update code { padding: 1px 6px; background: var(--bg-1); border: 1px solid var(--line); border-radius: 3px; color: var(--fg); }
-.vt-result-note { color: var(--warn); margin-top: 2px; }
 .vt-deepl { align-items: center; }
 .vt-deepl > span { flex: 1; }
 .vt-deepl-add { display: flex; flex-direction: column; gap: 6px; }
-
-/* App Settings: sidebar mục + cột giữa ≤760px (cùng khuôn màn hình một trang). */
-.set-app { display: flex; height: 100%; min-height: 0; }
-.set-nav { flex: 0 0 220px; }
-.set-main { flex: 1; min-width: 0; overflow: auto; display: flex; justify-content: center; padding: 28px 16px; }
-.set-box { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 14px; align-self: flex-start; }
-.set-box h2 { margin: 0; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-.set-box .error-box { margin: 0; }
-.set-used { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: -6px; }
-.set-chip { display: inline-flex; align-items: center; gap: 6px; padding: 1px 8px; font-size: 12px; }
-.set-chip svg.lucide { width: 14px; height: 14px; }
-.set-key { display: flex; flex-direction: column; gap: 6px; }
-.set-saved { display: inline-flex; align-items: center; gap: 6px; color: var(--ok); font-weight: 600; }
-.set-bad { color: var(--danger); display: inline-flex; align-items: center; gap: 4px; }
-.set-warn { color: var(--warn); display: inline-flex; align-items: center; gap: 4px; }
-.set-ai { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); background: var(--bg-2); }
-.set-ai-head { display: flex; align-items: center; gap: 10px; }
-.set-ai-head b { white-space: nowrap; }
 .statusbar button.sb-settings { display: inline-flex; align-items: center; padding: 0 5px; }
-.vt-chain { align-items: center; flex-wrap: wrap; }
-.vt-chain-label { color: var(--muted); }
-.vt-svc { display: inline-flex; align-items: center; gap: 2px; padding: 0 6px; border: 1px solid var(--line); border-radius: 3px; color: var(--fg); }
-.vt-svc.out { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 50%, var(--line)); text-decoration: line-through; }
 button.link-btn { background: none; border: none; padding: 0 2px; color: var(--accent); display: inline-flex; align-items: center; gap: 4px; }
 button.link-btn:hover { background: none; text-decoration: underline; }
-.set-test { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
-.set-test > div { display: flex; align-items: center; gap: 6px; }

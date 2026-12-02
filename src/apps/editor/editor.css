@@ -1,0 +1,64 @@
+/* CSS riêng của app editor — chỉ nạp khi app được mở (import trong index.tsx → nằm trong chunk của app).
+   Quy ước chung (màu, nút, ô nhập, .pane, .grid, Picker, Modal…) ở src/styles.css. */
+
+/* ── Editor ── */
+.ed-app { position: relative; display: flex; flex-direction: column; min-height: 0; height: 100%; }
+
+.ed-app.file-drop::after { content: ""; position: absolute; inset: 4px; border: 2px dashed var(--primary); border-radius: 0; background: color-mix(in srgb, var(--primary) 8%, transparent); pointer-events: none; z-index: 5; }
+
+.ed-tab { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+
+.ed-tab > .toolbar { flex: 0 0 auto; border-bottom: 1px solid var(--line); padding: 4px 8px; gap: 4px; }
+
+.ed-body { flex: 1; min-height: 0; display: flex; }
+
+.ed-host { flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
+
+.ed-host .cm-editor { height: 100%; }
+
+.ed-status { flex: 0 0 auto; display: flex; align-items: center; gap: 14px; padding: 2px 10px; border-top: 1px solid var(--line); background: var(--bg-2); font-size: 12px; color: var(--muted); min-height: 24px; }
+
+.ed-status button { border: none; background: none; color: var(--muted); padding: 1px 4px; font-size: 12px; }
+
+.ed-status button:hover { color: var(--fg); background: var(--bg-3); }
+
+.ed-status .picker > button { border: none; background: none; padding: 1px 4px; font-size: 12px; min-width: 0 !important; }
+
+.ed-status .bad { color: var(--danger); }
+
+.ed-status .good { color: var(--ok); }
+
+.ed-msg { max-width: 50%; }
+
+.ed-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px 22px; }
+
+.ed-keys h4 { margin: 0 0 4px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+
+.ed-keys .row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-bottom: 1px solid var(--line-muted); font-size: 12.5px; }
+
+.ed-keys kbd { font-family: inherit; font-size: 11.5px; padding: 0 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; background: var(--bg-2); white-space: nowrap; }
+
+.ed-keys mark { background: color-mix(in srgb, var(--warn) 35%, transparent); color: inherit; }
+
+.ed-exts { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 4px 12px; }
+
+.ed-ext { display: flex; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 0; min-height: 30px; }
+
+.ed-ext b { min-width: 74px; font-weight: 600; }
+
+.ed-ext.on b { color: var(--ok); }
+
+.ed-ext button { padding: 2px 8px; font-size: 12px; }
+
+.pdf-home-ic.ed-home-ic { color: #3fb950; }
+
+/* Xem trước HTML: khung phẳng như .pane, nội dung trên nền trắng như trình duyệt (HTML không đặt màu nền). */
+.ed-preview-wrap { display: flex; min-width: 0; min-height: 0; }
+
+.ed-preview { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; border-left: 1px solid var(--line); }
+
+.ed-preview .pane-title { border-radius: 0; }
+
+.ed-preview-note { font-weight: normal; }
+
+.ed-preview-frame { flex: 1; width: 100%; border: 0; background: #fff; }

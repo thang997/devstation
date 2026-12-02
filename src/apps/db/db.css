@@ -1,0 +1,281 @@
+/* CSS riêng của app db — chỉ nạp khi app được mở (import trong index.tsx → nằm trong chunk của app).
+   Quy ước chung (màu, nút, ô nhập, .pane, .grid, Picker, Modal…) ở src/styles.css. */
+
+.routine-ic { flex: 0 0 auto; width: 16px; text-align: center; color: var(--muted); font-style: normal; }
+
+/* Toolbar app DB nhiều nút → cho xuống dòng thay vì đè lên nhau khi cửa sổ hẹp. */
+.db-toolbar { flex-wrap: wrap; row-gap: 6px; }
+
+.db-toolbar > button, .db-toolbar > label, .db-toolbar > .picker, .db-toolbar > .db-active { flex: 0 0 auto; white-space: nowrap; }
+
+/* Picker "database đang chạy query" trên toolbar app DB. */
+.db-active { display: inline-flex; margin-left: 8px; }
+
+/* ── App Database ────────────────────────────── */
+.db-session { display: flex; height: 100%; }
+
+.db-session > .view { flex: 1; min-width: 0; }
+
+.db-tables { width: 220px; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: var(--bg-2); }
+
+.db-tables input { margin: 8px; }
+
+.db-table-list { flex: 1; overflow: auto; }
+
+.db-editor { flex: 0 0 150px; resize: vertical; padding: 8px; tab-size: 2; }
+
+/* Popup gợi ý SQL (tên bảng/cột/database/từ khoá) — định vị theo con trỏ. */
+.sql-sug {
+  position: fixed; z-index: 200; min-width: 200px; max-width: 280px; max-height: 250px; overflow: auto;
+  background: var(--bg-2); border: 1px solid var(--line); border-radius: 0; padding: 4px;
+  box-shadow: 0 8px 24px #0008;
+}
+
+.sug-item { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 0; cursor: pointer; }
+
+.sug-item.on { background: var(--sel); }
+
+.sug-kind {
+  flex: 0 0 16px; text-align: center; font-size: 10px; font-weight: 700; color: var(--muted);
+}
+
+.sug-kind.table { color: var(--ok); }
+
+.sug-kind.col { color: var(--accent); }
+
+.sug-kind.db { color: var(--warn); }
+
+/* Nhiều kết quả khi chạy nhiều câu lệnh (như Navicat): xếp dọc, cuộn chung. */
+.results-list { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+
+.results-list > .result-pane { flex: 0 0 auto; height: 260px; }
+
+/* Sửa dữ liệu trên bảng kết quả (kiểu Navicat) */
+.grid td.editable { cursor: cell; }
+
+.grid td.edited { background: color-mix(in srgb, var(--warn) 22%, transparent); }
+
+.grid-hint { font-size: 11px; font-weight: 400; margin-left: 4px; }
+
+.grid-dirty { color: var(--warn); margin-left: 4px; font-weight: 600; }
+
+.grid-note { margin: 4px 8px 0; font-size: 12px; }
+
+/* Khung thông tin bảng: cột bên phải vùng làm việc (không che danh sách bảng). */
+.db-info-side { flex: 0 0 auto; display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); background: var(--bg); }
+
+.db-table-info { flex: 1; min-height: 0; overflow: auto; padding: 8px 10px 10px; font-size: 12px; }
+
+.db-table-info-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+
+.db-table-info-list { margin: 0; }
+
+.db-table-info-row { display: flex; gap: 8px; padding: 2px 0; border-bottom: 1px dashed var(--line-muted); }
+
+.db-table-info-row dt { flex: 0 0 40%; color: var(--muted); }
+
+.db-table-info-row dd { white-space: normal !important; word-break: break-word; }
+
+.db-table-info-row dd { margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.db-table-info-actions { display: flex; gap: 6px; margin-top: 8px; }
+
+/* Thanh phân trang dưới bảng kết quả */
+.grid-pager { display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-top: 1px solid var(--line); background: var(--bg-2); font-size: 12px; flex: 0 0 auto; }
+
+.grid-pager-page { padding: 0 6px; font-variant-numeric: tabular-nums; }
+
+.grid-pager-spin { width: 12px; height: 12px; border-width: 2px; margin-left: 4px; }
+
+/* Struct sync: danh sách thay đổi chọn được + tiến trình */
+.sync-progress { display: flex; flex-direction: column; gap: 3px; }
+
+.sync-pick { border: 1px solid var(--line); background: var(--bg-2); }
+
+.sync-pick-head { display: flex !important; flex-direction: row !important; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--line); color: var(--fg) !important; }
+
+.sync-pick-list { max-height: 300px; overflow: auto; }
+
+.sync-pick-table { display: flex; align-items: center; gap: 8px; padding: 4px 8px; cursor: pointer; }
+
+.sync-pick-table:hover { background: var(--bg-3); }
+
+.sync-pick-item { display: flex !important; flex-direction: row !important; align-items: center; gap: 8px; padding: 3px 8px 3px 44px; font-weight: 400 !important; color: var(--fg) !important; cursor: pointer; }
+
+.sync-pick-item:hover { background: var(--bg-3); }
+
+.sync-pick-item code { font-size: 11px; }
+
+.sync-item-name { flex: 0 0 auto; }
+
+.sync-badge { font-size: 10px; font-weight: 700; padding: 0 5px; border: 1px solid currentColor; }
+
+.sync-badge.new { color: var(--ok); }
+
+.sync-badge.alter { color: var(--warn); }
+
+.sync-act { width: 12px; text-align: center; font-weight: 700; }
+
+.sync-act.add { color: var(--ok); }
+
+.sync-act.modify { color: var(--warn); }
+
+.sync-act.drop { color: var(--danger); }
+
+.db-progress { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); max-width: 360px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.db-progress .update-bar { display: inline-block; width: 80px; margin: 0; flex: 0 0 auto; }
+
+.db-progress .update-bar > span { display: block; height: 100%; background: var(--primary); transition: width .2s; }
+
+/* Wizard nhiều bước (Struct sync) */
+.wizard-steps { display: flex; gap: 0; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+
+.wizard-step { display: inline-flex; align-items: center; gap: 6px; background: none; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 14px; color: var(--muted); font-weight: 600; }
+
+.wizard-step.on { color: var(--fg); border-bottom-color: var(--primary); }
+
+.wizard-step.done { color: var(--ok); }
+
+.wizard-step:disabled { opacity: 1; cursor: default; }
+
+.wizard-step:not(:disabled):hover { color: var(--fg); background: var(--bg-3); }
+
+.wizard-num { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid currentColor; font-size: 11px; }
+
+.wizard-step.on .wizard-num { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+/* Gợi ý SQL: đoạn khớp */
+.sql-sug .sug-hl { color: var(--primary); font-weight: 700; }
+
+.er-bar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+
+.er-bar button { padding: 2px 10px; }
+
+.er-zoom { width: 40px; text-align: right; }
+
+.er-search { position: relative; width: 220px; }
+
+.er-search .side-search { width: 100%; }
+
+.er-sug { position: absolute; top: 100%; left: 0; right: 0; z-index: 5; background: var(--bg-2); border: 1px solid var(--line); max-height: 260px; overflow: auto; }
+
+.er-sug-item { padding: 4px 8px; cursor: pointer; }
+
+.er-sug-item:hover { background: var(--sel); }
+
+.er-canvas { flex: 1; min-height: 0; position: relative; overflow: hidden; background: var(--bg); cursor: grab;
+  background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 22px 22px; }
+
+.er-canvas svg { display: block; user-select: none; }
+
+body.er-dragging, body.er-dragging * { cursor: grabbing !important; user-select: none; }
+
+.er-foot { padding: 5px 10px; border-top: 1px solid var(--line); display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* Lưới kết quả DB: bấm tiêu đề cột để sắp xếp */
+.result-pane .grid th { text-transform: none; letter-spacing: 0; font-size: 11px; }
+
+.grid th.sortable { cursor: pointer; user-select: none; }
+
+.grid th.sortable:hover { color: var(--fg); background: var(--bg-3); }
+
+.grid th .th-in { display: inline-flex; align-items: center; gap: 4px; }
+
+.grid th .th-in svg.lucide { width: 12px; height: 12px; flex: 0 0 auto; }
+
+.grid th .th-sort-idle { opacity: 0; }
+
+.grid th.sortable:hover .th-sort-idle { opacity: .5; }
+
+/* DB: kết quả các câu không trả bảng — một danh sách dòng thay vì nhiều lưới */
+.exec-log { flex: 0 0 auto; max-height: 35%; display: flex; flex-direction: column; min-height: 0; }
+
+.exec-log.full { flex: 1; max-height: none; }
+
+.exec-log-list { overflow: auto; min-height: 0; padding: 2px 0; font-size: 12px; }
+
+.exec-log-row { display: flex; align-items: center; gap: 8px; padding: 3px 10px; }
+
+.exec-log-row:hover { background: var(--bg-3); }
+
+.exec-log-no { flex: 0 0 auto; min-width: 26px; text-align: right; }
+
+.exec-log-ok { flex: 0 0 auto; color: var(--ok); width: 13px; height: 13px; }
+
+.exec-log-sql { flex: 1; min-width: 0; }
+
+.exec-log-n { flex: 0 0 auto; color: var(--ok); }
+
+.exec-log-ms { flex: 0 0 auto; min-width: 54px; text-align: right; }
+
+/* DB: Edit table (tab Columns / Indexes / Foreign keys / … / DDL) */
+.struct-modal { display: flex; flex-direction: column; height: 68vh; min-height: 360px; margin: -14px; }
+
+.struct-tabs { flex: 0 0 auto; }
+
+.struct-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+.struct-body .grid-wrap { flex: 1; min-height: 0; }
+
+.struct-ddl { margin: 0; white-space: pre; overflow: auto; flex: 1; }
+
+.struct-act { width: 1%; white-space: nowrap; text-align: right; }
+
+.struct-foot { flex: 0 0 auto; padding: 8px 12px; border-top: 1px solid var(--line); }
+
+.struct-new td { background: color-mix(in srgb, var(--ok) 7%, transparent); }
+
+.struct-new.bad td { background: color-mix(in srgb, var(--danger) 10%, transparent); }
+
+.struct-new .cell-input { width: 100%; min-width: 80px; }
+/* Ô Type là Combo: giữ min-width 0 của .combo (CSS app nạp SAU CSS chung nên phải ghi rõ ở đây). */
+.struct-new .combo .cell-input { min-width: 0; }
+
+.struct-new .picker, .struct-new .picker-btn { width: 100%; max-width: 260px; }
+
+.struct-moved td { background: color-mix(in srgb, var(--warn) 12%, transparent); }
+
+.struct-new-grid { margin-top: 10px; }
+
+.struct-badge-new { color: var(--ok); }
+
+/* Edit table: dòng đang sửa mục đã có. */
+.struct-edit td { background: color-mix(in srgb, var(--primary) 7%, transparent); }
+
+.struct-edit.changed td { background: color-mix(in srgb, var(--warn) 12%, transparent); }
+
+.struct-edit.bad td { background: color-mix(in srgb, var(--danger) 10%, transparent); }
+
+.struct-edit .cell-input { width: 100%; min-width: 80px; }
+
+.struct-edit-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+.struct-edit-line .picker-btn { max-width: 240px; }
+
+.struct-body .grid tbody tr { height: 26px; }
+
+/* Header bảng trong Edit table: modal không tự cuộn (chỉ lưới cuộn) + header dính đúng đỉnh, phủ kín hàng bên dưới. */
+.modal-body:has(> .struct-modal) { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+
+.modal-body > .struct-modal { margin: 0; }
+
+.struct-body .grid { border-collapse: separate; border-spacing: 0; width: 100%; }
+
+.struct-body .grid th, .struct-body .grid td { border-width: 0 1px 1px 0; }
+
+.struct-body .grid th { top: 0; z-index: 3; box-shadow: 0 1px 0 var(--line); }
+
+.struct-bad td { background: color-mix(in srgb, var(--danger) 10%, transparent); }
+
+.struct-ref-t { margin-right: 6px; color: var(--muted); }
+
+.grid td.cell.editing .picker-btn { max-width: 260px; }
+
+/* Bảng kết quả lớn: cô lập bố cục — đổi cỡ khung (kéo thanh ngăn, đổi cỡ cửa sổ) không bắt trình duyệt đo lại
+   kích thước nội tại của cả bảng (min-content của flex item) mỗi khung hình. Khung cuộn vẫn giãn theo flex. */
+.result-pane > .grid-wrap { contain: strict; }
+
+.grid-pad td { padding: 0 !important; border: 0 !important; background: none !important; }
+
+.grid tbody tr.grid-pad:hover { background: none; }

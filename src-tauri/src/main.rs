@@ -15,12 +15,16 @@ mod ocr;
 mod lyrics;
 mod whisper;
 mod owners;
+mod perms;
+mod perms_table;
 mod pdf;
+mod pdfedit;
 mod pdfsig;
 mod procjob;
 mod redis;
 mod registry;
 mod sftp;
+mod shellhook;
 mod stt;
 mod ssh;
 mod webtr;
@@ -75,6 +79,8 @@ fn main() {
             git::init(app.handle().clone());
             pdf::init(app.handle());
             media::init();
+            // Phân quyền lệnh theo cửa sổ (perms.rs) — PHẢI chạy trước khi cửa sổ nào gọi lệnh.
+            perms::init(app.handle())?;
             Ok(())
         })
         // Đóng cửa sổ app (nút X) / tải lại trang: React không kịp dọn → Rust đóng mọi phiên của cửa sổ đó.
@@ -111,6 +117,8 @@ fn main() {
             media::media_move,
             media::media_subtitle,
             media::media_ytdlp,
+            media::media_tool_packs,
+            media::media_ytdlp_update,
             webtr::webtr_deepl_usage,
             media::media_browsers,
             media::media_url_info,
@@ -127,6 +135,12 @@ fn main() {
             media::media_reveal,
             media::media_open,
             app_info,
+            perms::app_claim,
+            perms::config_export,
+            perms::config_import,
+            pdfedit::pdf_tool_status,
+            pdfedit::pdf_redact,
+            pdfedit::pdf_temp_bytes,
             write_text_file,
             db::db_connect,
             db::db_disconnect,

@@ -1,4 +1,5 @@
 import { copyText } from "../../shell/clipboard";
+import "./tools.css";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Binary, Braces, CircleCheck, CircleX, Copy, Download, FileCode, FileKey, FileUp, Info, KeyRound, TriangleAlert, Wrench, X, type LucideIcon } from "lucide-react";
 import { invoke } from "@tauri-apps/api/core";

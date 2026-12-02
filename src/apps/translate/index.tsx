@@ -1,4 +1,5 @@
 import { memo, useEffect, useState } from "react";
+import "./translate.css";
 import { ArrowLeftRight, Check, ExternalLink, FlaskConical, Globe, KeyRound, Languages, Save, ShieldAlert, Trash2, TriangleAlert, X, Info } from "lucide-react";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { AppModule } from "../types";

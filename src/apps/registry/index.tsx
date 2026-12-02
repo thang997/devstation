@@ -1,4 +1,5 @@
 import { copyText } from "../../shell/clipboard";
+import "./registry.css";
 import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { ChevronsDown, CircleCheck, CircleSlash, Copy, Download, Globe, Hash, KeyRound, Lock, LogIn, Package, Pencil, Play, Plug, Plus, RefreshCw, Save, Square, Tag, Trash2, TriangleAlert, X } from "lucide-react";
 import { invoke, isTauri } from "@tauri-apps/api/core";

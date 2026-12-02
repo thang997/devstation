@@ -1,4 +1,5 @@
 import { memo, useEffect, useState, type ReactNode } from "react";
+import "./settings.css";
 import { invoke } from "@tauri-apps/api/core";
 import { Bot, Check, ExternalLink, FlaskConical, KeyRound, Languages, Palette, Plus, Save, Trash2, TriangleAlert, Upload, Download } from "lucide-react";
 import type { AppId, AppModule } from "../types";

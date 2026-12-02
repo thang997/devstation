@@ -104,6 +104,10 @@ fn ffmpeg_candidates() -> Vec<PathBuf> {
     for base in ["C:\\ffmpeg\\bin\\ffmpeg.exe", "C:\\Program Files\\ffmpeg\\bin\\ffmpeg.exe"] {
         v.push(PathBuf::from(base));
     }
+    // Cuối cùng: bản app tự tải (máy chưa có ffmpeg — gói `ffmpeg` của stt.rs).
+    if let Some(p) = crate::stt::tool_exe("ffmpeg") {
+        v.push(p);
+    }
     #[cfg(target_os = "macos")]
     for base in ["/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg"] {
         v.push(PathBuf::from(base));
@@ -118,10 +122,10 @@ fn ffmpeg_cache() -> &'static Mutex<Option<(PathBuf, String)>> {
 
 /// Dò lại ffmpeg (nút "Kiểm tra lại" sau khi cài). `DS_NO_FFMPEG=1` giả lập máy không có (để thử đường Rust thuần).
 fn detect_ffmpeg() -> Option<(PathBuf, String)> {
-    let found = if std::env::var_os("DS_NO_FFMPEG").is_some() {
-        None
-    } else {
-        ffmpeg_candidates().into_iter().find_map(|p| {
+    // DS_NO_FFMPEG=1: giả lập máy KHÔNG cài ffmpeg — chỉ còn bản app tự tải (thử nút "Tải tự động").
+    let cands = if std::env::var_os("DS_NO_FFMPEG").is_some() { crate::stt::tool_exe("ffmpeg").into_iter().collect() } else { ffmpeg_candidates() };
+    let found = {
+        cands.into_iter().find_map(|p| {
             if p.components().count() > 1 && !p.exists() {
                 return None;
             }
@@ -829,14 +833,61 @@ fn ytdlp_candidates() -> Vec<PathBuf> {
     for base in ["/opt/homebrew/bin/yt-dlp", "/usr/local/bin/yt-dlp"] {
         v.push(PathBuf::from(base));
     }
+    // Cuối cùng: bản app tự tải (máy chưa có yt-dlp).
+    if let Some(p) = crate::stt::tool_exe("ytdlp") {
+        v.push(p);
+    }
     v
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ToolPack {
+    /// Nền tảng có gói tải sẵn (hiện Windows x64).
+    supported: bool,
+    installed: bool,
+    size: u64,
+}
+
+/// Trạng thái gói tự tải của ffmpeg / yt-dlp (để UI mời tải khi máy thiếu).
+#[tauri::command]
+pub fn media_tool_packs() -> std::collections::HashMap<String, ToolPack> {
+    ["ffmpeg", "ytdlp"]
+        .into_iter()
+        .map(|id| {
+            let t = match crate::stt::tool_status(id) {
+                Some((installed, size)) => ToolPack { supported: true, installed, size },
+                None => ToolPack { supported: false, installed: false, size: 0 },
+            };
+            (id.to_string(), t)
+        })
+        .collect()
+}
+
+/// Cập nhật yt-dlp của APP (`yt-dlp -U` — tự tải bản mới + kiểm chữ ký của nó, ghi đè tại chỗ). Bản của máy (winget…)
+/// thì không đụng — trả `__NOT_OURS__`. Trả dòng cuối yt-dlp in ra.
+#[tauri::command]
+pub async fn media_ytdlp_update() -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let ours = crate::stt::tool_exe("ytdlp").ok_or("__NOT_OURS__")?;
+        if ytdlp_path().is_some_and(|p| p != ours) {
+            return Err("__NOT_OURS__".into());
+        }
+        let out = std_cmd(&ours).arg("-U").output().map_err(|e| e.to_string())?;
+        *ytdlp_cache().lock().unwrap() = None;
+        let text = String::from_utf8_lossy(&[out.stdout, out.stderr].concat()).into_owned();
+        let last = text.lines().map(str::trim).filter(|l| !l.is_empty()).last().unwrap_or("").to_string();
+        if out.status.success() { Ok(last) } else { Err(last) }
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 fn detect_ytdlp() -> Option<(PathBuf, String)> {
-    let found = if std::env::var_os("DS_NO_YTDLP").is_some() {
-        None
-    } else {
-        ytdlp_candidates().into_iter().find_map(|p| {
+    // DS_NO_YTDLP=1: giả lập máy KHÔNG cài yt-dlp — chỉ còn bản app tự tải.
+    let cands = if std::env::var_os("DS_NO_YTDLP").is_some() { crate::stt::tool_exe("ytdlp").into_iter().collect() } else { ytdlp_candidates() };
+    let found = {
+        cands.into_iter().find_map(|p| {
             if p.components().count() > 1 && !p.exists() {
                 return None;
             }

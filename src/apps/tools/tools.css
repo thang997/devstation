@@ -1,0 +1,44 @@
+/* CSS riêng của app tools — chỉ nạp khi app được mở (import trong index.tsx → nằm trong chunk của app).
+   Quy ước chung (màu, nút, ô nhập, .pane, .grid, Picker, Modal…) ở src/styles.css. */
+
+.tool-file { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+
+.tool-file-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+.tool-note { display: flex; align-items: center; gap: 6px; padding: 6px 10px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); }
+
+.jwt-key-title { border-top: 1px solid var(--line); }
+
+.io.jwt-key { flex: 0 0 140px; }
+
+.jwt-info { padding: 8px 10px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+
+.jwt-status { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+
+.jwt-status.ok { color: var(--ok); }
+
+.jwt-status.bad { color: var(--danger); }
+
+.jwt-status.warn { color: var(--warn); }
+
+.jwt-status.muted { font-weight: normal; }
+
+.jwt-claim { font-size: 12px; }
+
+.jwt-claim.ok { color: var(--ok); }
+
+.jwt-claim.bad { color: var(--danger); }
+
+.jwt-claim code { color: var(--muted); margin-right: 4px; }
+
+.csr-info { gap: 8px; }
+
+.csr-dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; font-size: 12px; }
+
+.csr-dl dt { color: var(--muted); }
+
+.csr-dl dd { margin: 0; word-break: break-word; }
+
+.csr-fmt { padding: 0; border-bottom: none; }
+
+.tools-welcome { flex-wrap: wrap; justify-content: center; max-width: 560px; margin-top: 8px; }

@@ -7,6 +7,9 @@ import "@xterm/xterm/css/xterm.css";
 import { ssh, errText, type ConnectCfg } from "./api";
 import { t } from "../../store/lang";
 
+/** Một lệnh vừa chạy (event `ssh-cmd`): `ts` ms epoch, `code` mã thoát, `exact` = do shell báo (đúng như `history`). */
+export interface CmdEvent { cmd: string; ts?: number; code?: number | null; exact?: boolean }
+
 /** Terminal SSH: mở ConPTY qua ssh.exe, nối hai chiều với xterm. */
 // memo: tab cha vẽ lại (trạng thái, cd…) không vẽ lại terminal; mọi thứ chạy trong effect một lần.
 /** Không nhận được byte nào từ server sau ngần này → coi là không kết nối được (máy tắt / firewall chặn / sai địa chỉ). */
@@ -25,7 +28,7 @@ export const SshTerminal = memo(function SshTerminal({ cfg, onStatus, onCd, onTi
   /** Không vào được server: hết CONNECT_TIMEOUT_S giây im lặng (reason rỗng) hoặc ssh báo lỗi kết nối (reason = dòng lỗi). Phiên đã dừng. */
   onTimeout?: (reason: string) => void;
   /** Người dùng vừa chạy một lệnh ở dấu nhắc shell (event `ssh-cmd` từ Rust) — ghi lịch sử lệnh. */
-  onCommand?: (cmd: string) => void;
+  onCommand?: (e: CmdEvent) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const onCdRef = useRef(onCd);
@@ -162,8 +165,8 @@ export const SshTerminal = memo(function SshTerminal({ cfg, onStatus, onCd, onTi
       unlisteners.push(await listen<{ id: string; arg: string }>("ssh-cd", (ev) => {
         if (ev.payload.id === sid) onCdRef.current?.(ev.payload.arg);
       }));
-      unlisteners.push(await listen<{ id: string; cmd: string }>("ssh-cmd", (ev) => {
-        if (ev.payload.id === sid) onCommandRef.current?.(ev.payload.cmd);
+      unlisteners.push(await listen<CmdEvent & { id: string }>("ssh-cmd", (ev) => {
+        if (ev.payload.id === sid) onCommandRef.current?.(ev.payload);
       }));
       unlisteners.push(await listen<{ id: string }>("ssh-closed", (ev) => {
         if (ev.payload.id === sid && connecting && failNow) {

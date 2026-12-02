@@ -945,7 +945,8 @@
     "output": "OUTPUT",
     "closePanel": "Đóng panel",
     "laterInstallsOnExit": "Chọn Để sau thì bản mới tự cài khi bạn tắt hẳn app.",
-    "openSettings": "Cài đặt"
+    "openSettings": "Cài đặt",
+    "appNotAllowedHere": "App này không chạy được trong cửa sổ này. Mở lại từ danh sách app (Ctrl+G) — app sẽ mở ở cửa sổ riêng."
   },
   "ssh": {
     "addAHostToOpenA": "Thêm host để mở terminal thật (qua ssh.exe của máy), tạo tunnel kiểu MobaXterm (-L/-R/-D).",
@@ -1118,7 +1119,7 @@
     "cmdHistTitle": "Lịch sử lệnh",
     "cmdHistApp": "Đã gõ trong app",
     "cmdHistServer": "Lịch sử trên server",
-    "cmdHistServerHint": "Cuối ~/.bash_history và ~/.zsh_history trên server (bash chỉ ghi khi shell thoát nên lệnh của phiên đang mở chưa có)",
+    "cmdHistServerHint": "Cuối ~/.bash_history và ~/.zsh_history trên server, mỗi lần chạy một dòng, có giờ nếu file có ghi (bash: có đặt HISTTIMEFORMAT). Bash chỉ ghi file khi shell thoát nên lệnh của phiên đang mở nằm ở tab \"Đã gõ trong app\".",
     "cmdHistSearch": "Tìm lệnh hoặc ghi chú…",
     "cmdHistOnlyNoted": "Chỉ lệnh có ghi chú",
     "cmdHistCopyAll": "Copy tất cả",
@@ -1166,7 +1167,12 @@
     "dockerRemoveOrphan": "Xoá container mồ côi",
     "dockerRemoveTitle": "Xoá container",
     "dockerRemoveConfirm": "Xoá container {name} ({image}) trên {host}?\n\nLý do: {reason}.\n\nChạy docker rm -f — container bị dừng và xoá (mất dữ liệu ghi trong container, volume vẫn giữ). Task hiện tại của Swarm vẫn chạy bình thường.",
-    "dockerRemoveProd": "Đây là server PROD."
+    "dockerRemoveProd": "Đây là server PROD.",
+    "cmdHistGroup": "Gộp lệnh trùng",
+    "cmdHistGroupHint": "Mỗi lệnh một dòng kèm số lần chạy, thay vì mỗi lần chạy một dòng như lệnh history",
+    "cmdHistExitCode": "Mã thoát {code}",
+    "cmdHistTimeExact": "{time} — do shell báo, đúng như history",
+    "cmdHistTimeGuess": "{time} — lúc nhấn Enter (shell không báo: shell con, zsh, container…)"
   },
   "tools": {
     "showRaw": "Raw",
@@ -1499,7 +1505,40 @@
     "defaultGuide1": "Kéo xuống, bấm \"Choose default apps by file type\".",
     "defaultGuide2": "Tìm dòng .pdf, bấm vào app đang hiện bên cạnh (vd. Adobe Acrobat).",
     "defaultGuide3": "Chọn DevStation trong danh sách.",
-    "defaultGuideAfter": "Quay lại đây — thẻ này tự cập nhật. Icon file trong Explorer đổi sau vài giây."
+    "defaultGuideAfter": "Quay lại đây — thẻ này tự cập nhật. Icon file trong Explorer đổi sau vài giây.",
+    "redact": "Xoá nội dung",
+    "redactHint": "Xoá nội dung — xoá hẳn chữ và ảnh khỏi file PDF (không phải che đi)",
+    "redactTool": "Cách chọn vùng",
+    "redactToolBox": "Khung",
+    "redactToolBoxHint": "Kéo khung quanh chữ / ảnh cần xoá",
+    "redactToolText": "Chọn chữ",
+    "redactToolTextHint": "Bôi đen chữ bằng chuột; mỗi dòng bôi đen thành một vùng cần xoá",
+    "redactImages": "Ảnh:",
+    "redactImgRemove": "Xoá hẳn ảnh chạm vùng",
+    "redactImgPixels": "Chỉ xoá phần ảnh trong vùng",
+    "redactImgNone": "Giữ ảnh",
+    "redactLineArt": "Cả hình vẽ",
+    "redactLineArtHint": "Xoá cả đường kẻ / hình (kể cả chữ đã chuyển thành hình) nằm gọn trong vùng",
+    "redactCount": "{n} vùng",
+    "redactUndo": "Bỏ vùng vừa chọn",
+    "redactClear": "Bỏ hết các vùng",
+    "redactRemoveMark": "Bỏ vùng này",
+    "redactApply": "Xoá vĩnh viễn…",
+    "redactApplyHint": "Xoá nội dung đã chọn khỏi chính dữ liệu của file rồi lưu thành PDF mới. Khung đỏ chỉ để xem trước — không có gì được vẽ đè lên trang.",
+    "redactSaveTitle": "Lưu PDF đã xoá nội dung",
+    "redactSignedTitle": "PDF này có chữ ký số",
+    "redactSignedMsg": "Xoá nội dung là sửa tài liệu nên chữ ký số sẽ không còn hợp lệ trong file mới. Tiếp tục?",
+    "redactDownloadTitle": "Tải MuPDF",
+    "redactDownloadMsg": "Xoá nội dung dùng MuPDF (Artifex, giấy phép AGPL) chạy như chương trình riêng. Chỉ tải một lần (khoảng {size}, kiểm SHA-256). Tải ngay?",
+    "redactDownload": "Tải",
+    "redactDownloading": "Đang tải MuPDF {done} / {total}…",
+    "redactRunning": "Đang xoá nội dung…",
+    "redactUnsupported": "Xoá nội dung hiện chỉ có trên Windows 64-bit.",
+    "redactFailed": "Không xoá được: {err}",
+    "redactDone": "Đã xoá vĩnh viễn {chars} ký tự và {images} ảnh — đã mở file mới.",
+    "redactVerified": "Đã kiểm lại: không còn gì trong các vùng đã chọn.",
+    "redactLeft": "Kiểm lại thấy còn {chars} ký tự / {images} ảnh trong vùng: \"{text}\"",
+    "redactLog": "PDF: đã xoá {chars} ký tự, {images} ảnh → {path}"
   },
   "editor": {
     "kgFile": "File",
@@ -1851,7 +1890,12 @@
     "whisperDlRuntime": "Đang tải Whisper",
     "fromLyrics": "lời gốc: {song} (LRCLIB)",
     "fromWhisper": "nhận dạng bằng Whisper",
-    "whisperNeedFfmpeg": "Whisper cần ffmpeg"
+    "whisperNeedFfmpeg": "Whisper cần ffmpeg",
+    "toolDownload": "Tải tự động ({size})",
+    "toolDownloading": "Đang tải {done} / {total}…",
+    "toolFfmpegHint": "ffmpeg 9.1 (bản dựng gyan.dev, GPL) — chạy như chương trình riêng, kiểm SHA-256. Chỉ dùng khi máy chưa có ffmpeg.",
+    "toolYtdlpHint": "yt-dlp từ GitHub Releases chính thức — kiểm SHA-256. Chỉ dùng khi máy chưa có yt-dlp.",
+    "ytUpdate": "Cập nhật yt-dlp"
   },
   "settings": {
     "title": "Cài đặt",

@@ -10,6 +10,7 @@ import { t, useT } from "../../store/lang";
 import { useWorkbench } from "../../store/workbench";
 import { aiEndpoint, aiModel, providerOf, readAiEntries, type AiEntry } from "../../store/ai";
 import { launchApp } from "../../shell/windows";
+import { ToolDownload } from "./mediaShared";
 import { baseName, BusyRow, decodeToWav, DoneList, errText, FfmpegStatus, fmtDur, fmtSize, isCancel, SourceBox, StatusLines, useMediaSource, type Done, type FfmpegInfo, type Probe, type Src } from "./mediaShared";
 import { blockHtml, buildCues, iso3, parseLrc, parseSubFile, splitLongCues, splitBlockHtml, splitProportional, toAss, toSrt, toTxt, translationBlocks, unescHtml, type Cue, type SubPick, type SubPos, type Word } from "./subs";
 
@@ -363,6 +364,15 @@ export function VideoTranslateView() {
   const saved = useRef(true);
 
   const refreshStatus = () => invoke<SttStatus>("stt_status").then(setStatus, () => setStatus(null));
+  const [ytUpd, setYtUpd] = useState(false);
+  const [ytUpdMsg, setYtUpdMsg] = useState("");
+  /** Cập nhật yt-dlp do app tải (yt-dlp -U) rồi dò lại phiên bản. */
+  const updateYt = async () => {
+    setYtUpd(true);
+    setYtUpdMsg("");
+    try { setYtUpdMsg(await invoke<string>("media_ytdlp_update")); } catch (e) { setYtUpdMsg(errText(e)); }
+    finally { setYtUpd(false); detectYt(); }
+  };
   const detectYt = () => { setYt(undefined); invoke<FfmpegInfo | null>("media_ytdlp").then(setYt, () => setYt(null)); };
   const refreshDeepl = () => invoke<DeeplUsage>("webtr_deepl_usage").then(setDeepl, () => setDeepl(null));
   useEffect(() => { void refreshDeepl(); }, []);
@@ -850,6 +860,7 @@ export function VideoTranslateView() {
               <div className="ax-ff-missing">
                 <div><TriangleAlert /> {tr("vtrans.ytMissing")}</div>
                 <div className="ax-ff-cmd">
+                  <ToolDownload id="ytdlp" onDone={detectYt} />
                   <code className="mono">winget install yt-dlp.yt-dlp</code>
                   <button onClick={() => copyText("winget install yt-dlp.yt-dlp")}><Copy />Copy</button>
                   <button onClick={detectYt}><RefreshCw />{tr("vtrans.axFfRecheck")}</button>
@@ -936,8 +947,18 @@ export function VideoTranslateView() {
               <div className="webtr-msg webtr-warn vt-update">
                 <TriangleAlert />
                 <span>{tr("vtrans.ytOld", { version: yt.version })}</span>
-                <code className="mono">winget upgrade yt-dlp.yt-dlp</code>
-                <button onClick={() => copyText("winget upgrade yt-dlp.yt-dlp")}><Copy />Copy</button>
+                {/* yt-dlp do app tải → tự cập nhật (yt-dlp -U); bản cài trên máy → lệnh winget như cũ. */}
+                {/[\\/]DevStation[\\/]vosk[\\/]yt-dlp[\\/]/i.test(yt.path) ? (
+                  <>
+                    <button disabled={ytUpd} onClick={() => void updateYt()}>{ytUpd ? <Spinner /> : <RefreshCw />}{tr("vtrans.ytUpdate")}</button>
+                    {ytUpdMsg && <span className="small">{ytUpdMsg}</span>}
+                  </>
+                ) : (
+                  <>
+                    <code className="mono">winget upgrade yt-dlp.yt-dlp</code>
+                    <button onClick={() => copyText("winget upgrade yt-dlp.yt-dlp")}><Copy />Copy</button>
+                  </>
+                )}
                 <button onClick={detectYt}><RefreshCw />{tr("vtrans.axFfRecheck")}</button>
               </div>
             )}

@@ -32,6 +32,8 @@ struct Pack {
     ram_mb: u64,
     /// Gói là MỘT file (không phải zip) → lưu thành `<dir>/<file>` (mô hình ggml của Whisper).
     file: Option<&'static str>,
+    /// Zip lớn mà chỉ cần vài file → chỉ giải nén các file này (tên file, không kể thư mục).
+    keep: Option<&'static [&'static str]>,
 }
 
 #[cfg(all(windows, target_arch = "x86_64"))]
@@ -43,6 +45,7 @@ const RUNTIME: Option<Pack> = Some(Pack {
     dir: "runtime-0.3.45",
     ram_mb: 0,
     file: None,
+    keep: None,
 });
 #[cfg(not(all(windows, target_arch = "x86_64")))]
 const RUNTIME: Option<Pack> = None;
@@ -59,6 +62,7 @@ const MODELS: [Pack; 4] = [
         dir: "vosk-model-en-us-0.22-lgraph",
         ram_mb: 1450,
         file: None,
+        keep: None,
     },
     Pack {
         // Bản lớn (1 GB, giải nén 1,6 GB; CER csj 8.40 so với 9.52 của small) — nạp ~6s, ~2,7 GB RAM mỗi tiến trình.
@@ -69,6 +73,7 @@ const MODELS: [Pack; 4] = [
         dir: "vosk-model-ja-0.22",
         ram_mb: 2800,
         file: None,
+        keep: None,
     },
     Pack {
         id: "en-fast",
@@ -78,6 +83,7 @@ const MODELS: [Pack; 4] = [
         dir: "vosk-model-small-en-us-0.15",
         ram_mb: 700,
         file: None,
+        keep: None,
     },
     Pack {
         id: "ja-fast",
@@ -87,6 +93,7 @@ const MODELS: [Pack; 4] = [
         dir: "vosk-model-small-ja-0.22",
         ram_mb: 750,
         file: None,
+        keep: None,
     },
 ];
 
@@ -103,6 +110,7 @@ const WHISPER: [Pack; 2] = [
         dir: "whisper-b5907",
         ram_mb: 0,
         file: None,
+        keep: None,
     },
     Pack {
         id: "whisper-turbo",
@@ -112,10 +120,85 @@ const WHISPER: [Pack; 2] = [
         dir: "whisper-large-v3-turbo-q5_0",
         ram_mb: 0,
         file: Some("ggml-large-v3-turbo-q5_0.bin"),
+        keep: None,
     },
 ];
 #[cfg(not(all(windows, target_arch = "x86_64")))]
 const WHISPER: [Pack; 0] = [];
+
+/// **MuPDF** (AGPL, Artifex) cho app PDF: xoá THẬT nội dung (redaction — gỡ chữ theo ký tự, xoá ảnh, không vẽ ô đè).
+/// Chạy như CHƯƠNG TRÌNH RIÊNG (`mutool run pdf_redact.js`), không liên kết vào app. Zip chính thức 94 MB, chỉ giữ
+/// `mutool.exe` (46 MB) + giấy phép. Đã thử: xoá chữ giữ nguyên vị trí phần còn lại, ảnh mất khỏi file.
+#[cfg(all(windows, target_arch = "x86_64"))]
+const MUPDF: Option<Pack> = Some(Pack {
+    id: "mupdf",
+    url: "https://mupdf.com/downloads/archive/mupdf-1.28.0-windows.zip",
+    sha256: "a0ee869bf38ee66b19cd30c281d04e91215f812f0cb20177cd1f69c74c33eb22",
+    size: 94_238_502,
+    dir: "mupdf-1.28.0",
+    ram_mb: 0,
+    file: None,
+    keep: Some(&["mutool.exe", "COPYING.txt"]),
+});
+#[cfg(not(all(windows, target_arch = "x86_64")))]
+const MUPDF: Option<Pack> = None;
+
+/// Công cụ cho Video Translate khi máy CHƯA có sẵn (máy có thì vẫn dùng bản của máy — media.rs dò trước):
+/// - **ffmpeg** 9.1 bản "essentials" của gyan.dev (tải từ GitHub GyanD/codexffmpeg) (GPL — chương trình riêng, không liên kết vào app; ffmpeg.org giới thiệu),
+///   zip 114 MB chỉ giữ `ffmpeg.exe`.
+/// - **yt-dlp** (Unlicense) từ GitHub Releases chính thức; bản cũ thì `yt-dlp -U` tự cập nhật (`media_ytdlp_update`).
+#[cfg(all(windows, target_arch = "x86_64"))]
+const TOOLS: [Pack; 2] = [
+    Pack {
+        id: "ffmpeg",
+        // Bản dựng của gyan.dev, lấy từ bản đăng lại trên GitHub của chính Gyan (GyanD/codexffmpeg) — CÙNG file, cùng
+        // SHA-256, nhưng gyan.dev tải chỉ ~300 KB/s (114 MB mất > 6 phút), GitHub ~8 MB/s.
+        url: "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip",
+        sha256: "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd",
+        size: 119_467_219,
+        dir: "ffmpeg-9.1",
+        ram_mb: 0,
+        file: None,
+        keep: Some(&["ffmpeg.exe"]),
+    },
+    Pack {
+        id: "ytdlp",
+        url: "https://github.com/yt-dlp/yt-dlp/releases/download/2026.11.23/yt-dlp.exe",
+        sha256: "622ed48023cac1daa52a3bf3a6ac38f03514de214b5f0fa069389fd0f6d17e5c",
+        size: 23_627_865,
+        dir: "yt-dlp",
+        ram_mb: 0,
+        file: Some("yt-dlp.exe"),
+        keep: None,
+    },
+];
+#[cfg(not(all(windows, target_arch = "x86_64")))]
+const TOOLS: [Pack; 0] = [];
+
+/// File chạy của công cụ đã tải (`ffmpeg` → ffmpeg.exe, `ytdlp` → yt-dlp.exe); chưa tải → None.
+pub(crate) fn tool_exe(id: &str) -> Option<PathBuf> {
+    let p = TOOLS.iter().find(|p| p.id == id)?;
+    let name = if id == "ytdlp" { "yt-dlp.exe" } else { "ffmpeg.exe" };
+    let exe = base_dir().join(p.dir).join(name);
+    (installed(p) && exe.is_file()).then_some(exe)
+}
+
+/// (đã tải, dung lượng tải) của công cụ; nền tảng không có gói → None.
+pub(crate) fn tool_status(id: &str) -> Option<(bool, u64)> {
+    TOOLS.iter().find(|p| p.id == id).map(|p| (installed(p), p.size))
+}
+
+/// Đường dẫn `mutool.exe` khi đã cài gói MuPDF.
+pub(crate) fn mutool_path() -> Option<PathBuf> {
+    let p = MUPDF.as_ref()?;
+    let exe = base_dir().join(p.dir).join("mutool.exe");
+    (installed(p) && exe.is_file()).then_some(exe)
+}
+
+/// Trạng thái gói MuPDF cho app PDF: (đã cài, dung lượng tải).
+pub(crate) fn mupdf_status() -> Option<(bool, u64)> {
+    MUPDF.as_ref().map(|p| (installed(p), p.size))
+}
 
 /// Đường dẫn `whisper-cli.exe` + mô hình khi đã cài đủ hai gói Whisper.
 pub(crate) fn whisper_paths() -> Option<(PathBuf, PathBuf)> {
@@ -136,6 +219,12 @@ fn base_dir() -> PathBuf {
 fn pack(id: &str) -> Option<&'static Pack> {
     if id == "runtime" {
         return RUNTIME.as_ref();
+    }
+    if id == "mupdf" {
+        return MUPDF.as_ref();
+    }
+    if let Some(t) = TOOLS.iter().find(|m| m.id == id) {
+        return Some(t);
     }
     MODELS.iter().chain(WHISPER.iter()).find(|m| m.id == id)
 }
@@ -303,7 +392,7 @@ async fn download(p: &Pack, cancel: &AtomicBool, progress: &Channel<[u64; 2]>) -
 }
 
 /// Giải nén zip vào `<base>/<dir>` (bỏ thư mục gốc chung trong zip), ghi mốc `.ds-ok`.
-fn extract(zip_path: &Path, dir: &str) -> Result<(), String> {
+fn extract(zip_path: &Path, dir: &str, keep: Option<&[&str]>) -> Result<(), String> {
     let base = base_dir();
     let tmp = base.join(format!("{dir}.ds-tmp"));
     let _ = std::fs::remove_dir_all(&tmp);
@@ -318,6 +407,16 @@ fn extract(zip_path: &Path, dir: &str) -> Result<(), String> {
         if rel.as_os_str().is_empty() {
             continue;
         }
+        let rel = if let Some(k) = keep {
+            // Chỉ giữ vài file (theo tên, ở mọi độ sâu — vd. ffmpeg nằm trong bin/) → đặt thẳng vào thư mục gói.
+            let name = rel.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            if e.is_dir() || !k.contains(&name.as_str()) {
+                continue;
+            }
+            PathBuf::from(name)
+        } else {
+            rel
+        };
         let out = tmp.join(&rel);
         if e.is_dir() {
             std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
@@ -356,7 +455,8 @@ pub async fn stt_download(window: tauri::Window, id: String, pack_id: String, on
             std::fs::rename(&zip, d.join(name)).map_err(|e| e.to_string())?;
             return std::fs::write(d.join(".ds-ok"), b"ok").map_err(|e| e.to_string());
         }
-        tauri::async_runtime::spawn_blocking(move || extract(&zip, dir)).await.map_err(|e| e.to_string())?
+        let keep = p.keep;
+        tauri::async_runtime::spawn_blocking(move || extract(&zip, dir, keep)).await.map_err(|e| e.to_string())?
     }
     .await;
     job_end(&id);

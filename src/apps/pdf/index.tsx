@@ -1,4 +1,5 @@
 import { useEffect, useState, type DragEvent } from "react";
+import "./pdf.css";
 import { BadgeCheck, FileText, TriangleAlert, FolderOpen, Settings, Star, Trash2, Unlink, X } from "lucide-react";
 import { isTauri } from "@tauri-apps/api/core";
 import type { AppModule } from "../types";

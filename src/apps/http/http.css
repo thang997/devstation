@@ -1,0 +1,73 @@
+/* CSS riêng của app http — chỉ nạp khi app được mở (import trong index.tsx → nằm trong chunk của app).
+   Quy ước chung (màu, nút, ô nhập, .pane, .grid, Picker, Modal…) ở src/styles.css. */
+
+/* Form lưu request vào collection (trong modal, app HTTP). */
+.save-form { max-width: none; width: 100%; padding: 0; }
+
+.save-form label input, .save-form label select { width: 100%; }
+
+/* Dropdown method trong toolbar: bề rộng cố định, chữ đậm, màu theo method. */
+.method-picker .picker-btn { width: 104px; font-weight: 700; }
+
+/* Thanh công cụ nhỏ phía trên ô Body (format/minify JSON). */
+.body-toolbar { display: flex; align-items: center; gap: 10px; padding: 4px 10px; border-bottom: 1px solid var(--line); }
+
+/* Tab Auth + Script + modal Biến. */
+.auth-editor { padding: 10px; max-width: 560px; }
+
+.auth-editor label select { max-width: 240px; }
+
+.script-editor { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: auto; }
+
+.script-help { padding: 6px 10px; border-bottom: 1px solid var(--line); }
+
+/* Hai khối script: Pre-request + After response, mỗi khối một ô soạn. */
+.script-section { display: flex; flex-direction: column; min-height: 160px; flex: 1; border-bottom: 1px solid var(--line); }
+
+.script-title { padding: 5px 10px; font-size: 11px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--muted); background: var(--bg-2); }
+
+.script-pre, .script-post { min-height: 110px; }
+
+.script-msg { padding: 4px 10px; font-size: 12px; border-top: 1px solid var(--line); color: var(--ok); }
+
+.var-row { display: flex; align-items: center; gap: 6px; }
+
+.var-row input { flex: 1; min-width: 0; }
+
+.var-k { flex: 0 0 140px; color: var(--accent); }
+
+.req-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: auto; }
+
+.req-raw { flex: 1; width: 100%; min-height: 0; resize: none; border: 0; background: transparent; padding: 8px 10px; }
+
+.req-raw:focus-visible { outline: none; }
+
+.kv-row { display: grid; grid-template-columns: 20px 1fr 1.4fr 24px; align-items: center; gap: 6px; }
+
+.kv-row input[type="checkbox"] { margin: 0; }
+
+.kv-row input { padding: 3px 7px; }
+
+.kv-add { align-self: flex-start; border: 1px dashed var(--line); background: none; color: var(--muted); margin-top: 2px; }
+
+.kv-add:hover { color: var(--fg); border-color: #8b949e; background: none; }
+
+.res-meta { display: flex; align-items: center; gap: 8px; }
+
+.res-status { font-weight: 700; }
+
+.res-raw { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 8px 10px; white-space: pre-wrap; word-break: break-word; font-size: 12px; }
+
+.res-headers { flex: 1; min-height: 0; overflow: auto; padding: 6px 10px; font-size: 12px; }
+
+.res-h { display: grid; grid-template-columns: minmax(120px, 240px) 1fr; gap: 10px; padding: 3px 0; border-bottom: 1px solid #30363d55; }
+
+.res-hk { color: var(--muted); font-weight: 600; word-break: break-all; }
+
+.res-hv { word-break: break-all; }
+
+.unsaved-dot { color: var(--warn); font-weight: 700; margin-left: 2px; }
+
+.http-msg { display: flex; gap: 6px; align-items: flex-start; white-space: pre-line; }
+
+.http-msg > span { flex: 1; min-width: 0; }

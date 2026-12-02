@@ -1,4 +1,5 @@
 import { Swap } from "../../shell/Swap";
+import "./http.css";
 import { copyText } from "../../shell/clipboard";
 import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Braces, Check, ChevronDown, Square, Timer, ChevronRight, Copy, CornerRightDown, Download, FileInput, Folder, FolderInput, FolderOpen, FolderPlus, KeyRound, Minimize2, PackageOpen, Pencil, Plus, Save, Send, ShieldAlert, Sparkles, Trash2, TriangleAlert, X, Zap } from "lucide-react";

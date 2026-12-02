@@ -27,6 +27,21 @@ if (isTauri()) {
     .then((m) => { label = m.getCurrentWebviewWindow().label; return label; })
     .catch(() => label);
 }
+/**
+ * Xin quyền chạy app trong cửa sổ này (src-tauri/src/perms.rs): cửa sổ `app-<id>` có sẵn quyền của app đó; cửa sổ
+ * `main` được cấp quyền app ĐẦU TIÊN nó chứa, app sau phải mở ở cửa sổ riêng. Kết quả nhớ theo app.
+ */
+const claims = new Map<AppId, Promise<boolean>>();
+export function claimApp(id: AppId): Promise<boolean> {
+  if (!isTauri()) return Promise.resolve(true);
+  let p = claims.get(id);
+  if (!p) {
+    p = import("@tauri-apps/api/core").then((m) => m.invoke<boolean>("app_claim", { app: id })).catch(() => false);
+    claims.set(id, p);
+  }
+  return p;
+}
+
 /** Cửa sổ chính (chạy việc nền một lần: tunnel autostart, kiểm tra cập nhật). */
 export const isMainWindow = async () => (await labelReady) === "main";
 
@@ -108,8 +123,13 @@ if (isTauri()) {
 export async function launchApp(id: AppId): Promise<string | null> {
   const s = useWorkbench.getState();
   s.setLauncher(false);
-  if (!isTauri() || (!s.activeApp && !s.mounted.length) || s.activeApp === id) {
+  if (!isTauri() || s.activeApp === id) {
     s.openApp(id);
+    return labelReady;
+  }
+  // Cửa sổ đang trống (màn hình chính) → chứa luôn app này, nếu được cấp quyền (main chỉ được một app mỗi lần chạy).
+  if (!s.activeApp && !s.mounted.length && (await claimApp(id))) {
+    useWorkbench.getState().openApp(id);
     return labelReady;
   }
   // App đã chạy ngay trong cửa sổ này (vd. đang ở màn hình chính nhưng app vẫn giữ trạng thái) → chỉ chuyển sang.

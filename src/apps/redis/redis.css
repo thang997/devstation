@@ -1,0 +1,42 @@
+/* CSS riêng của app redis — chỉ nạp khi app được mở (import trong index.tsx → nằm trong chunk của app).
+   Quy ước chung (màu, nút, ô nhập, .pane, .grid, Picker, Modal…) ở src/styles.css. */
+
+/* ── App Redis ───────────────────────────────── */
+.pane.rkeys { flex: 0 0 300px; }
+
+.rkey-list { flex: 1; overflow: auto; padding: 4px; }
+
+.rkey { padding: 2px 8px; border-radius: 0; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+
+.rkey:hover { background: var(--bg-3); }
+
+.rkey.on { background: var(--sel); }
+
+/* Cây key: folder đậm hơn, có mũi tên gấp/mở + số key. */
+.rkey-folder { font-weight: 600; }
+
+.rkey-caret { flex: 0 0 10px; width: 10px; font-size: 9px; color: var(--muted); text-align: center; }
+
+.rkey-count { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+
+.kind-badge {
+  font-size: 10px; font-weight: 600; padding: 0 6px; border-radius: 2em;
+  border: 1px solid currentColor; opacity: .9;
+}
+
+.rstring { flex: 1; display: flex; flex-direction: column; min-height: 0; gap: 6px; padding: 6px 10px; }
+
+.rstring .toolbar { flex: 0 0 auto; }
+
+.rinfo { font-size: 12px; white-space: pre; }
+
+/* Redis: hàng thư mục có mũi tên + icon thư mục. */
+.rkey-caret { flex: 0 0 auto; width: auto; display: inline-flex; align-items: center; gap: 3px; font-size: 12px; }
+
+.rkey-caret svg.lucide { width: 13px; height: 13px; }
+
+.rstring .json-view { flex: 1; min-height: 0; }
+
+.rjson-bad { color: var(--danger); display: inline-flex; align-items: center; gap: 4px; }
+
+.rkey-empty { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }

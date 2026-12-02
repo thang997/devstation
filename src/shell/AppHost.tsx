@@ -1,8 +1,9 @@
 import { Component, Suspense, memo, use, useMemo, useState, type ReactNode } from "react";
 import { RefreshCw, TriangleAlert } from "lucide-react";
 import { appById, loadApp } from "../apps/registry";
-import type { AppId } from "../apps/types";
+import type { AppId, AppModule } from "../apps/types";
 import { t, useT, type TKey } from "../store/lang";
+import { claimApp } from "./windows";
 import { ModalLayerContext } from "./Modal";
 import { Loading } from "./Loading";
 
@@ -31,8 +32,23 @@ export const AppHost = memo(function AppHost({ id, active }: { id: AppId; active
   );
 });
 
+/** Xin quyền (perms.rs) rồi mới nạp mã app — mã app chạy lệnh ngay khi nạp, chưa có quyền sẽ bị Tauri chặn. */
+const hosted = new Map<AppId, Promise<AppModule>>();
+function hostApp(id: AppId): Promise<AppModule> {
+  let p = hosted.get(id);
+  if (!p) {
+    p = claimApp(id).then((ok) => {
+      if (!ok) throw new Error(t("shell.appNotAllowedHere"));
+      return loadApp(id);
+    });
+    p.catch(() => hosted.delete(id));
+    hosted.set(id, p);
+  }
+  return p;
+}
+
 function AppView({ id }: { id: AppId }) {
-  const { View } = use(loadApp(id));
+  const { View } = use(hostApp(id));
   return <View />;
 }
 

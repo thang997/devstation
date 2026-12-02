@@ -2,21 +2,27 @@ import { useSyncExternalStore } from "react";
 
 /**
  * Lịch sử lệnh SSH theo host (`user@host:port`, tab exec thêm `#container`) + ghi chú "lệnh này làm gì".
- * - Lệnh: Rust phát `ssh-cmd` khi Enter ở dấu nhắc shell → `addCommand`. Mới nhất trước; lệnh trùng thì đưa lên đầu, tăng `n`.
+ * - NHẬT KÝ từng lần chạy (giống lệnh `history`): mỗi lần chạy một mục, mới nhất trước, tối đa MAX_PER_HOST.
+ *   Rust phát `ssh-cmd` {cmd, ts, code, exact}: `exact` = do chính bash báo qua hook (đúng như `history`, giờ bắt đầu
+ *   chạy + mã thoát — xem src-tauri/src/shellhook.rs); không thì đoán theo phím lúc Enter (shell con, zsh, container).
  * - Ghi chú gắn theo NỘI DUNG lệnh của host (áp dụng cho cả lịch sử trên server), xoá lệnh khỏi lịch sử không xoá ghi chú.
  * Lưu localStorage (ghi trễ), đồng bộ giữa các cửa sổ qua sự kiện `storage`.
  */
 export interface CmdEntry {
   cmd: string;
-  /** Lần chạy gần nhất (ms). */
+  /** Lúc chạy (ms epoch). */
   ts: number;
-  /** Số lần đã chạy. */
-  n: number;
+  /** Mã thoát (chỉ khi shell báo). */
+  code?: number | null;
+  /** Lấy từ shell (true) hay đoán theo phím (false / không có — gồm dữ liệu cũ). */
+  exact?: boolean;
+  /** Dữ liệu cũ (trước khi lưu từng lần chạy): số lần đã chạy gộp lại. */
+  n?: number;
 }
 
 const KEY_H = "devstation.ssh.cmdHistory";
 const KEY_N = "devstation.ssh.cmdNotes";
-const MAX_PER_HOST = 1000;
+const MAX_PER_HOST = 3000;
 
 type Hist = Record<string, CmdEntry[]>;
 type Notes = Record<string, Record<string, string>>;
@@ -56,21 +62,25 @@ export function useCmdNotes(host: string): Record<string, string> {
   return useSyncExternalStore(subscribe, () => notes[host] ?? EMPTY_N);
 }
 
-export function addCommand(host: string, cmd: string) {
-  const c = cmd.trim();
+/** Ghi một lần chạy. Giữ thứ tự theo thời gian (mục thật của shell có giờ BẮT ĐẦU chạy, có thể đến sau mục đoán). */
+export function addCommand(host: string, e: { cmd: string; ts?: number; code?: number | null; exact?: boolean }) {
+  const c = e.cmd.trim();
   if (!c) return;
+  const entry: CmdEntry = { cmd: c, ts: e.ts || Date.now(), code: e.code ?? null, exact: !!e.exact };
   const list = hist[host] ?? [];
-  const old = list.find((e) => e.cmd === c);
-  const next = [{ cmd: c, ts: Date.now(), n: (old?.n ?? 0) + 1 }, ...list.filter((e) => e.cmd !== c)].slice(0, MAX_PER_HOST);
+  let i = 0;
+  while (i < list.length && list[i].ts > entry.ts) i++;
+  const next = [...list.slice(0, i), entry, ...list.slice(i)].slice(0, MAX_PER_HOST);
   hist = { ...hist, [host]: next };
   save();
   emit();
 }
 
-export function removeCommand(host: string, cmd: string) {
+/** Xoá một lần chạy (theo lệnh + thời điểm) — hoặc mọi lần chạy của lệnh nếu không có `ts`. */
+export function removeCommand(host: string, cmd: string, ts?: number) {
   const list = hist[host];
   if (!list) return;
-  hist = { ...hist, [host]: list.filter((e) => e.cmd !== cmd) };
+  hist = { ...hist, [host]: list.filter((e) => e.cmd !== cmd || (ts != null && e.ts !== ts)) };
   save();
   emit();
 }
@@ -91,4 +101,15 @@ export function setNote(host: string, cmd: string, note: string) {
   notes = { ...notes, [host]: cur };
   save();
   emit();
+}
+
+/** Gộp lệnh trùng (kiểu cũ): mỗi lệnh một dòng, lần chạy gần nhất + số lần. Danh sách vào mới nhất trước. */
+export function groupRuns(list: CmdEntry[]): CmdEntry[] {
+  const by = new Map<string, CmdEntry>();
+  for (const e of list) {
+    const g = by.get(e.cmd);
+    if (g) g.n = (g.n ?? 1) + (e.n ?? 1);
+    else by.set(e.cmd, { ...e, n: e.n ?? 1 });
+  }
+  return [...by.values()];
 }

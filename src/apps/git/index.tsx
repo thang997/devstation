@@ -1,4 +1,5 @@
 import { confirmDialog } from "../../shell/confirm";
+import "./git.css";
 import { Swap } from "../../shell/Swap";
 import { copyText } from "../../shell/clipboard";
 import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";

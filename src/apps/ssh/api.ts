@@ -88,7 +88,8 @@ export const ssh = {
   /** docker rm -f (xoá container mồ côi). */
   dockerRm: (cfg: ConnectCfg, id: string) => (isTauri() ? invoke<void>("ssh_docker_rm", { cfg, id }) : needApp()),
   /** Cuối ~/.bash_history + ~/.zsh_history trên server (mới nhất trước, bỏ trùng). */
-  shellHistory: (cfg: ConnectCfg) => (isTauri() ? invoke<string[]>("ssh_shell_history", { cfg }) : needApp()),
+  /** Lịch sử trong file trên server (~/.bash_history, ~/.zsh_history): mỗi lần chạy một mục, mới nhất trước; `ts` (ms) nếu file có ghi giờ. */
+  shellHistory: (cfg: ConnectCfg) => (isTauri() ? invoke<{ cmd: string; ts: number | null }[]>("ssh_shell_history", { cfg }) : needApp()),
 };
 
 /** Một mẫu thống kê server từ event `ssh-stat`. */

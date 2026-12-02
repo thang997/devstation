@@ -1,0 +1,162 @@
+/* CSS riêng của app vtrans — chỉ nạp khi app được mở (import trong index.tsx → nằm trong chunk của app).
+   Quy ước chung (màu, nút, ô nhập, .pane, .grid, Picker, Modal…) ở src/styles.css. */
+
+.ax-ff { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); min-width: 0; }
+
+.ax-ff.ok > svg { color: var(--ok); }
+
+.ax-ff-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+.ax-ff-missing { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid var(--line); background: var(--bg-2); color: var(--fg); }
+
+.ax-ff-missing svg { color: var(--warn); }
+
+.ax-ff-cmd { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+.ax-ff-cmd code { padding: 3px 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 3px; }
+
+.ax-src { display: flex; align-items: center; gap: 10px; }
+
+.ax-file { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); background: var(--bg-2); min-width: 0; }
+
+.ax-file > svg { width: 22px; height: 22px; color: var(--primary); flex: 0 0 auto; }
+
+.ax-file-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+
+.ax-file-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ax-file-meta { display: flex; gap: 12px; font-size: 12px; }
+
+.ax-file-meta span { display: inline-flex; align-items: center; gap: 4px; }
+
+.ax-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.ax-progress { display: flex; flex-direction: column; gap: 4px; min-width: 220px; flex: 0 1 360px; }
+
+.ax-progress-label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+
+.ax-progress .update-bar { margin: 0; }
+
+.ax-cancelled { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+
+.ax-done { display: flex; flex-direction: column; border: 1px solid var(--line); }
+
+.ax-done-row { display: flex; align-items: center; gap: 8px; padding: 5px 8px; font-size: 12px; min-width: 0; }
+
+.ax-done-row + .ax-done-row { border-top: 1px solid var(--line); }
+
+.ax-done-row svg.ok { color: var(--ok); flex: 0 0 auto; }
+
+.ax-done-path { font-weight: normal; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.stt-hint { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+
+.stt-result { display: flex; flex-direction: column; border: 1px solid var(--line); min-height: 0; }
+
+.stt-result-head { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-bottom: 1px solid var(--line); background: var(--bg-2); font-size: 12px; font-weight: 600; }
+
+.io.stt-text { min-height: 180px; height: 260px; resize: vertical; border: 0; }
+
+.stt-actions { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+
+.stt-sep { width: 1px; height: 18px; background: var(--line); margin: 0 4px; }
+
+/* App Video Translate (vtrans). */
+.vt-url { display: flex; gap: 6px; }
+
+.vt-url input { flex: 1; min-width: 0; }
+
+.vt-checks { gap: 16px; }
+
+.vt-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; }
+
+.vt-step { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+
+.vt-step.run { color: var(--fg); font-weight: 600; }
+
+.vt-step.done { color: var(--ok); }
+
+.vt-step svg.lucide { width: 14px; height: 14px; }
+
+.vt-step-time { color: var(--muted); font-weight: 400; }
+
+.vt-step-total { color: var(--fg); }
+
+/* Video Translate — màn hình một trang: cột giữa ≤760px, nhãn trên trường (cùng khuôn với Web Translate .webtr). */
+.vt { height: 100%; overflow: auto; display: flex; justify-content: center; padding: 28px 16px; }
+
+.vt-box { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 12px; position: relative; align-self: flex-start; }
+
+.vt-box.file-drop { outline: 2px dashed var(--primary); outline-offset: 8px; }
+
+.vt-box h2 { margin: 0; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+
+.vt-box > p { margin: -6px 0 0; }
+
+.vt-box > .ax-seg { align-self: flex-start; }
+
+.vt-box .error-box { margin: 0; }
+
+.vt-url input { font-size: 14px; padding: 7px 10px; }
+
+/* Bắt video trong trình duyệt: khối vuông, đầu kiểu .pane-title + danh sách luồng */
+.vt-sniff { border: 1px solid var(--line); background: var(--bg-1); }
+
+.vt-sniff-head { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--bg-2); border-bottom: 1px solid var(--line); font-size: 12px; }
+
+.vt-sniff-head > svg.lucide { color: var(--accent); }
+
+.vt-sniff-row { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+
+.vt-sniff-row:last-of-type { border-bottom: none; }
+
+.vt-sniff-kind { flex: none; min-width: 44px; text-align: center; font-size: 11px; font-weight: 600; padding: 1px 6px; border: 1px solid var(--line); border-radius: 3px; color: var(--muted); }
+
+.vt-sniff-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 12px; }
+
+.vt-sniff-url { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.vt-sniff-rec { color: var(--ok); }
+
+.vt-sniff-drm { color: var(--danger); }
+
+.vt-sniff-note { padding: 6px 10px; font-size: 11px; border-top: 1px solid var(--line); }
+
+.vt-checks { display: flex; gap: 16px; flex-wrap: wrap; }
+
+.vt-models { align-items: center; flex-wrap: wrap; }
+
+.vt-model { display: inline-flex; align-items: center; gap: 2px; color: var(--fg); }
+
+.vt-result { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--ok) 45%, var(--line)); background: color-mix(in srgb, var(--ok) 8%, var(--bg)); }
+
+.vt-result > svg.ok { color: var(--ok); width: 20px; height: 20px; flex: 0 0 auto; }
+
+.vt-result-main { flex: 1; min-width: 0; }
+
+.vt-result-title { font-weight: 600; }
+
+/* Nút hành động kế tiếp nổi bật mà không thành khối xanh đặc thứ hai (The One Blue Rule). */
+button.primary-outline { background: transparent; border-color: var(--accent); color: var(--accent); }
+
+button.primary-outline:hover { background: var(--sel); border-color: var(--accent); }
+
+.vt-box .ax-actions { min-height: 28px; }
+
+.vt-box .ax-hint { padding-left: 0; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.vt-update { align-items: center; flex-wrap: wrap; }
+
+.vt-update code { padding: 1px 6px; background: var(--bg-1); border: 1px solid var(--line); border-radius: 3px; color: var(--fg); }
+
+.vt-result-note { color: var(--warn); margin-top: 2px; }
+
+.vt-chain { align-items: center; flex-wrap: wrap; }
+
+.vt-chain-label { color: var(--muted); }
+
+.vt-svc { display: inline-flex; align-items: center; gap: 2px; padding: 0 6px; border: 1px solid var(--line); border-radius: 3px; color: var(--fg); }
+
+.vt-svc.out { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 50%, var(--line)); text-decoration: line-through; }

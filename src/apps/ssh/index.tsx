@@ -1,4 +1,5 @@
 import { Swap } from "../../shell/Swap";
+import "./ssh.css";
 import { copyText } from "../../shell/clipboard";
 import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { listen } from "@tauri-apps/api/event";
@@ -17,6 +18,7 @@ import { ContextMenu, type CtxItem } from "../../shell/ContextMenu";
 import { confirmDialog } from "../../shell/confirm";
 import { CmdHistoryModal } from "./CmdHistory";
 import { addCommand } from "./cmdHistoryStore";
+import type { CmdEvent } from "./Terminal";
 import { listNav, rowKey } from "../../shell/listNav";
 import { t, useT } from "../../store/lang";
 import { Splitter, useSplitSize } from "../../shell/Resizable";
@@ -1064,7 +1066,7 @@ function TabView({ tab }: { tab: Tab }) {
   // Lịch sử lệnh: khoá theo host (tab exec thêm #container); nút ⏱ ở toolbar mở modal.
   const [histOpen, setHistOpen] = useState(false);
   const histKey = `${String(p.user)}@${String(p.host)}:${String(p.port || 22)}${p.exec ? `#${String(p.container ?? "")}` : ""}`;
-  const onCommand = useCallback((cmd: string) => addCommand(histKey, cmd), [histKey]);
+  const onCommand = useCallback((e: CmdEvent) => addCommand(histKey, e), [histKey]);
   // Quá CONNECT_TIMEOUT_S giây không kết nối được: chuyển tới tab này rồi hỏi có đóng tab không.
   const onTimeout = useCallback((reason: string) => {
     const wb = useWorkbench.getState();

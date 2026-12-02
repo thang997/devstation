@@ -27,28 +27,20 @@ export async function exportConfig(): Promise<string | null> {
     if (k != null) data[k] = localStorage.getItem(k) ?? "";
   }
   const file: ConfigFile = { app: "DevStation", format: 1, exportedAt: new Date().toISOString(), data };
-  const { save } = await import("@tauri-apps/plugin-dialog");
-  const path = await save({
+  // Rust tự mở hộp thoại lưu rồi ghi (perms.rs) — màn hình chung KHÔNG có quyền ghi file tuỳ ý.
+  return invoke<string | null>("config_export", {
+    content: JSON.stringify(file, null, 2),
+    fileName: `devstation-config-${stamp()}.json`,
     title: t("shell.exportDevstationConfig"),
-    defaultPath: `devstation-config-${stamp()}.json`,
-    filters: [{ name: "JSON", extensions: ["json"] }],
   });
-  if (typeof path !== "string") return null;
-  await invoke("write_text_file", { path, content: JSON.stringify(file, null, 2) });
-  return path;
 }
 
 /** Nhập file cấu hình → ghi đè các mục trùng khoá rồi tải lại app. Trả về false nếu huỷ. */
 export async function importConfig(): Promise<boolean> {
   if (!isTauri()) throw new Error(t("shell.onlyAvailableInsideTheApp"));
-  const { open } = await import("@tauri-apps/plugin-dialog");
-  const path = await open({
-    title: t("shell.importDevstationConfig"),
-    multiple: false,
-    filters: [{ name: "JSON", extensions: ["json"] }],
-  });
-  if (typeof path !== "string") return false;
-  const text = await invoke<string>("http_read_file", { path });
+  // Rust tự mở hộp thoại chọn file rồi đọc (perms.rs) — màn hình chung KHÔNG có quyền đọc file tuỳ ý.
+  const text = await invoke<string | null>("config_import", { title: t("shell.importDevstationConfig") });
+  if (text == null) return false;
   let file: ConfigFile;
   try { file = JSON.parse(text); } catch { throw new Error(t("shell.notAValidJsonFile")); }
   if (file?.app !== "DevStation" || typeof file.data !== "object" || !file.data) {

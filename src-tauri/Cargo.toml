@@ -1,6 +1,6 @@
 [package]
 name = "devstation"
-version = "0.8.7"
+version = "0.8.8"
 edition = "2021"
 license = "LicenseRef-Proprietary"
 publish = false
@@ -95,3 +95,8 @@ lto = true
 
 [dev-dependencies]
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+# Crate chính: debug chỉ giữ số dòng (backtrace / panic vẫn chỉ đúng chỗ, mất xem biến trong debugger).
+# Đo: sửa một file .rs rồi cargo build: 37s → 11–15s (thông tin debug đầy đủ làm file PDB ~270 MB, link rất chậm).
+[profile.dev.package.devstation]
+debug = "line-tables-only"

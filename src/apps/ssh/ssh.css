@@ -1,0 +1,285 @@
+/* CSS riêng của app ssh — chỉ nạp khi app được mở (import trong index.tsx → nằm trong chunk của app).
+   Quy ước chung (màu, nút, ô nhập, .pane, .grid, Picker, Modal…) ở src/styles.css. */
+
+.dot.red { background: var(--danger); }
+
+.dot.green { background: var(--ok); }
+
+.dot.yellow { background: var(--warn); }
+
+.dot.grey { background: var(--muted); }
+
+/* Chấm trạng thái kết nối trên toolbar tab SSH — nhỏ hơn chấm danh sách. */
+.dot.status-dot { width: 6px; height: 6px; margin-right: 0; }
+
+.ssh-view { gap: 6px; }
+
+/* Dải thống kê server (CPU/RAM/net/disk) kiểu MobaXterm. */
+.ssh-stats { display: flex; align-items: center; gap: 14px; flex: 0 0 auto; flex-wrap: wrap;
+  padding: 4px 8px; font-size: 11px; color: var(--muted); background: var(--bg-2);
+  border: 1px solid var(--line); border-radius: 3px; }
+
+.stat-item { display: inline-flex; align-items: center; gap: 5px; }
+
+.stat-label { color: var(--muted); font-weight: 600; letter-spacing: .3px; display: inline-flex; align-items: center; gap: 4px; }
+
+.stat-label svg { opacity: .85; }
+
+.stat-val { color: var(--fg); font-variant-numeric: tabular-nums; }
+
+.stat-bar { width: 54px; height: 6px; background: var(--bg-3); border-radius: 3px; overflow: hidden; }
+
+.stat-fill { display: block; height: 100%; background: var(--ok, #2ea043); border-radius: 3px; transition: width .4s; }
+
+.stat-fill.warm { background: var(--warn, #d29922); }
+
+.stat-fill.hot { background: var(--danger, #f85149); }
+
+.ssh-stats .net .stat-val { min-width: 62px; }
+
+.ssh-body { display: flex; flex: 1; min-height: 0; }
+
+.ssh-term-wrap { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+
+.ssh-files-wrap { display: flex; min-height: 0; overflow: hidden; }
+
+.xterm-host { flex: 1; min-height: 0; overflow: hidden; background: #010409; border: 1px solid var(--line); border-radius: 0; padding: 4px 6px; }
+
+/* Terminal (xterm) dùng scrollbar overlay kiểu VS Code (`.slider`, màu xám sáng đặt inline) —
+   không phải scrollbar native. Override `.slider` (cần !important vì màu đặt inline) cho khớp app. */
+.xterm .xterm-scrollable-element > .scrollbar.vertical { width: 7px !important; }
+
+.xterm .xterm-scrollable-element > .scrollbar.vertical > .slider {
+  width: 7px !important;
+  background: var(--line) !important;
+  border-radius: 0;
+  border: 1px solid transparent;
+  background-clip: content-box;
+}
+
+.xterm .xterm-scrollable-element > .scrollbar.vertical > .slider:hover {
+  background: #484f58 !important;
+  background-clip: content-box;
+}
+
+/* ── SFTP panel (duyệt file remote kiểu MobaXterm) ── */
+.sftp-panel { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0;
+  background: var(--bg-2); border: 1px solid var(--line); border-radius: 0; overflow: hidden; }
+
+.sftp-bar { display: flex; align-items: center; gap: 4px; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+
+.sftp-title { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .5px; text-transform: uppercase; }
+
+.sftp-path { padding: 6px 8px; border-bottom: 1px solid var(--line); }
+
+.sftp-path input { width: 100%; background: var(--bg-1); border: 1px solid var(--line); border-radius: 3px;
+  padding: 3px 8px; color: var(--fg); font-size: 12px; }
+
+.sftp-path input:focus { border-color: var(--primary); outline: none; }
+
+.sftp-err { margin: 6px 8px 0; }
+
+/* Khối header + hàng ".." dính trên đỉnh vùng cuộn (không mất khi kéo xuống). */
+.sftp-sticky { position: sticky; top: 0; z-index: 2; background: var(--bg-2); }
+
+.sftp-head { display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+  font-size: 10px; font-weight: 700; letter-spacing: .5px; color: var(--muted);
+  border-bottom: 1px solid var(--line); background: var(--bg-2); flex: 0 0 auto; }
+
+/* Ô icon rỗng ở header phải giữ đúng 16px (bằng icon ở các hàng) mới thẳng cột. */
+.sftp-head .sftp-ic { flex: 0 0 16px; width: 16px; }
+
+/* overflow-x: hidden → KHÔNG có scroll ngang khi panel hẹp (cột tên tự cắt ellipsis thay vì tràn). */
+.sftp-list { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 0 0 4px; }
+
+.sftp-row { display: flex; align-items: center; gap: 8px; padding: 3px 10px; cursor: default; }
+
+/* Cột tên phải co được xuống 0 (min-width:0) thì ellipsis mới ăn, không đẩy hàng rộng ra. */
+.sftp-row > .grow, .sftp-head > .grow { min-width: 0; }
+
+.sftp-row:hover { background: var(--bg-3); }
+
+.sftp-row.sel { background: var(--sel); }
+
+.sftp-row:focus-visible { outline: none; background: var(--sel); }
+
+.sftp-up { cursor: pointer; }
+
+.sftp-up .grow { color: var(--muted); font-weight: 600; }
+
+.sftp-ic { flex: 0 0 auto; font-size: 13px; width: 16px; text-align: center; }
+
+/* File Excel (.xls/.xlsx): chip vuông xanh, chữ X trắng — dễ nhận ra hơn biểu đồ. */
+.sftp-ic.xls { box-sizing: border-box; width: 16px; height: 13px; line-height: 13px; border-radius: 3px;
+  font-size: 9px; font-weight: 800; color: #fff; background: #217346; }
+
+/* File script (.sh…): chip `>_` kiểu cửa sổ terminal (giống Termius). */
+.sftp-ic.term { box-sizing: border-box; width: 16px; height: 13px; line-height: 11px; font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 8px; font-weight: 700; letter-spacing: -.5px; color: var(--ok, #2ea043);
+  background: color-mix(in srgb, var(--ok, #2ea043) 18%, transparent); border-radius: 3px; }
+
+.sftp-size { flex: 0 0 auto; width: 56px; text-align: right; }
+
+/* Cột "Last modified": gọn lại để panel hẹp không tràn (dùng gap thay padding-left). */
+.sftp-time { flex: 0 0 auto; width: 120px; padding-left: 8px; }
+
+.sftp-busy { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-top: 1px solid var(--line);
+  color: var(--muted); font-size: 12px; }
+
+.sftp-preview { max-height: 70vh; overflow: auto; }
+
+.sftp-text { margin: 0; padding: 10px; white-space: pre; font-size: 12px; }
+
+.sftp-edit { display: block; width: 100%; height: 65vh; margin: 0; padding: 10px; border: 0; border-radius: 0; resize: none; white-space: pre; overflow: auto; font-size: 12px; tab-size: 4; background: var(--bg); color: var(--fg); outline: none; }
+
+.sftp-img { display: flex; justify-content: center; padding: 10px; }
+
+.sftp-img img { max-width: 100%; height: auto; }
+
+.ssh-host .dot, .ssh-tunnel .dot { margin-right: 0; }
+
+.side-search-ic { opacity: .6; font-size: 11px; }
+
+/* Sơ đồ đường đi của tunnel (local → server → đích). */
+.tun-flow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 8px 10px;
+  background: var(--bg-2); border: 1px solid var(--line); border-radius: 0; font-size: 12px; }
+
+.tun-node { font-family: "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace; padding: 2px 7px; border-radius: 3px; white-space: nowrap; }
+
+.tun-node.you { background: color-mix(in srgb, var(--primary) 22%, transparent); color: var(--fg); }
+
+.tun-node.srv { background: var(--bg-3); color: var(--muted); }
+
+.tun-node.tgt { background: color-mix(in srgb, var(--ok, #2ea043) 22%, transparent); color: var(--fg); }
+
+.tun-arrow { color: var(--muted); font-weight: 700; }
+
+.tun-toggle { color: var(--ok); }
+
+/* Danh sách container Docker (modal trong app SSH). */
+.docker-list { display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow: auto; }
+
+.docker-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 0; background: var(--bg-2); cursor: default; }
+
+.docker-row:hover { border-color: var(--primary); }
+
+.docker-ic { font-size: 18px; flex: 0 0 auto; }
+
+/* SSH app: icon lucide trong SFTP / sidebar */
+.sftp-ic { display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
+
+.sftp-ic svg.lucide { width: 15px; height: 15px; vertical-align: middle; }
+
+.sftp-ic.k-dir { color: var(--warn); }
+
+.sftp-ic.k-dir svg.lucide { fill: color-mix(in srgb, var(--warn) 25%, transparent); }
+
+.sftp-ic.k-link, .sftp-ic.k-web { color: var(--accent); }
+
+.sftp-ic.k-image, .sftp-ic.k-video, .sftp-ic.k-audio, .sftp-ic.k-slide { color: #a371f7; }
+
+.sftp-ic.k-archive, .sftp-ic.k-disk, .sftp-ic.k-make { color: #db6d28; }
+
+.sftp-ic.k-code, .sftp-ic.k-docker, .sftp-ic.k-db { color: var(--accent); }
+
+.sftp-ic.k-sheet { color: var(--ok); }
+
+.sftp-ic.k-pdf, .sftp-ic.k-git { color: var(--danger); }
+
+.sftp-ic.k-key, .sftp-ic.k-lock { color: var(--warn); }
+
+.docker-ic { display: inline-flex; color: var(--accent); }
+
+.tun-node svg.lucide { width: 13px; height: 13px; vertical-align: -0.15em; }
+
+.tun-count-on { color: var(--ok); }
+
+.ssh-side-tabs { flex: 0 0 auto; }
+
+.ssh-side-tabs button { flex: 1; justify-content: center; }
+
+.ssh-side-tabs .badge { margin-left: 2px; }
+
+.tun-badge-on { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
+
+.tun-autostart { opacity: .7; display: inline-flex; }
+
+.tun-err-ic { display: inline-flex; flex: none; }
+
+.docker-modal-body { min-height: 480px; }
+
+.field-error { display: block; margin-top: 2px; font-weight: normal; }
+
+.sftp-list:focus { outline: none; }
+
+/* Lịch sử lệnh SSH */
+.cmdh { min-height: 460px; }
+
+.cmdh .subtabs { border-bottom: none; padding: 0; }
+
+.cmdh-list { border: 1px solid var(--line); border-radius: 0; height: 400px; overflow: auto; }
+
+.cmdh-row { display: flex; align-items: flex-start; gap: 10px; padding: 6px 10px; border-bottom: 1px solid var(--line); cursor: default; content-visibility: auto; contain-intrinsic-size: auto 34px; }
+
+.cmdh-row:hover, .cmdh-row:focus { background: var(--bg-3); outline: none; }
+
+.cmdh-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+
+.cmdh-cmd { font-family: var(--mono, monospace); white-space: pre-wrap; word-break: break-all; }
+
+.cmdh-note { color: var(--warn); font-size: 12px; display: flex; gap: 5px; align-items: center; cursor: text; }
+
+.cmdh-note-edit { display: flex; gap: 4px; align-items: center; }
+
+.cmdh-note-edit input { flex: 1; }
+
+.cmdh-meta { display: flex; gap: 8px; white-space: nowrap; padding-top: 2px; }
+/* Giờ chạy kiểu history (số cùng bề rộng → cột thẳng) + mã thoát khác 0 (chữ đỏ, không nền đặc). */
+.cmdh-time { font-variant-numeric: tabular-nums; min-width: 4.6em; text-align: right; }
+.cmdh-code { color: var(--danger); font-family: var(--mono); font-weight: 600; }
+
+.cmdh-row .row-actions { display: flex; gap: 2px; visibility: hidden; }
+
+.cmdh-row:hover .row-actions, .cmdh-row:focus-within .row-actions { visibility: visible; }
+
+/* Nhãn loại tác vụ trong Lịch sử lệnh SSH */
+.cmdh-line { display: flex; gap: 8px; align-items: baseline; min-width: 0; }
+
+.cmdh-line .cmdh-cmd { flex: 1; min-width: 0; }
+
+.cmdh-kind { --k: var(--muted); flex: none; width: 64px; text-align: center; font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 10px; line-height: 18px; color: var(--k); background: color-mix(in srgb, var(--k) 14%, transparent); border: 1px solid color-mix(in srgb, var(--k) 35%, transparent); }
+
+.cmdh-kind.none { background: none; border-color: transparent; }
+
+.cmdh-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.cmdh-chip { --k: var(--muted); padding: 1px 10px; border-radius: 12px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
+
+.cmdh-chip.on { border-color: var(--k); background: color-mix(in srgb, var(--k) 16%, transparent); color: var(--fg); }
+
+.cmdh-chip:not([class*=' k-']).on { --k: var(--accent); }
+
+.cmdh-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--k); display: inline-block; }
+
+/* SSH — Docker: gom container theo service */
+.docker-group { display: flex; flex-direction: column; gap: 6px; }
+
+.docker-group:not(.solo) > .docker-row { margin-left: 22px; }
+
+.docker-group-head { display: flex; align-items: center; gap: 6px; padding: 4px 6px; cursor: pointer; user-select: none; color: var(--fg); min-width: 0; }
+
+.docker-group-head:hover { background: var(--bg-2); }
+
+.docker-group-head > svg { flex: none; color: var(--muted); }
+
+.docker-group-head > svg + svg { color: var(--accent); }
+
+.docker-group-head .badge { flex: none; }
+
+.docker-row.orphan { border-color: var(--warn); }
+
+.docker-orphan { display: flex; align-items: center; gap: 4px; color: var(--warn); min-width: 0; margin-top: 2px; }
+
+.docker-orphan > svg { flex: none; }
+
+.docker-row .error-box { margin-top: 4px; }

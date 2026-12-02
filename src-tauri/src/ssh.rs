@@ -36,7 +36,9 @@ struct Term {
     child: Mutex<Box<dyn Child + Send + Sync>>,
     pw: Arc<Mutex<PwState>>,
     /// Theo dõi dòng lệnh đang gõ để phát hiện `cd` (panel SFTP đi theo) và ghi lịch sử lệnh.
-    cmdline: Mutex<CmdLine>,
+    cmdline: Arc<Mutex<CmdLine>>,
+    /// Lịch sử lệnh lấy từ chính shell (shellhook.rs) + lệnh đoán đang chờ xác nhận.
+    hist: Arc<Mutex<HistState>>,
     /// Dòng đang hiện trên màn hình (output đã lọc ANSI, từ đầu dòng) — lúc Enter là "dấu nhắc + lệnh" đã echo,
     /// dùng khi dòng gõ không đáng tin (Tab completion / mũi tên gọi lại lịch sử).
     screen: Arc<Mutex<String>>,
@@ -48,6 +50,43 @@ struct Term {
 struct CmdLine {
     buf: Vec<u8>,
     bad: bool,
+}
+
+/// Trạng thái lịch sử lệnh của một phiên (xem shellhook.rs).
+/// - `Wait`: chưa gắn hook (chờ dấu nhắc đầu tiên sau đăng nhập). `Injected`: đã gửi dòng khởi tạo, chờ `DSREADY`.
+/// - `Active`: shell gửi mục history thật → lệnh đoán theo phím chỉ là dự phòng cho shell con không có hook
+///   (`sudo -i`, `su -`, REPL mysql…): giữ ở `pending`, có dấu nhắc của shell có hook mà không có mục mới
+///   (= shell cố ý không ghi) thì bỏ; tới lần Enter kế tiếp mà chưa có thì ghi (đang ở shell con).
+/// - `Off`: không gắn được (zsh, sh, container, hết giờ chờ) → đoán theo phím như trước.
+#[derive(Default)]
+struct HistState {
+    phase: HookPhase,
+    injected_at: Option<std::time::Instant>,
+    /// Lệnh đoán lúc Enter, chưa được shell xác nhận: (lệnh, ms epoch).
+    pending: Option<(String, i64)>,
+    /// Lệnh đã ghi bằng đoán kể từ mục history cuối — để mục thật đến sau (vd. `sudo -i` khi thoát shell con) không ghi trùng.
+    guessed: Vec<String>,
+}
+
+#[derive(Default, PartialEq, Clone, Copy)]
+enum HookPhase {
+    #[default]
+    Wait,
+    Injected,
+    Active,
+    Off,
+}
+
+fn now_ms() -> i64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0)
+}
+
+/// Phát một mục lịch sử lệnh lên UI. `exact` = do shell báo (đúng như `history`), không phải đoán theo phím.
+fn emit_cmd(app: &AppHandle, id: &str, cmd: &str, ts: i64, code: Option<i32>, exact: bool) {
+    if cmd.is_empty() || cmd.len() > 4000 {
+        return;
+    }
+    let _ = app.emit("ssh-cmd", serde_json::json!({ "id": id, "cmd": cmd, "ts": ts, "code": code, "exact": exact }));
 }
 
 const KEYRING_SERVICE: &str = "DevStation SSH";
@@ -746,14 +785,23 @@ pub async fn ssh_connect(
 
     let id = format!("s{}", next_id());
     let screen = Arc::new(Mutex::new(String::new()));
+    let cmdline: Arc<Mutex<CmdLine>> = Arc::default();
+    // Chỉ gắn hook cho phiên shell thường (tab exec vào container chạy lệnh riêng → đoán theo phím).
+    let hist = Arc::new(Mutex::new(HistState {
+        phase: if cfg.command.as_deref().is_some_and(|c| !c.trim().is_empty()) { HookPhase::Off } else { HookPhase::Wait },
+        ..Default::default()
+    }));
     {
         let app = app.clone();
         let id = id.clone();
         let pw = pw.clone();
         let writer = writer.clone();
         let screen_w = screen.clone();
+        let hist = hist.clone();
+        let cmdline = cmdline.clone();
         std::thread::spawn(move || {
             let mut reader = reader;
+            let mut osc = crate::shellhook::OscSplit::default();
             let mut buf = [0u8; 16384];
             // Theo dõi dòng hiện tại (đã lọc ANSI) để đọc thư mục từ dấu nhắc shell → panel SFTP đi theo.
             let mut cur_line = String::new();
@@ -764,11 +812,38 @@ pub async fn ssh_connect(
                     Ok(0) => break,
                     Ok(n) => {
                         handle_output(&pw, &writer, &buf[..n]);
+                        // Chuỗi OSC của hook lịch sử lệnh: lấy ra, KHÔNG gửi xterm.
+                        let (data, evs) = osc.feed(&buf[..n]);
+                        if !evs.is_empty() {
+                            let mut h = hist.lock().unwrap();
+                            for ev in evs {
+                                match ev {
+                                    crate::shellhook::HookEv::Ready => h.phase = HookPhase::Active,
+                                    crate::shellhook::HookEv::Prompt => {
+                                        // Dấu nhắc của shell có hook, không có mục mới → lệnh đoán đang chờ là lệnh shell
+                                        // cố ý không ghi (dấu cách đầu, trùng, Ctrl+C) → bỏ, giống `history`.
+                                        h.pending = None;
+                                        h.guessed.clear();
+                                    }
+                                    crate::shellhook::HookEv::Cmd { cmd, ts, code } => {
+                                        h.phase = HookPhase::Active;
+                                        h.pending = None;
+                                        if !h.guessed.contains(&cmd) {
+                                            emit_cmd(&app, &id, &cmd, ts.map(|t| t * 1000).unwrap_or_else(now_ms), code, true);
+                                        }
+                                        h.guessed.clear();
+                                    }
+                                }
+                            }
+                        }
+                        if data.is_empty() {
+                            continue;
+                        }
                         // Byte thô qua Channel riêng của phiên (ArrayBuffer phía JS): không base64/JSON,
                         // không phát tới MỌI cửa sổ như event toàn cục.
-                        let _ = on_data.send(tauri::ipc::InvokeResponseBody::Raw(buf[..n].to_vec()));
+                        let _ = on_data.send(tauri::ipc::InvokeResponseBody::Raw(data.clone()));
                         // Cập nhật dòng hiện tại; gặp CR/LF thì sang dòng mới.
-                        for ch in crate::sftp::strip_ansi(&String::from_utf8_lossy(&buf[..n])).chars() {
+                        for ch in screen_text(&String::from_utf8_lossy(&data)).chars() {
                             if ch == '\n' || ch == '\r' {
                                 cur_line.clear();
                             } else {
@@ -781,6 +856,24 @@ pub async fn ssh_connect(
                         if let Ok(mut s) = screen.lock() {
                             s.clear();
                             s.push_str(&cur_line);
+                        }
+                        {
+                            let mut h = hist.lock().unwrap();
+                            if h.phase == HookPhase::Wait
+                                // Không đang nhập / chờ kết quả mật khẩu (host dùng key thì không có bước này).
+                                && pw.lock().map(|p| !p.capturing && !p.awaiting_result).unwrap_or(false)
+                                // Dấu nhắc shell bash-kiểu (`$ ` / `# `) ở cuối dòng, chưa gõ gì sau nó. Bỏ `% ` (zsh) và `> ` (REPL).
+                                && (cur_line.ends_with("$ ") || cur_line.ends_with("# "))
+                                && cmdline.lock().map(|c| c.buf.is_empty()).unwrap_or(false)
+                            {
+                                let line = crate::shellhook::init_line(cur_line.chars().count());
+                                if let Ok(mut w) = writer.lock() {
+                                    let _ = w.write_all(line.as_bytes());
+                                    let _ = w.flush();
+                                }
+                                h.phase = HookPhase::Injected;
+                                h.injected_at = Some(std::time::Instant::now());
+                            }
                         }
                         if let Some(cwd) = cwd_from_prompt(&cur_line) {
                             if cwd != last_cwd {
@@ -796,7 +889,7 @@ pub async fn ssh_connect(
         });
     }
 
-    let term = Arc::new(Term { master: Mutex::new(pair.master), writer, child: Mutex::new(child), pw, cmdline: Mutex::new(CmdLine::default()), screen });
+    let term = Arc::new(Term { master: Mutex::new(pair.master), writer, child: Mutex::new(child), pw, cmdline, hist, screen });
     state.terms.lock().unwrap().insert(id.clone(), term.clone());
     crate::owners::track(&app, window.label(), crate::owners::Kind::Term, &id);
     // Theo dõi ssh.exe thoát: ConPTY trên Windows thường KHÔNG trả EOF cho reader khi tiến trình con kết thúc
@@ -872,8 +965,21 @@ pub async fn ssh_send(app: AppHandle, state: State<'_, SshState>, id: String, da
                     if let Some(after) = after_prompt(&shown) {
                         let typed = String::from_utf8_lossy(&cl.buf).trim().to_string();
                         let cmd = if !cl.bad && !typed.is_empty() { typed } else { after.trim().to_string() };
-                        if !cmd.is_empty() && cmd.len() <= 4000 {
-                            let _ = app.emit("ssh-cmd", serde_json::json!({ "id": id, "cmd": cmd }));
+                        let mut h = term.hist.lock().unwrap();
+                        if h.phase == HookPhase::Injected && h.injected_at.is_some_and(|t| t.elapsed().as_secs() >= 5) {
+                            h.phase = HookPhase::Off; // không thấy DSREADY → shell không phải bash / thiếu base64
+                        }
+                        if h.phase == HookPhase::Active {
+                            // Chưa được shell xác nhận từ lần Enter trước → đang ở shell con không có hook: ghi lệnh đoán.
+                            if let Some((c, t)) = h.pending.take() {
+                                emit_cmd(&app, &id, &c, t, None, false);
+                                h.guessed.push(c);
+                            }
+                            if !cmd.is_empty() {
+                                h.pending = Some((cmd, now_ms()));
+                            }
+                        } else {
+                            emit_cmd(&app, &id, &cmd, now_ms(), None, false);
                         }
                     }
                     cl.buf.clear();
@@ -889,6 +995,29 @@ pub async fn ssh_send(app: AppHandle, state: State<'_, SshState>, id: String, da
     let mut w = term.writer.lock().unwrap();
     w.write_all(data.as_bytes()).map_err(|e| e.to_string())?;
     w.flush().map_err(|e| e.to_string())
+}
+
+/// Chữ trên màn hình từ output ConPTY: `ESC[nC` (dời con trỏ sang phải n ô — ConPTY hay dùng thay cho dấu cách)
+/// → n dấu cách, rồi bỏ các mã ANSI còn lại. Không đổi thì dấu nhắc `$ ` thành `$` → không nhận ra dấu nhắc
+/// (đã gặp: lệnh trong shell con không vào lịch sử, panel SFTP không đi theo `cd`).
+fn screen_text(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut rest = s;
+    while let Some(i) = rest.find("\x1b[") {
+        out.push_str(&rest[..i]);
+        let tail = &rest[i + 2..];
+        let digits = tail.chars().take_while(|c| c.is_ascii_digit()).count();
+        if tail[digits..].starts_with('C') {
+            let n = tail[..digits].parse::<usize>().unwrap_or(1).clamp(1, 200);
+            out.extend(std::iter::repeat(' ').take(n));
+            rest = &tail[digits + 1..];
+        } else {
+            out.push_str("\x1b[");
+            rest = tail;
+        }
+    }
+    out.push_str(rest);
+    crate::sftp::strip_ansi(&out)
 }
 
 /// Phần sau dấu nhắc shell trên dòng màn hình (`user@host:~$ ls` → `ls`). Dấu nhắc = `$ `, `# `, `% ` (zsh)
@@ -1553,7 +1682,7 @@ fn parse_docker_ps(out: &str) -> Result<Vec<DockerContainer>, String> {
 /// Lịch sử lệnh TRÊN SERVER: cuối `~/.bash_history` + `~/.zsh_history` (mới nhất trước, bỏ trùng).
 /// bash chỉ ghi file khi phiên shell thoát → lệnh của phiên đang mở chưa có ở đây.
 #[tauri::command]
-pub async fn ssh_shell_history(cfg: ConnectCfg) -> Result<Vec<String>, String> {
+pub async fn ssh_shell_history(cfg: ConnectCfg) -> Result<Vec<ShellHistLine>, String> {
     let script = "echo __DS_HIST_BEGIN__; for f in ~/.bash_history ~/.zsh_history; do [ -r \"$f\" ] && tail -n 3000 \"$f\"; done";
     let out = tauri::async_runtime::spawn_blocking(move || ssh_run_once(&cfg, script, std::time::Duration::from_secs(20), 4_000_000))
         .await
@@ -1561,27 +1690,44 @@ pub async fn ssh_shell_history(cfg: ConnectCfg) -> Result<Vec<String>, String> {
     Ok(parse_shell_history(&out))
 }
 
-fn parse_shell_history(out: &str) -> Vec<String> {
+/// Một mục lịch sử đọc từ file trên server.
+#[derive(serde::Serialize, Debug, PartialEq)]
+pub struct ShellHistLine {
+    cmd: String,
+    /// Giờ chạy (ms epoch) nếu file có ghi: bash `#<epoch>` (khi HISTTIMEFORMAT đặt lúc ghi), zsh `: <epoch>:0;lệnh`.
+    ts: Option<i64>,
+}
+
+/// File history → mỗi lần chạy một mục (giống `history`, KHÔNG gộp trùng), mới nhất trước.
+fn parse_shell_history(out: &str) -> Vec<ShellHistLine> {
     // Chỉ lấy phần sau mốc (bỏ dấu nhắc mật khẩu, "Warning: Permanently added…" của ssh).
     let out = out.rfind("__DS_HIST_BEGIN__").map_or(out, |i| &out[i + "__DS_HIST_BEGIN__".len()..]);
-    let mut seen = std::collections::HashSet::new();
     let mut v = Vec::new();
-    for raw in out.lines().rev() {
-        let mut l = raw.trim_end_matches('\r').trim();
-        // zsh extended: ": 1700000000:0;lệnh"
-        if l.starts_with(": ") {
-            if let Some(i) = l.find(';') {
-                l = &l[i + 1..];
-            }
-        }
-        // bash HISTTIMEFORMAT: dòng "#1700000000"
-        if l.is_empty() || (l.starts_with('#') && l[1..].chars().all(|c| c.is_ascii_digit())) {
+    let mut ts: Option<i64> = None;
+    for raw in out.lines() {
+        let l = raw.trim_end_matches('\r').trim();
+        if l.is_empty() {
             continue;
         }
-        if seen.insert(l.to_string()) {
-            v.push(l.to_string());
+        // bash: dòng "#1700000000" = giờ của lệnh NGAY SAU.
+        if let Some(n) = l.strip_prefix('#').filter(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit())) {
+            ts = n.parse::<i64>().ok().map(|t| t * 1000);
+            continue;
         }
+        // zsh extended: ": 1700000000:0;lệnh"
+        if let Some(rest) = l.strip_prefix(": ") {
+            if let Some((meta, cmd)) = rest.split_once(';') {
+                let t = meta.split(':').next().and_then(|x| x.trim().parse::<i64>().ok()).map(|t| t * 1000);
+                if !cmd.trim().is_empty() {
+                    v.push(ShellHistLine { cmd: cmd.trim().to_string(), ts: t });
+                }
+                ts = None;
+                continue;
+            }
+        }
+        v.push(ShellHistLine { cmd: l.to_string(), ts: ts.take() });
     }
+    v.reverse();
     v
 }
 
@@ -1959,9 +2105,22 @@ mod cmd_history_tests {
     }
 
     #[test]
+    fn screen_text_cursor_forward() {
+        // ConPTY vẽ dấu cách sau dấu nhắc bằng ESC[C → vẫn nhận ra dấu nhắc.
+        let t = super::screen_text("admin@devbox:~$\x1b[Cecho \x1b[32mhi\x1b[0m\x1b[3Cx");
+        assert_eq!(t, "admin@devbox:~$ echo hi   x");
+        assert_eq!(after_prompt(&t), Some("echo hi   x"));
+    }
+
+    #[test]
     fn server_history() {
         let out = "Warning: Permanently added 'x' (ED25519)\r\nroot@x's password: \r\n__DS_HIST_BEGIN__\r\nls\r\n#1700000000\r\ncd /etc\r\nls\r\n: 1700000001:0;git pull\r\n";
-        assert_eq!(parse_shell_history(out), vec!["git pull", "ls", "cd /etc"]);
+        let h = |c: &str, ts: Option<i64>| super::ShellHistLine { cmd: c.into(), ts };
+        // Mỗi lần chạy một mục (không gộp "ls"), mới nhất trước, giờ của bash (#epoch) / zsh gắn đúng lệnh.
+        assert_eq!(
+            parse_shell_history(out),
+            vec![h("git pull", Some(1_700_000_001_000)), h("ls", None), h("cd /etc", Some(1_700_000_000_000)), h("ls", None)]
+        );
     }
 }
 
@@ -1996,5 +2155,41 @@ mod docker_ps_tests {
         assert_eq!((v[1].slot, v[1].swarm_desired.as_str()), (Some(1), "Running"));
         // task không còn trong danh sách của Swarm → missing
         assert_eq!(v[2].swarm_desired, "missing");
+    }
+}
+
+#[cfg(test)]
+mod conpty_osc_probe {
+    /// Thử: chuỗi OSC 633 do chương trình in ra có đi qua ConPTY tới phía đọc không (shell integration kiểu VS Code).
+    #[test]
+    fn osc_passes() {
+        if std::env::var("DS_TEST_CONPTY").is_err() {
+            return;
+        }
+        use portable_pty::{native_pty_system, CommandBuilder, PtySize};
+        use std::io::Read;
+        let pair = native_pty_system().openpty(PtySize { rows: 24, cols: 100, pixel_width: 0, pixel_height: 0 }).unwrap();
+        let mut cmd = CommandBuilder::new("powershell");
+        cmd.args(["-NoProfile", "-Command", "[Console]::Out.Write([char]27+']633;DS;123;1700000000;0;ls -la'+[char]7); Write-Output 'xong'"]);
+        let mut child = pair.slave.spawn_command(cmd).unwrap();
+        drop(pair.slave);
+        let mut r = pair.master.try_clone_reader().unwrap();
+        let mut all = Vec::new();
+        let t0 = std::time::Instant::now();
+        let mut buf = [0u8; 4096];
+        while t0.elapsed().as_secs() < 8 {
+            match r.read(&mut buf) {
+                Ok(0) | Err(_) => break,
+                Ok(n) => {
+                    all.extend_from_slice(&buf[..n]);
+                    if String::from_utf8_lossy(&all).contains("xong") {
+                        break;
+                    }
+                }
+            }
+        }
+        let _ = child.kill();
+        println!("{:?}", String::from_utf8_lossy(&all));
+        println!("OSC qua được: {}", String::from_utf8_lossy(&all).contains("633;DS;123"));
     }
 }

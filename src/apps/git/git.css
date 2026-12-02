@@ -1,0 +1,258 @@
+/* CSS riêng của app git — chỉ nạp khi app được mở (import trong index.tsx → nằm trong chunk của app).
+   Quy ước chung (màu, nút, ô nhập, .pane, .grid, Picker, Modal…) ở src/styles.css. */
+
+:root[data-theme="light"] .diff .hunk { background: #ddf4ff; color: #0550ae; }
+
+.pane.narrow { flex: 0 0 280px; padding-bottom: 8px; }
+
+.pane.narrow > * { margin-left: 8px; margin-right: 8px; }
+
+.pane.narrow > .pane-title { margin: 0; }
+
+/* width:100% + margin 8px hai bên sẽ tràn khung → để flex tự giãn thay vì 100%. */
+.pane.narrow > .block { width: auto; align-self: stretch; }
+
+.commit-msg { min-height: 70px; resize: vertical; margin-top: auto; margin-bottom: 6px; }
+
+/* Hộp thao tác với commit: trung tính (không phải lỗi), nổi để dễ thấy. */
+.commit-action { background: var(--bg-2); border: 1px solid var(--line); color: var(--fg); }
+
+.commit-action textarea { width: 100%; min-height: 84px; resize: vertical; margin: 8px 0; }
+
+.commit-action input { width: 100%; margin: 8px 0; }
+
+.commit-action b { color: var(--fg); }
+
+/* Danh sách nhánh trong modal Merge. */
+.merge-list { display: flex; flex-direction: column; gap: 2px; max-height: 50vh; overflow: auto; }
+
+.merge-row { display: flex; align-items: center; gap: 8px; text-align: left; background: none; border: 1px solid transparent; padding: 6px 8px; }
+
+.merge-row:hover { background: var(--bg-3); border-color: var(--line); }
+
+.merge-ic { flex: 0 0 auto; }
+
+.merge-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
+
+.merge-name { font-weight: 600; }
+
+.merge-sub { min-width: 0; }
+
+.account-card { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 0; background: var(--bg-2); }
+
+.account-avatar {
+  width: 32px; height: 32px; flex: 0 0 auto; border-radius: 50%; display: grid; place-items: center;
+  background: var(--primary); color: #fff; font-weight: 700; font-size: 15px;
+}
+
+.progress-text { max-width: 320px; }
+
+.file-lists { flex: 1; overflow: auto; min-height: 0; margin: 0 !important; position: relative; /* mốc offsetTop cho nhóm file ảo hoá */ }
+
+.file-row { white-space: nowrap; }
+
+/* dòng cao đều (danh sách ảo hoá) */
+.file-group { display: flex; align-items: center; padding: 6px 10px 2px; font-size: 11px; font-weight: 600; color: var(--muted); }
+
+.file-row { display: flex; align-items: center; gap: 6px; padding: 2px 10px; cursor: pointer; border-radius: 0; }
+
+.file-check { flex: 0 0 auto; width: 14px; height: 14px; margin: 0 6px 0 0; cursor: pointer; accent-color: var(--primary); }
+
+.file-row:hover { background: var(--bg-3); }
+
+.file-row.on { background: var(--sel); }
+
+.file-row:hover .row-actions, .file-row:focus-within .row-actions, .file-row.on .row-actions { visibility: visible; }
+
+.commit-msg { min-height: 70px; margin: 0 8px; }
+
+.diff .hunk { color: #79c0ff; background: #388bfd26; }
+
+.history-list { flex: 1; overflow: auto; }
+
+.history-row { display: flex; align-items: center; gap: 10px; padding: 3px 10px; cursor: pointer; border-radius: 0; }
+
+.history-row:hover { background: var(--bg-3); }
+
+.history-row.on { background: var(--sel); }
+
+.history-row .mono { color: #79c0ff; }
+
+.history-row .time { width: 70px; text-align: right; }
+
+.commit-actions { margin: 0 8px; flex-wrap: wrap; }
+
+/* Panel Changes hẹp: hai nút không đủ chỗ thì xuống dòng, mỗi nút chiếm cả hàng — chữ không bị bẻ nhiều dòng. */
+.commit-actions > button { flex: 1 1 auto; min-width: 0; white-space: nowrap; }
+
+.commit-actions .primary { width: auto; }
+
+/* Nhóm Fetch/Pull/Push tách khỏi phần còn lại của toolbar. */
+.remote-actions {
+  display: flex; gap: 6px; padding-left: 8px; margin-left: 2px; border-left: 1px solid var(--line);
+}
+
+.history-list { overflow-x: hidden; }
+
+.history-row .author { max-width: 170px; }
+
+.history-row .mono { flex: 0 0 auto; }
+
+.history-row .time { flex: 0 0 auto; }
+
+.form-sep { height: 1px; background: var(--line); margin: 6px 0; }
+
+.git-empty .empty-repo-list { display: flex; flex-direction: column; gap: 4px; width: min(420px, 80vw); margin: 4px 0 12px; max-height: 40vh; overflow: auto; }
+
+.empty-repo { text-align: left; display: flex; padding: 7px 12px; }
+
+.dv-inner { display: inline-block; min-width: 100%; padding-bottom: 6px; }
+
+.dv-l { display: flex; white-space: pre; tab-size: 4; }
+
+.dv-g { flex: 0 0 auto; padding: 0 8px 0 4px; text-align: right; color: var(--muted); opacity: .7; user-select: none; box-sizing: content-box; }
+
+.dv-s { flex: 0 0 auto; width: 16px; text-align: center; user-select: none; color: var(--muted); }
+
+.dv-t { flex: 1; padding-right: 16px; }
+
+.dv-add .dv-g { background: #2ea0433d; color: var(--fg); }
+
+.dv-add .dv-s { color: #3fb950; }
+
+.dv-del .dv-g { background: #f851493d; color: var(--fg); }
+
+.dv-del .dv-s { color: #f85149; }
+
+.dv-hunk { background: #388bfd1a; color: var(--muted); }
+
+.dv-hunk .dv-g { background: #388bfd26; }
+
+.dv-hunk .dv-t { padding-left: 16px; font-style: italic; }
+
+.dv-note .dv-t { color: var(--muted); padding-left: 10px; font-style: italic; }
+
+.dv-raw { white-space: pre-wrap; padding: 8px 10px; }
+
+.dv-fhead { padding: 5px 10px; border-bottom: 1px solid var(--line); background: var(--bg-2); font-size: 12px; font-weight: 600; flex: 0 0 auto; }
+
+.dv-multi { flex: 1; overflow: auto; }
+
+.dv-multi .dv { overflow: visible; }
+
+:root[data-theme="light"] .dv-add .dv-g { background: #aceebb; }
+
+:root[data-theme="light"] .dv-del .dv-g { background: #ffcecb; }
+
+:root[data-theme="light"] .dv-hunk { background: #ddf4ff; }
+
+:root[data-theme="light"] .dv-hunk .dv-g { background: #b6e3ff; }
+
+.cv { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+.cv-head { padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--bg-2); flex: 0 0 auto; }
+
+.cv-subject { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+
+.cv-body { white-space: pre-wrap; color: var(--muted); font-size: 12.5px; max-height: 140px; overflow: auto; margin-bottom: 6px; }
+
+.cv-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+.cv-avatar { width: 20px; height: 20px; border-radius: 50%; background: var(--primary); color: #fff; display: inline-grid; place-items: center; font-size: 11px; font-weight: 700; }
+
+.cv-author { color: var(--fg); }
+
+.cv-hash { cursor: pointer; }
+
+.cv-hash:hover { color: var(--primary); }
+
+.cv-add { color: #3fb950; font-weight: 600; }
+
+.cv-del { color: #f85149; font-weight: 600; }
+
+:root[data-theme="light"] .cv-add { color: #1a7f37; }
+
+:root[data-theme="light"] .cv-del { color: #cf222e; }
+
+.cv-split { flex: 1; min-height: 0; display: flex; }
+
+.cv-files { flex: 0 0 auto; overflow: auto; border-right: 1px solid var(--line); background: var(--bg); }
+
+.cv-file { display: flex; align-items: center; gap: 8px; padding: 4px 10px; cursor: pointer; }
+
+.cv-file:hover { background: var(--bg-3); }
+
+.cv-file.on { background: var(--sel); }
+
+.cv-fname { font-weight: 500; }
+
+.cv-counts { flex: 0 0 auto; font-family: var(--mono, monospace); }
+
+.cv-st { flex: 0 0 auto; width: 16px; height: 16px; display: inline-grid; place-items: center; font-size: 10px; font-weight: 700; border: 1px solid currentColor; border-radius: 3px; }
+
+.cv-st.st-A { color: #3fb950; }
+
+.cv-st.st-M { color: #d29922; }
+
+.cv-st.st-D { color: #f85149; }
+
+.cv-st.st-R, .cv-st.st-C { color: #58a6ff; }
+
+.cv-diff { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+/* Thông tin commit thu gọn được (mặc định thu gọn: một dòng). */
+.cv-head { padding: 6px 12px; }
+
+.cv-head.open { padding: 10px 14px; }
+
+.cv-subject-row { display: flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0; user-select: none; }
+
+.cv-subject-row:hover .cv-caret { color: var(--fg); }
+
+.cv-caret { flex: 0 0 auto; width: 12px; color: var(--muted); font-size: 11px; display: inline-flex; align-items: center; }
+
+.cv-head .cv-subject { margin-bottom: 0; font-size: 13px; min-width: 0; }
+
+.cv-head:not(.open) .cv-subject { flex: 1 1 auto; }
+
+.cv-head.open .cv-subject { font-size: 14px; flex: 1; }
+
+.cv-head.open .cv-body { margin: 6px 0 6px 20px; }
+
+.cv-head.open .cv-meta { margin-left: 20px; }
+
+.cv-mini { flex: 0 0 auto; display: flex; gap: 5px; align-items: center; white-space: nowrap; }
+
+.cv-more { padding: 0 4px; border: 1px solid var(--line); border-radius: 3px; line-height: 12px; }
+
+/* Git: banner đang merge dở (MERGE_HEAD) + nút Abort merge. */
+.merge-banner { display: flex; align-items: center; gap: 8px; padding: 6px 8px; margin: 6px 0; font-size: 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+
+.merge-banner.bad { background: color-mix(in srgb, var(--warn) 14%, transparent); }
+
+.merge-banner button { flex: none; }
+
+/* .history-row: danh sách đã ảo hoá (HistoryList) — không cần content-visibility; dòng phải cao đều (một hàng, cắt …). */
+.history-row { white-space: nowrap; }
+
+.history-sentinel { min-height: 1px; }
+
+.rs-sec { display: flex; flex-direction: column; gap: 6px; }
+
+.rs-cap { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+
+.rs-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+
+.rs-val { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.rs-link { color: var(--accent); text-decoration: none; cursor: pointer; }
+
+.rs-link:hover { text-decoration: underline; }
+
+.rs-sub { padding-left: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.rs-remote { display: flex; flex-direction: column; gap: 3px; }
+
+.rs-name { flex: none; font-family: var(--mono, monospace); }
+
+.rs-name-input { width: 110px; flex: none; }

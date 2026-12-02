@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { Channel, invoke } from "@tauri-apps/api/core";
-import { CircleCheck, CircleSlash, Copy, FileVideo, FolderOpen, RefreshCw, TriangleAlert, X } from "lucide-react";
+import { CircleCheck, CircleSlash, Copy, Download, FileVideo, FolderOpen, RefreshCw, TriangleAlert, X } from "lucide-react";
 import { copyText } from "../../shell/clipboard";
 import { Spinner } from "../../shell/Loading";
 import { t, useT } from "../../store/lang";
@@ -291,6 +291,45 @@ export function useMediaSource() {
   };
 }
 
+/**
+ * Nút "Tải tự động" một công cụ còn thiếu (`ffmpeg` / `ytdlp`): gói tải của app (src-tauri/src/stt.rs — kiểm SHA-256,
+ * tải tiếp khi rớt mạng; máy đã có công cụ thì app vẫn dùng bản của máy). Xong gọi `onDone` (dò lại).
+ */
+export function ToolDownload({ id, onDone }: { id: "ffmpeg" | "ytdlp"; onDone: () => void }) {
+  const tr = useT();
+  const [pack, setPack] = useState<{ supported: boolean; installed: boolean; size: number } | null>(null);
+  const [prog, setProg] = useState<[number, number] | null>(null);
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    invoke<Record<string, { supported: boolean; installed: boolean; size: number }>>("media_tool_packs").then((r) => setPack(r[id] ?? null), () => setPack(null));
+  }, [id]);
+  if (!pack?.supported || pack.installed) return null;
+  const run = async () => {
+    setErr("");
+    const ch = new Channel<[number, number]>();
+    ch.onmessage = (p) => setProg(p);
+    setProg([0, pack.size]);
+    try {
+      await invoke("stt_download", { id: `tool-${id}-${Date.now()}`, packId: id, onProgress: ch });
+      setPack({ ...pack, installed: true });
+      onDone();
+    } catch (e) {
+      setErr(errText(e));
+    } finally {
+      setProg(null);
+    }
+  };
+  return (
+    <>
+      <button className="primary" disabled={!!prog} onClick={() => void run()} title={tr(id === "ffmpeg" ? "vtrans.toolFfmpegHint" : "vtrans.toolYtdlpHint")}>
+        {prog ? <Spinner /> : <Download />}
+        {prog ? tr("vtrans.toolDownloading", { done: fmtSize(prog[0]), total: fmtSize(prog[1]) }) : tr("vtrans.toolDownload", { size: fmtSize(pack.size) })}
+      </button>
+      {err && <span className="error-text small">{err}</span>}
+    </>
+  );
+}
+
 export function FfmpegStatus({ ff, detect, missingText }: { ff: FfmpegInfo | null | undefined; detect: () => void; missingText: string }) {
   const tr = useT();
   return (
@@ -303,6 +342,7 @@ export function FfmpegStatus({ ff, detect, missingText }: { ff: FfmpegInfo | nul
         <div className="ax-ff-missing">
           <div><TriangleAlert /> {missingText}</div>
           <div className="ax-ff-cmd">
+            <ToolDownload id="ffmpeg" onDone={detect} />
             <code className="mono">winget install Gyan.FFmpeg</code>
             <button onClick={() => copyText("winget install Gyan.FFmpeg")}><Copy />Copy</button>
             <button onClick={detect}><RefreshCw />{tr("vtrans.axFfRecheck")}</button>

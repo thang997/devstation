@@ -1,6 +1,6 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import {
-  BadgeCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Copy, FileClock, FileSignature, FolderOpen, LayoutGrid, ListTree, Lock,
+  BadgeCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleCheck, Copy, Eraser, FileClock, FileSignature, FolderOpen, LayoutGrid, ListTree, Lock, TriangleAlert,
   LockOpen, MoreHorizontal, PanelLeft, Printer, RefreshCw, RotateCw, Search, Star, X, ZoomIn, ZoomOut,
 } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
@@ -19,6 +19,8 @@ import { pdfApi, type SigOut, type VerifyOut } from "./api";
 import { docBytes, fmtTime, getDoc, openPdfBytes, verifyDoc, openPdfDialog, setDefaultPdfApp, useTrustVersion } from "./store";
 import { docSummary, SigDetailsModal, SigIcon, sigWarn, TrustManagerModal } from "./SigDetails";
 import { printPdf } from "./print";
+import { applyRedaction, RedactBar, RedactLayer, type ImageMethod, type RedactMark, type RedactOutcome, type RedactTool } from "./Redact";
+import { openPdfPath } from "./store";
 
 type Side = "thumbs" | "outline" | "sigs";
 const SIDE_KEY = "devstation.pdf.side";
@@ -83,6 +85,19 @@ export function PdfTab({ tab }: { tab: Tab }) {
   const printSignal = useRef({ cancelled: false });
   const fields = useRef(new Map<string, { page: number; rect: number[] }>());
   const trustVer = useTrustVersion();
+  /* Chế độ Xoá nội dung (Redact.tsx): vùng đã chọn, công cụ, cách xử lý ảnh, đang chạy, kết quả lần trước. */
+  const [redactOn, setRedactOn] = useState(false);
+  const [marks, setMarks] = useState<RedactMark[]>([]);
+  const [rTool, setRTool] = useState<RedactTool>("box");
+  const [imgMethod, setImgMethod] = useState<ImageMethod>("remove");
+  const [lineArt, setLineArt] = useState(true);
+  const [rBusy, setRBusy] = useState("");
+  const [rDone, setRDone] = useState<RedactOutcome | null>(null);
+  const [rErr, setRErr] = useState("");
+  /** Tăng khi zoom / xoay / trang vẽ lại → lớp khung xoá tính lại vị trí. */
+  const [viewVer, setViewVer] = useState(0);
+  const addMarks = useCallback((m: RedactMark[]) => setMarks((x) => [...x, ...m]), []);
+  const removeMark = useCallback((id: number) => setMarks((x) => x.filter((m) => m.id !== id)), []);
   const pageSt = useMemo(() => pageStore(), []);
 
   const setSide = (s: Side | null) => {
@@ -124,6 +139,9 @@ export function PdfTab({ tab }: { tab: Tab }) {
       bus.on("pagesinit", () => { viewer.currentScaleValue = "1"; }); // mặc định 100%
       bus.on("pagechanging", (e: { pageNumber: number }) => { setPage(e.pageNumber); setPageInput(String(e.pageNumber)); pageSt.set(e.pageNumber); });
       bus.on("scalechanging", (e: { scale: number; presetValue?: string }) => setZoom({ preset: e.presetValue ?? "", scale: e.scale }));
+      bus.on("scalechanging", () => requestAnimationFrame(() => setViewVer((v) => v + 1)));
+      bus.on("rotationchanging", () => requestAnimationFrame(() => setViewVer((v) => v + 1)));
+      bus.on("pagesinit", () => setViewVer((v) => v + 1));
       bus.on("updatefindmatchescount", (e: { matchesCount: { current: number; total: number } }) => setMatches((m) => ({ ...m, ...e.matchesCount })));
       bus.on("updatefindcontrolstate", (e: { state: number; matchesCount?: { current: number; total: number } }) =>
         setMatches({ current: e.matchesCount?.current ?? 0, total: e.matchesCount?.total ?? 0, notFound: e.state === viewerLib.FindState.NOT_FOUND }));
@@ -255,6 +273,28 @@ export function PdfTab({ tab }: { tab: Tab }) {
 
   const setDefault = () => setDefaultPdfApp(doc?.path || undefined);
 
+  /* ── Xoá nội dung (redaction thật bằng MuPDF) ── */
+  const toggleRedact = () => { setRedactOn((v) => !v); setRErr(""); window.getSelection()?.removeAllRanges(); };
+  const runRedact = async () => {
+    if (!doc || !marks.length || rBusy) return;
+    setRErr("");
+    setRDone(null);
+    try {
+      const r = await applyRedaction(doc, marks, imgMethod, lineArt, sigCount > 0, setRBusy);
+      if (!r) return;
+      setRDone(r);
+      setMarks([]);
+      setRedactOn(false);
+      useWorkbench.getState().log(`✓ ${t("pdf.redactLog", { chars: r.chars, images: r.images, path: r.path })}`);
+      void openPdfPath(r.path);
+    } catch (e) {
+      const msg = String(e instanceof Error ? e.message : e);
+      setRErr(msg === "__CANCELLED__" ? "" : msg);
+    } finally {
+      setRBusy("");
+    }
+  };
+
   /* ── Phím tắt (chỉ khi tab này đang hiện) ── */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -342,10 +382,32 @@ export function PdfTab({ tab }: { tab: Tab }) {
           {verifying ? <Spinner /> : <FileSignature />}
           {sigCount > 0 && <span className="pdf-badge">{sigCount}</span>}
         </button>
+        <button className={`icon-btn ${redactOn ? "on" : ""}`} title={tr("pdf.redactHint")} aria-label={tr("pdf.redact")} aria-pressed={redactOn} disabled={state !== "ready"} onClick={toggleRedact}><Eraser /></button>
         <button className="icon-btn" title={`${tr("pdf.print")} (Ctrl+P)`} aria-label={tr("pdf.print")} disabled={state !== "ready" || !!printing} onClick={() => void print()}><Printer /></button>
         <button className="icon-btn" title={tr("pdf.more")} aria-label={tr("pdf.more")} onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setMenu({ x: r.right - 220, y: r.bottom + 2 }); }}><MoreHorizontal /></button>
       </div>
       {menu && <ContextMenu x={menu.x} y={menu.y} items={menuItems()} onClose={() => setMenu(null)} />}
+      {redactOn && (
+        <RedactBar
+          count={marks.length} tool={rTool} setTool={setRTool} imageMethod={imgMethod} setImageMethod={setImgMethod}
+          lineArt={lineArt} setLineArt={setLineArt} busy={rBusy}
+          onUndo={() => setMarks((x) => x.slice(0, -1))} onClear={() => setMarks([])} onApply={() => void runRedact()} onClose={toggleRedact}
+        />
+      )}
+      {redactOn && rErr && <div className="pdf-banner lv-invalid"><TriangleAlert /><span className="grow">{tr("pdf.redactFailed", { err: rErr })}</span></div>}
+      {rDone && (
+        <div className={`pdf-banner ${rDone.leftChars || rDone.leftImages ? "lv-unknown" : "lv-valid"}`}>
+          {rDone.leftChars || rDone.leftImages ? <TriangleAlert /> : <CircleCheck />}
+          <span className="grow">
+            {tr("pdf.redactDone", { chars: rDone.chars, images: rDone.images })}{" "}
+            {rDone.leftChars || rDone.leftImages
+              ? tr("pdf.redactLeft", { chars: rDone.leftChars, images: rDone.leftImages, text: rDone.leftText.slice(0, 60) })
+              : tr("pdf.redactVerified")}
+          </span>
+          <button onClick={() => void pdfApi.reveal(rDone.path)}><FolderOpen />{tr("pdf.reveal")}</button>
+          <button className="icon-btn" title={tr("shell.close")} aria-label={tr("shell.close")} onClick={() => setRDone(null)}><X /></button>
+        </div>
+      )}
 
       {summary && (
         <div className={`pdf-banner lv-${summary.level}`}>
@@ -383,6 +445,9 @@ export function PdfTab({ tab }: { tab: Tab }) {
           <div className="pdf-scroll" ref={scrollRef} tabIndex={-1}>
             <div className="pdfViewer" ref={viewerRef} />
           </div>
+          {redactOn && state === "ready" && ctx.current && scrollRef.current && (
+            <RedactLayer scroll={scrollRef.current} viewer={ctx.current.viewer} marks={marks} tool={rTool} version={viewVer} onAdd={addMarks} onRemove={removeMark} />
+          )}
           {state === "loading" && <div className="pdf-overlay"><Loading /></div>}
           {state === "error" && <div className="pdf-overlay"><div className="error-box">{tr("pdf.loadFailed", { err: error })}</div></div>}
           {state === "password" && (

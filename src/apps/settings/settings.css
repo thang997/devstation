@@ -1,0 +1,39 @@
+/* CSS riêng của app settings — chỉ nạp khi app được mở (import trong index.tsx → nằm trong chunk của app).
+   Quy ước chung (màu, nút, ô nhập, .pane, .grid, Picker, Modal…) ở src/styles.css. */
+
+/* App Settings: sidebar mục + cột giữa ≤760px (cùng khuôn màn hình một trang). */
+.set-app { display: flex; height: 100%; min-height: 0; }
+
+.set-nav { flex: 0 0 220px; }
+
+.set-main { flex: 1; min-width: 0; overflow: auto; display: flex; justify-content: center; padding: 28px 16px; }
+
+.set-box { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 14px; align-self: flex-start; }
+
+.set-box h2 { margin: 0; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+
+.set-box .error-box { margin: 0; }
+
+.set-used { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: -6px; }
+
+.set-chip { display: inline-flex; align-items: center; gap: 6px; padding: 1px 8px; font-size: 12px; }
+
+.set-chip svg.lucide { width: 14px; height: 14px; }
+
+.set-key { display: flex; flex-direction: column; gap: 6px; }
+
+.set-saved { display: inline-flex; align-items: center; gap: 6px; color: var(--ok); font-weight: 600; }
+
+.set-bad { color: var(--danger); display: inline-flex; align-items: center; gap: 4px; }
+
+.set-warn { color: var(--warn); display: inline-flex; align-items: center; gap: 4px; }
+
+.set-ai { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); background: var(--bg-2); }
+
+.set-ai-head { display: flex; align-items: center; gap: 10px; }
+
+.set-ai-head b { white-space: nowrap; }
+
+.set-test { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+
+.set-test > div { display: flex; align-items: center; gap: 6px; }
