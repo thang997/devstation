@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { AppIcon } from "../../shell/AppIcon";
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { Bot, Captions, Check, Circle, CircleCheck, Clock, Copy, Download, Film, FolderOpen, Languages, Link2, Play, Radar, RefreshCw, Save, Settings2, ShieldCheck, Trash2, TriangleAlert, Upload, X } from "lucide-react";
@@ -842,7 +843,7 @@ export function VideoTranslateView() {
       }}
     >
       <div className={`vt-box${m.over ? " file-drop" : ""}`} {...m.dropProps}>
-        <h2><Captions /> Video Translate</h2>
+        <h2><AppIcon id="vtrans" /> Video Translate</h2>
         <p className="muted small">{tr("vtrans.intro")}</p>
         {m.ff === null && <FfmpegStatus ff={m.ff} detect={m.detect} missingText={tr("vtrans.ffMissing")} />}
 

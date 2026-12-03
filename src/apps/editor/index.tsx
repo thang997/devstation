@@ -1,6 +1,7 @@
 import { useEffect, useState, type DragEvent } from "react";
+import { AppIcon } from "../../shell/AppIcon";
 import "./editor.css";
-import { FileCode2, FilePlus, FileText, FolderOpen, Keyboard, X } from "lucide-react";
+import { FilePlus, FileText, FileX, FolderOpen, Keyboard, Save, X } from "lucide-react";
 import type { AppModule, Tab } from "../types";
 import { TabbedLayout } from "../../shell/TabbedLayout";
 import { useWorkbench } from "../../store/workbench";
@@ -41,8 +42,8 @@ function SaveAskHost() {
         <div className="toolbar">
           <span className="grow" />
           <button onClick={() => answerSave("cancel")}><X />{tr("editor.cancel")}</button>
-          <button className="danger" onClick={() => answerSave("discard")}>{tr("editor.dontSave")}</button>
-          <button className="primary" autoFocus onClick={() => answerSave("save")}>{tr("editor.aSave")}</button>
+          <button className="danger" onClick={() => answerSave("discard")}><FileX />{tr("editor.dontSave")}</button>
+          <button className="primary" autoFocus onClick={() => answerSave("save")}><Save />{tr("editor.aSave")}</button>
         </div>
       </div>
     </Modal>
@@ -56,7 +57,7 @@ function Home() {
     <div className="pdf-home">
       <div className="pdf-home-inner">
         <div className="pdf-home-head">
-          <FileCode2 className="pdf-home-ic ed-home-ic" />
+          <span className="pdf-home-ic"><AppIcon id="editor" /></span>
           <div>
             <h2>{tr("apps.editor.title")}</h2>
             <div className="muted">{tr("editor.homeHint")}</div>

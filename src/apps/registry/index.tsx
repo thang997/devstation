@@ -1,7 +1,8 @@
 import { copyText } from "../../shell/clipboard";
+import { Welcome } from "../../shell/Welcome";
 import "./registry.css";
 import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
-import { ChevronsDown, CircleCheck, CircleSlash, Copy, Download, Globe, Hash, KeyRound, Lock, LogIn, Package, Pencil, Play, Plug, Plus, RefreshCw, Save, Square, Tag, Trash2, TriangleAlert, X } from "lucide-react";
+import { ChevronsDown, CircleCheck, CircleSlash, Copy, Download, Globe, Hash, KeyRound, Lock, LogIn, Pencil, Play, Plug, Plus, RefreshCw, Save, Square, Tag, Trash2, TriangleAlert, X } from "lucide-react";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { save as saveDialog } from "@tauri-apps/plugin-dialog";
@@ -332,6 +333,7 @@ function ConnForm({ connId, onClose }: { connId?: string; onClose: () => void })
               onClose();
             })}><Trash2 />{tr("registry.delete")}</button>
           )}
+          <button onClick={onClose}><X />{tr("registry.cancel")}</button>
           <button className="primary" onClick={submit}><Save />{tr("registry.saveOpen")}</button>
         </div>
         {status && <div className={status.ok ? "muted" : "error-box"}>{status.text}</div>}
@@ -816,11 +818,11 @@ const registryApp: AppModule = {
         Sidebar={Sidebar}
         TabView={Session}
         empty={
-          <div className="welcome">
-            <h1><Package /> Registry</h1>
-            <p className="muted">{t("registry.welcome")}</p>
-            <button className="primary" onClick={() => openForm()}><Plus /> {t("registry.newConnection")}</button>
-          </div>
+          <Welcome
+            app="registry"
+            subtitle={t("registry.welcome")}
+            actions={<button className="primary" onClick={() => openForm()}><Plus /> {t("registry.newConnection")}</button>}
+          />
         }
       />
       <ConnFormHost />

@@ -1,8 +1,10 @@
 import { Swap } from "../../shell/Swap";
+import { Welcome } from "../../shell/Welcome";
+import { ENVS, EnvTag } from "../../shell/env";
 import "./http.css";
 import { copyText } from "../../shell/clipboard";
 import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { Braces, Check, ChevronDown, Square, Timer, ChevronRight, Copy, CornerRightDown, Download, FileInput, Folder, FolderInput, FolderOpen, FolderPlus, KeyRound, Minimize2, PackageOpen, Pencil, Plus, Save, Send, ShieldAlert, Sparkles, Trash2, TriangleAlert, X, Zap } from "lucide-react";
+import { Braces, Check, ChevronDown, Square, Timer, ChevronRight, Copy, CornerRightDown, Download, FileInput, Folder, FolderInput, FolderOpen, FolderPlus, KeyRound, Minimize2, PackageOpen, Pencil, Plus, Save, Send, ShieldAlert, Sparkles, Trash2, TriangleAlert, X } from "lucide-react";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import type { AppModule, Tab } from "../types";
 import { useWorkbench } from "../../store/workbench";
@@ -18,8 +20,8 @@ import { sendHttp, cancelHttp, httpErrText, readFile, readDir, errText, NO_AUTH,
 import { looksLikeCurl, parseCurl, parseCurlFile, type ParsedCurl } from "./curl";
 import { looksLikePostman, parsePostman, type PmNode } from "./postman";
 import { getVars, removeVar, runPreScript, runScript, setVar, substitute, useVars } from "./vars";
-import {
-  addFolder, addRequest, ensureFolder, flattenFolders, isUnderProd, moveNode, removeNode, renameNode, setFolderProd, toggleFolder, updateRequest, useTree,
+import { folderEnv,
+  addFolder, addRequest, ensureFolder, flattenFolders, isUnderProd, moveNode, removeNode, renameNode, setFolderEnv, toggleFolder, updateRequest, useTree,
   type ReqNode, type SavedReq, type TreeNode,
 } from "./collections";
 
@@ -213,6 +215,8 @@ function Sidebar() {
   const tree = useTree();
   const [msg, setMsg] = useState("");
   const [menu, setMenu] = useState<{ node: TreeNode; parent: string | null; x: number; y: number } | null>(null);
+  /** Menu "Import" (gộp 3 kiểu import để thanh đầu sidebar chỉ còn các nút hay dùng). */
+  const [importMenu, setImportMenu] = useState<{ x: number; y: number } | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const [sel, setSel] = useState<string | null>(null);
@@ -309,13 +313,16 @@ function Sidebar() {
     >
       {fileOver && <div className="file-drop-hint"><Download /> {tr("http.dropToImport")}</div>}
       <div className="side-head">
-        <span>COLLECTIONS</span>
+        <span>{tr("http.collectionsHead")}</span>
         <span className="side-actions">
           <button className="icon-btn" title={tr("http.newRequest")} onClick={() => newRequest()}><Plus /></button>
           <button className="icon-btn" title={tr("http.newFolder")} onClick={() => setEditing(addFolder(null))}><FolderPlus /></button>
-          <button className="icon-btn" title={tr("http.importPostman")} onClick={() => void importPostmanFile()}><PackageOpen /></button>
-          <button className="icon-btn" title={tr("http.importCurlCommandFile")} onClick={() => void importFile()}><FileInput /></button>
-          <button className="icon-btn" title={tr("http.importAWholeFolderOfCommands")} onClick={() => void importFolder()}><FolderInput /></button>
+          <button
+            className="icon-btn"
+            title={tr("http.importMenu")}
+            aria-haspopup="menu"
+            onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setImportMenu({ x: r.left, y: r.bottom + 2 }); }}
+          ><Download /></button>
           <VarsButton />
         </span>
       </div>
@@ -332,7 +339,7 @@ function Sidebar() {
         onDragOver={(e) => { if (dragId) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; } }}
         onDrop={(e) => { if (dragId) { e.preventDefault(); moveNode(dragId, null, false); setDragId(null); } }}
       >
-        {tree.map((n) => <TreeRow key={n.id} node={n} depth={0} parent={null} editing={editing} sel={sel} dragId={dragId} api={treeApi} />)}
+        {tree.map((n) => <TreeRow key={n.id} node={n} depth={0} parent={null} inProd={false} editing={editing} sel={sel} dragId={dragId} api={treeApi} />)}
       </div>
       {menu && (
         <ContextMenu
@@ -340,6 +347,18 @@ function Sidebar() {
           y={menu.y}
           onClose={() => setMenu(null)}
           items={nodeMenu(menu.node, setEditing)}
+        />
+      )}
+      {importMenu && (
+        <ContextMenu
+          x={importMenu.x}
+          y={importMenu.y}
+          onClose={() => setImportMenu(null)}
+          items={[
+            { id: "postman", icon: <PackageOpen />, label: tr("http.importPostman"), action: () => void importPostmanFile() },
+            { id: "curl", icon: <FileInput />, label: tr("http.importCurlCommandFile"), action: () => void importFile() },
+            { id: "folder", icon: <FolderInput />, label: tr("http.importAWholeFolderOfCommands"), action: () => void importFolder() },
+          ]}
         />
       )}
     </div>
@@ -352,7 +371,14 @@ function nodeMenu(node: TreeNode, setEditing: (id: string) => void): CtxItem[] {
     items.push(
       { id: "newReqHere", icon: <Plus />, label: t("http.newRequestHere"), action: () => setEditing(addRequestHere(node.id)) },
       { id: "newFolderHere", icon: <FolderPlus />, label: t("http.subfolder"), action: () => setEditing(addFolder(node.id)) },
-      { id: "prod", icon: <ShieldAlert />, label: t(node.prod ? "http.unmarkProd" : "http.markProd"), action: () => setFolderProd(node.id, !node.prod) },
+      { id: "s-env", sep: true },
+      ...ENVS.map((env): CtxItem => ({
+        id: `env-${env}`,
+        icon: folderEnv(node) === env ? <Check /> : <ShieldAlert />,
+        label: t("http.markEnv", { env: env.toUpperCase() }),
+        action: () => setFolderEnv(node.id, env),
+      })),
+      ...(folderEnv(node) ? [{ id: "env-none", icon: <X />, label: t("http.clearEnv"), action: () => setFolderEnv(node.id, undefined) }] : []),
     );
   } else {
     items.push({ id: "open", icon: <Send />, label: t("http.openRequest"), action: () => openSavedRequest(node.id, node.name, node.req) });
@@ -435,24 +461,27 @@ function TreeName({ node, isEditing, api }: { node: TreeNode; isEditing: boolean
 
 /** Dòng folder (memo): nhận id đang sửa/chọn/kéo để truyền xuống con; dòng request chỉ nhận cờ boolean. */
 const TreeRow = memo(function TreeRow({
-  node, depth, parent, editing, sel, dragId, api,
+  node, depth, parent, inProd, editing, sel, dragId, api,
 }: {
   node: TreeNode;
   depth: number;
   parent: string | null;
+  /** Nằm trong thư mục PROD (kế thừa từ thư mục cha) → hàng tô nền đỏ nhạt như hàng PROD ở sidebar các app khác. */
+  inProd: boolean;
   editing: string | null;
   sel: string | null;
   dragId: string | null;
   api: { current: TreeApi };
 }) {
   if (node.kind === "req") {
-    return <ReqRow node={node} depth={depth} parent={parent} isEditing={editing === node.id} isSel={sel === node.id} isDragging={dragId === node.id} api={api} />;
+    return <ReqRow node={node} depth={depth} parent={parent} prod={inProd} isEditing={editing === node.id} isSel={sel === node.id} isDragging={dragId === node.id} api={api} />;
   }
   const isEditing = editing === node.id;
+  const prod = inProd || !!node.prod;
   return (
     <>
       <div
-        className={`tree-row ${dragId === node.id ? "dragging" : ""}`}
+        className={`tree-row ${prod ? "prod" : ""} ${dragId === node.id ? "dragging" : ""}`}
         style={{ paddingLeft: 8 + depth * 14 }}
         tabIndex={0}
         {...dndProps(node, true, isEditing, api)}
@@ -473,21 +502,22 @@ const TreeRow = memo(function TreeRow({
         <span className="tree-caret">{node.open ? <ChevronDown /> : <ChevronRight />}</span>
         <span className="tree-icon">{node.open ? <FolderOpen /> : <Folder />}</span>
         <TreeName node={node} isEditing={isEditing} api={api} />
-        {node.prod && <span className="prod-tag">PROD</span>}
+        {(() => { const env = folderEnv(node); return env ? <EnvTag env={env} /> : null; })()}
       </div>
       {node.open &&
         node.children.map((c) => (
-          <TreeRow key={c.id} node={c} depth={depth + 1} parent={node.id} editing={editing} sel={sel} dragId={dragId} api={api} />
+          <TreeRow key={c.id} node={c} depth={depth + 1} parent={node.id} inProd={prod} editing={editing} sel={sel} dragId={dragId} api={api} />
         ))}
     </>
   );
 });
 
 /** Dòng request (memo, props nguyên thuỷ): đổi chọn / kéo chỉ vẽ lại dòng liên quan. */
-const ReqRow = memo(function ReqRow({ node, depth, parent, isEditing, isSel, isDragging, api }: {
+const ReqRow = memo(function ReqRow({ node, depth, parent, prod, isEditing, isSel, isDragging, api }: {
   node: ReqNode;
   depth: number;
   parent: string | null;
+  prod: boolean;
   isEditing: boolean;
   isSel: boolean;
   isDragging: boolean;
@@ -495,7 +525,7 @@ const ReqRow = memo(function ReqRow({ node, depth, parent, isEditing, isSel, isD
 }) {
   return (
     <div
-      className={`tree-row req ${isSel ? "sel" : ""} ${isDragging ? "dragging" : ""}`}
+      className={`tree-row req ${prod ? "prod" : ""} ${isSel ? "sel" : ""} ${isDragging ? "dragging" : ""}`}
       style={{ paddingLeft: 8 + depth * 14 }}
       tabIndex={0}
       {...dndProps(node, false, isEditing, api)}
@@ -947,7 +977,7 @@ function TabView({ tab }: { tab: Tab }) {
 
       {saveInit !== null && <SaveModal initialName={saveInit} onSave={confirmSave} onClose={() => setSaveInit(null)} />}
 
-      {error && <div className="error-box pre"><TriangleAlert /> {error}</div>}
+      {error && <div className="error-box pre">{error}</div>}
 
       <div className="pane">
         <div className="subtabs">
@@ -1148,13 +1178,11 @@ const httpApp: AppModule = {
 function HttpEmpty() {
   const tr = useT();
   return (
-    <div className="welcome">
-      <h1><Zap /> HTTP Client</h1>
-      <p className="muted">{tr("http.sendRealRequestsViaRustNo")}</p>
-      <div className="toolbar">
-        <button className="primary" onClick={() => newRequest()}><Plus /> {tr("http.newRequest")}</button>
-      </div>
-    </div>
+    <Welcome
+      app="http"
+      subtitle={tr("http.sendRealRequestsViaRustNo")}
+      actions={<button className="primary" onClick={() => newRequest()}><Plus /> {tr("http.newRequest")}</button>}
+    />
   );
 }
 

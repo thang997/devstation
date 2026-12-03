@@ -35,7 +35,7 @@ export function ShortcutsHost() {
     <Modal title={<><Keyboard /> {tr("editor.shortcutsTitle")}</>} width={820} onClose={() => { setQ(""); close(); }}>
       <div className="form">
         <input autoFocus placeholder={tr("editor.filterShortcuts")} value={q} onChange={(e) => setQ(e.target.value)} />
-        <div className="ed-keys">
+        <div className="key-grid">
           {groups.map((g) => (
             <div key={g.title}>
               <h4>{g.title}</h4>

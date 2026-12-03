@@ -417,6 +417,7 @@
     "retryConnect": "Retry"
   },
   "git": {
+    "cloneUrlPh": "https://github.com/user/repo.git  or  git@github.com:user/repo.git",
     "actions": "Actions",
     "addedToGitignore": "added {p} to .gitignore",
     "addedToGitignoreUntracked": "added {p} to .gitignore and untracked the file",
@@ -657,6 +658,10 @@
     "rsOpenSettings": "Git: Repository settings (location, remote link)…"
   },
   "http": {
+    "importMenu": "Import (Postman, curl file, folder of commands)",
+    "clearEnv": "Clear environment",
+    "markEnv": "Mark as {env}",
+    "collectionsHead": "COLLECTIONS",
     "add": "Add",
     "addHeader": "Add header",
     "addParam": "Add param",
@@ -950,6 +955,9 @@
     "appNotAllowedHere": "This app can't run in this window. Open it from the app list (Ctrl+G) — it opens in its own window."
   },
   "ssh": {
+    "environment": "Environment",
+    "hostsHead": "HOSTS",
+    "displayNamePh": "e.g. prod-web",
     "addAHostToOpenA": "Add a host to open a real terminal (via the machine's ssh.exe), create MobaXterm-style tunnels (-L/-R/-D).",
     "addHost": "Add host",
     "addHostToFolder": "Add host to folder…",
@@ -1952,5 +1960,39 @@
     "testChatOk": "Model {model} answered \"{reply}\" in {ms} ms",
     "testChatFail": "Model {model} failed: {error}",
     "testNoModel": "Enter a default model to also test a real request (quota, model access)."
+  },
+  "keys": {
+    "title": "Keyboard shortcuts",
+    "filter": "Filter shortcuts…",
+    "noMatch": "No shortcut matches",
+    "gGlobal": "Everywhere",
+    "gLists": "Lists & trees (every app)",
+    "gDb": "Database",
+    "gOther": "Other apps",
+    "launcher": "App list + command search",
+    "appByOrder": "Open the app at that position in the list",
+    "switchTab": "Next / previous tab",
+    "closeTab": "Close tab",
+    "closeApp": "Close the current app (its window)",
+    "sidebar": "Show / hide the app sidebar",
+    "outputPanel": "Show / hide the Output panel",
+    "thisSheet": "This shortcut sheet",
+    "moveRow": "Move between rows",
+    "selectRow": "Select a row (connections are not opened)",
+    "openRow": "Open / connect",
+    "rename": "Rename",
+    "deleteRow": "Delete (asks first)",
+    "tick": "Tick / untick",
+    "foldUnfold": "Collapse / expand a folder",
+    "closeMenu": "Close menu, dropdown or dialog",
+    "dbRun": "Run the statement (or the selection)",
+    "dbEditCell": "Edit the current grid cell",
+    "dbCopyCell": "Copy the current cell",
+    "dbNull": "Set the cell to NULL",
+    "dbPickSuggestion": "Accept an SQL suggestion",
+    "httpNew": "HTTP: new request",
+    "httpSend": "HTTP: send (in the URL box)",
+    "sshReconnect": "SSH: reconnect a closed session",
+    "editorSheet": "Editor: its own shortcut sheet"
   }
 }

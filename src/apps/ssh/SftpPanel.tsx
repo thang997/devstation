@@ -4,7 +4,7 @@ import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from "
 import {
   ArrowUp, Check, Container, Copy, CornerLeftUp, Database, Disc, Download, Eye, File, FileArchive, FileAudio,
   FileCode, FileCog, FileImage, FilePlus, FileSpreadsheet, FileText, FileVideo, Folder, FolderOpen, FolderPlus,
-  GitBranch, Globe, Hammer, KeyRound, Link, Lock, Package, Pencil, Plus, Presentation, RefreshCw, Save, Trash2, TriangleAlert, Upload, X,
+  GitBranch, Globe, Hammer, KeyRound, Link, Lock, Package, Pencil, Plus, Presentation, RefreshCw, Save, Trash2, Upload, X,
   type LucideIcon,
 } from "lucide-react";
 import { open as openDialog, save as saveDialog } from "@tauri-apps/plugin-dialog";
@@ -531,7 +531,7 @@ export const SftpPanel = memo(function SftpPanel({
     return (
       <div className="sftp-panel">
         <div className="sftp-center col">
-          <div className="error-box pre"><TriangleAlert /> {openErr}</div>
+          <div className="error-box pre">{openErr}</div>
           <button className="primary" onClick={openSession}><RefreshCw />{tr("ssh.retry")}</button>
         </div>
       </div>
@@ -567,7 +567,7 @@ export const SftpPanel = memo(function SftpPanel({
         <input className="mono grow" aria-label={tr("ssh.currentPath")} value={pathEdit} onChange={(e) => setPathEdit(e.target.value)} spellCheck={false} />
       </form>
 
-      {err && <div className="error-box pre sftp-err"><TriangleAlert /> {err}</div>}
+      {err && <div className="error-box pre sftp-err">{err}</div>}
 
       {loading ? (
         <Loading />

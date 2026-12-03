@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { openShortcutsSheet, ShortcutsSheetHost } from "./ShortcutsSheet";
 import { ChevronUp, Settings2, SquareTerminal, X } from "lucide-react";
 import { appById, orderedApps } from "../apps/registry";
 import { requestCloseTabs, useWorkbench } from "../store/workbench";
@@ -56,6 +57,8 @@ export function Shell() {
         const app = orderedApps()[Number(digit) - 1];
         if (app) { e.preventDefault(); void launchApp(app.id); }
       }
+      // F1 = bảng phím tắt chung; app Editor có bảng riêng (tự xử lý F1) nên bỏ qua khi đang ở Editor.
+      else if (e.key === "F1" && !mod && !e.altKey && s.activeApp !== "editor") { e.preventDefault(); openShortcutsSheet(); }
       else if (mod && !e.shiftKey && !e.altKey && (e.code === "KeyG" || key === "g")) {
         e.preventDefault();
         // Ở màn hình chính launcher đã hiện sẵn.
@@ -130,6 +133,7 @@ export function Shell() {
 
       {launcherOpen && activeApp && <Launcher />}
       <ConfirmHost />
+      <ShortcutsSheetHost />
       <CopyToast />
       <UpdateHost />
     </div>

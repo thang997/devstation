@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { openShortcutsSheet } from "./ShortcutsSheet";
 import { X } from "lucide-react";
 import { APPS, appShortcut, loadApp, loadedApp, moveApp, orderedApps, resetAppOrder, subscribeAppOrder } from "../apps/registry";
 import type { AppManifest, Command } from "../apps/types";
@@ -63,6 +64,7 @@ export function Launcher({ inline = false }: { inline?: boolean }) {
       { id: "shell.importConfig", group: tr("shell.general"), title: tr("shell.importConfigFromFile"), run: () => void runTransfer(s, () => importConfig().then(() => null)) },
       { id: "shell.resetAppOrder", group: tr("shell.general"), title: tr("shell.resetAppOrder"), run: resetAppOrder },
       { id: "shell.sidebar", group: tr("shell.general"), title: tr("shell.toggleAppSidebar"), hint: "Ctrl+B", run: s.toggleSidebar },
+      { id: "shell.keys", group: tr("shell.general"), title: tr("keys.title"), hint: "F1", run: openShortcutsSheet },
       ...s.mounted.map((id) => {
         const a = APPS.find((x) => x.id === id)!;
         return {

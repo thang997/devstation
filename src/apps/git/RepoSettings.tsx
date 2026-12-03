@@ -4,7 +4,7 @@
  * trước khi trả về (không hiện / không copy bí mật).
  */
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { Check, Copy, ExternalLink, FolderGit2, FolderOpen, GitBranch, Globe, Pencil, Plus, RefreshCw, Settings, Trash2, TriangleAlert, User, X } from "lucide-react";
+import { Check, Copy, ExternalLink, FolderGit2, FolderOpen, GitBranch, Globe, Pencil, Plus, RefreshCw, Settings, Trash2, User, X } from "lucide-react";
 import { Modal } from "../../shell/Modal";
 import { Loading } from "../../shell/Loading";
 import { copyText } from "../../shell/clipboard";
@@ -82,7 +82,7 @@ function RepoSettings({ path }: { path: string }) {
 
   if (!info) {
     return error
-      ? <div className="error-box pre"><TriangleAlert /> {error}</div>
+      ? <div className="error-box pre">{error}</div>
       : <Loading />;
   }
 
@@ -131,8 +131,8 @@ function RepoSettings({ path }: { path: string }) {
                   onChange={(e) => setEdit({ ...edit, url: e.target.value })}
                   onKeyDown={editKeys}
                 />
-                <button className="primary" disabled={busy || !edit.url.trim() || edit.url.trim() === r.fetch} onClick={save}><Check /> {tr("git.rsSave")}</button>
                 <button onClick={() => setEdit(null)}><X /> {tr("git.cancel")}</button>
+                <button className="primary" disabled={busy || !edit.url.trim() || edit.url.trim() === r.fetch} onClick={save}><Check /> {tr("git.rsSave")}</button>
               </div>
               {r.secret && <div className="muted small rs-sub">{tr("git.rsSecret")}</div>}
             </div>
@@ -172,8 +172,8 @@ function RepoSettings({ path }: { path: string }) {
               onChange={(e) => setEdit({ ...edit, url: e.target.value })}
               onKeyDown={editKeys}
             />
-            <button className="primary" disabled={busy || !edit.name.trim() || !edit.url.trim()} onClick={save}><Check /> {tr("git.rsAdd")}</button>
             <button onClick={() => setEdit(null)}><X /> {tr("git.cancel")}</button>
+            <button className="primary" disabled={busy || !edit.name.trim() || !edit.url.trim()} onClick={save}><Check /> {tr("git.rsAdd")}</button>
           </div>
         ) : (
           <div>
@@ -194,7 +194,7 @@ function RepoSettings({ path }: { path: string }) {
         </div>
       </section>
 
-      {error && <div className="error-box pre"><TriangleAlert /> {error}</div>}
+      {error && <div className="error-box pre">{error}</div>}
     </div>
   );
 }

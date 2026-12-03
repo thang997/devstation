@@ -1,10 +1,12 @@
 import { Swap } from "../../shell/Swap";
+import { Welcome } from "../../shell/Welcome";
+import { EnvPicker, EnvTag } from "../../shell/env";
 import "./ssh.css";
 import { copyText } from "../../shell/clipboard";
 import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { listen } from "@tauri-apps/api/event";
 import {
-  Boxes, ChevronDown, ChevronRight, Container, Copy, CornerDownRight, FileUp, Folder, FolderOpen, FolderPlus, Hash, History, Image, KeyRound, List, Lock,
+  Boxes, ChevronDown, ChevronRight, Container, Copy, CornerDownRight, Folder, FolderOpen, FolderPlus, Hash, History, Image, KeyRound, List, Lock,
   Layers, Monitor, Pencil, Play, Plus, RefreshCw, Save, Search, Server, Settings, Square, SquareTerminal, Target, Trash2, TriangleAlert, Waypoints, X, Zap,
 } from "lucide-react";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
@@ -26,7 +28,7 @@ import { SftpPanel } from "./SftpPanel";
 import { SshStats } from "./SshStats";
 import { ssh, dockerFs, errText, type ConnectCfg, type DockerContainer } from "./api";
 import { findOrphans, groupByService, isUnhealthy, serviceOf, type Orphan } from "./dockerGroup";
-import { jumpCfgFor, removeHost, saveHost, setHosts, uid, useHosts, type SavedHost } from "./hosts";
+import { hostEnv, jumpCfgFor, removeHost, saveHost, setHosts, uid, useHosts, type SavedHost } from "./hosts";
 import { addFolder, removeFolder, renameFolder, toggleFolder, tunnelFolders, useFolders } from "./folders";
 import {
   newTunnel, onTunnelEvent, removeTunnel, saveTunnel, setTunnels, startAutostartTunnels, startTunnel, stopTunnel, syncRunningTunnels,
@@ -158,7 +160,7 @@ const HostRow = memo(function HostRow({ h, inFolder, sel, dragging, renaming, ju
       <Server className="muted" />
       <span className="grow ellipsis">{h.name || h.host}</span>
       {jumpName !== undefined && <span className="muted small" title={tr("ssh.viaJump", { name: jumpName })}><CornerDownRight /></span>}
-      {h.prod && <span className="prod-tag">PROD</span>}
+      <EnvTag env={hostEnv(h)} />
       <span className="muted small ellipsis">{h.user}@{h.host}</span>
       <span className="row-actions" onClick={(e) => e.stopPropagation()}>
         <button className="icon-btn" title={tr("ssh.edit")} onClick={() => openHostForm(h)}><Pencil /></button>
@@ -469,7 +471,7 @@ function Sidebar() {
       </div>
       {sideTab === "hosts" && (<>
       <div className="side-head">
-        <span>HOSTS</span>
+        <span>{tr("ssh.hostsHead")}</span>
         <span className="side-actions">
           <button className="icon-btn" title={tr("ssh.addHost")} onClick={() => openHostForm(newHost())}><Plus /></button>
           <button className="icon-btn" title={tr("ssh.newFolder")} onClick={() => setEditingFolder(addFolder())}><FolderPlus /></button>
@@ -669,7 +671,7 @@ function HostModal({ host, onClose }: { host: SavedHost; onClose: () => void }) 
   return (
     <Modal title={<><Monitor /> {tr("ssh.sshHost")}</>} width={560} onClose={onClose}>
       <div className="form account-form">
-        <label>{tr("ssh.displayName")}<input autoFocus value={h.name} placeholder="vd. prod-web" onChange={(e) => set({ name: e.target.value })} /></label>
+        <label>{tr("ssh.displayName")}<input autoFocus value={h.name} placeholder={tr("ssh.displayNamePh")} onChange={(e) => set({ name: e.target.value })} /></label>
         <div className="form-row">
           <label className="grow">Host / IP<input className="mono" value={h.host} placeholder="10.0.0.5" onChange={(e) => set({ host: e.target.value })} /></label>
           <PortInput label="Port" width={90} text={portText} setText={setPort} bad={port == null} placeholder={isNew ? "22" : undefined} />
@@ -678,7 +680,7 @@ function HostModal({ host, onClose }: { host: SavedHost; onClose: () => void }) 
         <label>{tr("ssh.privateKeyOptional")}
           <div className="form-row">
             <input className="grow mono" value={h.keyPath} placeholder={tr("ssh.emptyDefaultKeySshAgent")} onChange={(e) => set({ keyPath: e.target.value })} />
-            <button onClick={() => void pickKey((p) => set({ keyPath: p }))}><FileUp />{tr("ssh.browse")}</button>
+            <button onClick={() => void pickKey((p) => set({ keyPath: p }))}><FolderOpen />{tr("ssh.browse")}</button>
           </div>
         </label>
         <div className="field">
@@ -716,7 +718,11 @@ function HostModal({ host, onClose }: { host: SavedHost; onClose: () => void }) 
             />
           </div>
         </div>
-        <label className="check"><input type="checkbox" checked={h.prod} onChange={(e) => set({ prod: e.target.checked })} /> {tr("ssh.markProdRedBorderBeCareful")}</label>
+        <div className="field">
+          <span className="field-cap">{tr("ssh.environment")}</span>
+          <EnvPicker value={hostEnv(h)} onPick={(env) => set({ env, prod: env === "prod" })} />
+          {h.prod && <span className="muted small">{tr("ssh.markProdRedBorderBeCareful")}</span>}
+        </div>
         {hasPw ? (
           <div className="form-row" style={{ alignItems: "center" }}>
             <span className="muted small grow"><KeyRound /> {tr("ssh.passwordSavedForThisHostAuto")}</span>
@@ -802,7 +808,7 @@ function TunnelModal({ tunnel, onClose }: { tunnel: SavedTunnel; onClose: () => 
         <label>{tr("ssh.privateKeyOptionalTunnelsShouldUse")}
           <div className="form-row">
             <input className="grow mono" value={t.keyPath} placeholder={tr("ssh.emptyDefaultKeySshAgent")} onChange={(e) => set({ keyPath: e.target.value })} />
-            <button onClick={() => void pickKey((p) => set({ keyPath: p }))}><FileUp />{tr("ssh.browse")}</button>
+            <button onClick={() => void pickKey((p) => set({ keyPath: p }))}><FolderOpen />{tr("ssh.browse")}</button>
           </div>
         </label>
         <div className="form-row">
@@ -1261,10 +1267,11 @@ function SshRoot() {
 function SshEmpty() {
   const tr = useT();
   return (
-    <div className="welcome">
-      <h1><Monitor /> SSH</h1>
-      <p className="muted">{tr("ssh.addAHostToOpenA")}</p>
-    </div>
+    <Welcome
+      app="ssh"
+      subtitle={tr("ssh.addAHostToOpenA")}
+      actions={<button className="primary" onClick={() => openHostForm(newHost())}><Plus /> {tr("ssh.addHost")}</button>}
+    />
   );
 }
 

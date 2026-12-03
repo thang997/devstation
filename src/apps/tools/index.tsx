@@ -1,7 +1,8 @@
 import { copyText } from "../../shell/clipboard";
+import { Welcome } from "../../shell/Welcome";
 import "./tools.css";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { Binary, Braces, CircleCheck, CircleX, Copy, Download, FileCode, FileKey, FileUp, Info, KeyRound, TriangleAlert, Wrench, X, type LucideIcon } from "lucide-react";
+import { Binary, Braces, CircleCheck, CircleX, Copy, Download, FileCode, FileKey, FileUp, Info, KeyRound, TriangleAlert, X, type LucideIcon } from "lucide-react";
 import { invoke } from "@tauri-apps/api/core";
 import { JsonView, parseJsonValue } from "../../shell/JsonView";
 import type { AppModule, Tab } from "../types";
@@ -134,16 +135,14 @@ function Sidebar() {
 function ToolsEmpty() {
   const tr = useT();
   return (
-    <div className="welcome">
-      <h1><Wrench /> {tr("apps.tools.title")}</h1>
-      <p className="muted">{tr("apps.tools.description")}</p>
-      <div className="toolbar tools-welcome">
-        {(Object.keys(TOOLS) as ToolId[]).map((id) => {
-          const Icon = TOOLS[id].icon;
-          return <button key={id} onClick={() => openTool(id)}><Icon />{TOOLS[id].name}</button>;
-        })}
-      </div>
-    </div>
+    <Welcome
+      app="tools"
+      subtitle={tr("apps.tools.description")}
+      actions={(Object.keys(TOOLS) as ToolId[]).map((id) => {
+        const Icon = TOOLS[id].icon;
+        return <button key={id} onClick={() => openTool(id)}><Icon />{TOOLS[id].name}</button>;
+      })}
+    />
   );
 }
 
@@ -166,7 +165,7 @@ function ResultPane({ output, error, preview, children, body }: { output: string
         {output && <button onClick={() => copyText(output)}><Copy />Copy</button>}
       </div>
       {children}
-      {error ? <div className="error-box"><TriangleAlert /> {error}</div> : body ?? <pre className="io mono">{preview ?? output}</pre>}
+      {error ? <div className="error-box">{error}</div> : body ?? <pre className="io mono">{preview ?? output}</pre>}
     </div>
   );
 }
@@ -563,7 +562,7 @@ function CsrView({ initial }: { initial: string }) {
                   disabled={!output}
                 ><Download />{tr("tools.csrSave")}</button>
               </div>
-              {saveErr && <div className="error-box"><TriangleAlert /> {saveErr}</div>}
+              {saveErr && <div className="error-box">{saveErr}</div>}
             </div>
           )}
         </ResultPane>

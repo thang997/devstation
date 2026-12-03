@@ -249,13 +249,13 @@
 
 .cmdh-line .cmdh-cmd { flex: 1; min-width: 0; }
 
-.cmdh-kind { --k: var(--muted); flex: none; width: 64px; text-align: center; font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 10px; line-height: 18px; color: var(--k); background: color-mix(in srgb, var(--k) 14%, transparent); border: 1px solid color-mix(in srgb, var(--k) 35%, transparent); }
+.cmdh-kind { --k: var(--muted); flex: none; width: 64px; text-align: center; font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 2em; line-height: 18px; color: var(--k); background: color-mix(in srgb, var(--k) 14%, transparent); border: 1px solid color-mix(in srgb, var(--k) 35%, transparent); }
 
 .cmdh-kind.none { background: none; border-color: transparent; }
 
 .cmdh-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
 
-.cmdh-chip { --k: var(--muted); padding: 1px 10px; border-radius: 12px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
+.cmdh-chip { --k: var(--muted); padding: 1px 10px; border-radius: 2em; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
 
 .cmdh-chip.on { border-color: var(--k); background: color-mix(in srgb, var(--k) 16%, transparent); color: var(--fg); }
 

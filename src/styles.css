@@ -24,6 +24,9 @@
   --ok: #3fb950;
   --warn: #d29922;
   --sel: #1f6feb33;
+  --tab-marker: #f78166;                     /* gạch chân tab / sub-tab đang mở (Tab Coral) */
+  --shadow-float: 0 8px 24px #010409cc;      /* lớp nổi: picker, menu chuột phải, gợi ý SQL */
+  --shadow-overlay: 0 12px 48px #000a;       /* modal */
   font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif;
   font-size: 13px;
   color: var(--fg);
@@ -54,10 +57,13 @@
   --ok: #1a7f37;
   --warn: #9a6700;
   --sel: #0969da22;
+  --tab-marker: #fd8c73;
+  --shadow-float: 0 8px 24px #8c959f40;
+  --shadow-overlay: 0 12px 48px #1f232866;
   color-scheme: light;
 }
 :root[data-theme="light"] input::placeholder,
-:root[data-theme="light"] textarea::placeholder { color: #8c959f; }
+:root[data-theme="light"] textarea::placeholder { color: #6e7781; } /* 4.55:1 trên nền trắng */
 :root[data-theme="light"] button:hover { border-color: #afb8c1; }
 :root[data-theme="light"] .error-box { background: #cf222e14; border-color: #cf222e55; color: #a40e26; }
 :root[data-theme="light"] .diff .add { background: #2da44e26; color: #0a3f1d; }
@@ -83,7 +89,7 @@ button:hover { background: var(--line); border-color: #8b949e; }
    khi điều hướng bằng phím, người dùng chuột không thấy gì khác. Hàng danh sách (.side-item/.tree-row…) có kiểu riêng bên dưới. */
 button:focus, [tabindex]:focus { outline: none; }
 button:focus-visible, [tabindex]:focus-visible, summary:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--accent); }
-.icon-btn:focus-visible { box-shadow: 0 0 0 2px var(--accent); border-radius: 4px; }
+.icon-btn:focus-visible { box-shadow: 0 0 0 2px var(--accent); border-radius: 3px; }
 button.primary { background: var(--primary); border-color: #0000; color: #fff; }
 button.primary:hover { background: var(--primary-hover); border-color: #0000; }
 button.danger { background: var(--danger-bg); border-color: #0000; color: #fff; }
@@ -188,7 +194,7 @@ input::placeholder, textarea::placeholder { color: #7d8590; } /* 5:1 trên --bg-
   border-right: 1px solid var(--line); cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent;
 }
 .tab:hover { background: var(--bg-2); }
-.tab.on { background: var(--bg-2); color: var(--fg); border-bottom-color: #f78166; }
+.tab.on { background: var(--bg-2); color: var(--fg); border-bottom-color: var(--tab-marker); }
 .tab.danger { border-bottom-color: var(--danger); }
 .tab .x { border: none; background: none; padding: 0 4px; opacity: .5; border-radius: 3px; }
 .tab .x:hover { opacity: 1; background: var(--line); }
@@ -238,6 +244,14 @@ input::placeholder, textarea::placeholder { color: #7d8590; } /* 5:1 trên --bg-
   margin: 10px; padding: 10px; border-radius: 0;
   background: #f851491a; border: 1px solid #f851494d; color: #ffa198;
 }
+/* MỌI khung lỗi có cùng icon cảnh báo đứng đầu (lucide triangle-alert, tô bằng currentColor qua mask) — trước đây
+   khoảng một nửa chỗ tự chèn <TriangleAlert />, nửa còn lại không. KHÔNG chèn icon trong JSX nữa. */
+.error-box::before {
+  content: ""; display: inline-block; width: 1.15em; height: 1.15em; margin-right: 5px; vertical-align: -0.2em;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 
 /* Ô chọn kiểu "field" + Picker thay cho select native (hover đẹp như bên Git). */
 .field { display: flex; flex-direction: column; gap: 4px; }
@@ -249,7 +263,7 @@ input::placeholder, textarea::placeholder { color: #7d8590; } /* 5:1 trên --bg-
 .subtabs { display: flex; align-items: center; gap: 2px; padding: 4px 6px; border-bottom: 1px solid var(--line); }
 .subtabs button { border: none; background: none; color: var(--muted); border-radius: 0; }
 .subtabs button:hover { background: none; color: var(--fg); border: none; }
-.subtabs button.on { color: var(--fg); box-shadow: inset 0 -2px #f78166; border-radius: 0; }
+.subtabs button.on { color: var(--fg); box-shadow: inset 0 -2px var(--tab-marker); border-radius: 0; }
 
 .url { font-family: "Cascadia Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Ubuntu Mono", monospace; }
 .method { font-size: 10px; font-weight: 700; width: 44px; }
@@ -279,7 +293,7 @@ input::placeholder, textarea::placeholder { color: #7d8590; } /* 5:1 trên --bg-
 .modal-backdrop { position: fixed; inset: 0; background: #0009; display: grid; place-items: center; z-index: 60; }
 .modal {
   background: var(--bg-2); border: 1px solid var(--line); border-radius: 0;
-  box-shadow: 0 12px 48px #000a; max-width: 92vw; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: var(--shadow-overlay); max-width: 92vw; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden;
 }
 .modal-head {
   display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: var(--bg);
@@ -308,14 +322,14 @@ input::placeholder, textarea::placeholder { color: #7d8590; } /* 5:1 trên --bg-
 .side-search:focus { border-color: var(--primary); outline: none; }
 .ssh-fields { display: flex; flex-direction: column; gap: 8px; padding-left: 10px; border-left: 1px solid var(--line); margin-left: 2px; }
 /* PROD: tô nền cảnh báo + nhãn PROD thay cho chấm đỏ (chấm đỏ dễ hiểu nhầm là mất kết nối). Dùng chung mọi app. */
-.side-item.prod { background: color-mix(in srgb, var(--danger) 14%, transparent); }
-.side-item.prod:hover { background: color-mix(in srgb, var(--danger) 22%, transparent); }
+.side-item.prod, .tree-row.prod { background: color-mix(in srgb, var(--danger) 14%, transparent); }
+.side-item.prod:hover, .tree-row.prod:hover { background: color-mix(in srgb, var(--danger) 22%, transparent); }
 /* Hàng đang chọn: luôn thắng nền PROD (nếu không, hàng PROD được chọn sẽ trông như không chọn). */
 .side-item.sel { background: var(--sel); }
 .side-item.sel:hover { background: color-mix(in srgb, var(--primary) 26%, transparent); }
 /* Hàng PROD đang chọn: vẫn giữ sắc đỏ (an toàn) nhưng phân biệt được với hàng PROD không chọn. */
-.side-item.prod.sel { background: color-mix(in srgb, var(--danger) 22%, var(--sel)); box-shadow: inset 2px 0 0 var(--danger); }
-.side-item.prod.sel:hover { background: color-mix(in srgb, var(--danger) 30%, var(--sel)); }
+.side-item.prod.sel, .tree-row.prod.sel, .tree-row.prod:focus-visible { background: color-mix(in srgb, var(--danger) 22%, var(--sel)); box-shadow: inset 2px 0 0 var(--danger); }
+.side-item.prod.sel:hover, .tree-row.prod.sel:hover { background: color-mix(in srgb, var(--danger) 30%, var(--sel)); }
 .prod-tag, .env-tag {
   flex: 0 0 auto; font-size: 9px; font-weight: 700; letter-spacing: .4px; line-height: 1.5;
   border: 1px solid currentColor; border-radius: 3px; padding: 0 4px;
@@ -333,6 +347,8 @@ input::placeholder, textarea::placeholder { color: #7d8590; } /* 5:1 trên --bg-
 
 .welcome { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .welcome h1 { margin: 0 0 4px; font-weight: 600; }
+/* Hàng nút của màn hình chào (<Welcome>): giữa, xuống dòng khi hẹp, nút chính cùng chỗ ở mọi app. */
+.welcome-actions { flex-wrap: wrap; justify-content: center; max-width: 560px; margin-top: 8px; }
 .keys { list-style: none; padding: 0; color: var(--muted); line-height: 2; }
 kbd {
   background: var(--bg-2); border: 1px solid var(--line); border-bottom-width: 2px;
@@ -445,7 +461,7 @@ button .spinner { width: 0.85em; height: 0.85em; margin: 0.15em; }
   z-index: 210;
   min-width: 280px; max-width: 420px; max-height: 420px; display: flex; flex-direction: column;
   background: var(--bg-2); border: 1px solid var(--line); border-radius: 0;
-  box-shadow: 0 8px 24px #010409cc; overflow: hidden;
+  box-shadow: var(--shadow-float); overflow: hidden;
 }
 .picker-filter { margin: 6px; }
 .picker-list { overflow: auto; padding: 4px; }
@@ -463,7 +479,7 @@ button .spinner { width: 0.85em; height: 0.85em; margin: 0.15em; }
   /* Trên cả picker-menu (210) để menu chuột phải hiện đè lên dropdown đang mở, không bị khuất. */
   position: fixed; z-index: 220; min-width: 230px; max-width: 340px; padding: 4px;
   background: var(--bg-2); border: 1px solid var(--line); border-radius: 0;
-  box-shadow: 0 8px 24px #010409cc;
+  box-shadow: var(--shadow-float);
 }
 .ctx-item { display: flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 0; cursor: pointer; }
 .ctx-icon { flex: 0 0 16px; width: 16px; text-align: center; font-size: 12px; opacity: .9; display: inline-flex; align-items: center; justify-content: center; }
@@ -506,7 +522,7 @@ body.resizing { cursor: inherit; user-select: none; }
 .picker-item:hover .picker-x { visibility: visible; }
 .picker-x:hover { background: var(--danger-bg); color: #fff; border: none; }
 button.link { background: none; border: none; color: var(--accent); padding: 0; text-decoration: underline; }
-button.link:hover { background: none; border: none; color: #79c0ff; }
+button.link:hover { background: none; border: none; color: var(--accent); text-decoration-thickness: 2px; }
 
 /* ── Tắt app đang chạy ──────────────────────── */
 .sb-close { padding: 0 6px; color: var(--muted); }
@@ -576,7 +592,7 @@ svg.lucide.spin { animation: spin .8s linear infinite; }
 :root[data-theme="light"] .json-view .js-str { color: #0a3069; }
 :root[data-theme="light"] .json-view .js-num { color: #953800; }
 :root[data-theme="light"] .json-view .js-bool { color: #cf222e; }
-.rjson-badge { font-size: 10px; padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); font-weight: 600; }
+.rjson-badge { font-size: 10px; padding: 1px 6px; border-radius: 3px; background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); font-weight: 600; }
 .grid th.sorted { color: var(--primary); }
 .tab .x { display: inline-flex; align-items: center; }
 .tab .x svg.lucide { width: 13px; height: 13px; }
@@ -643,10 +659,10 @@ body { font-variant-numeric: tabular-nums; }
 .ctx-item.hi { background: var(--accent); color: #fff; }
 .ctx-item.hi .ctx-hint { color: #ffffffcc; }
 .ctx:focus, .modal:focus { outline: none; }
-.ctx:focus-visible { box-shadow: 0 8px 24px #010409cc; }
-.modal:focus-visible { box-shadow: 0 12px 48px #000a; }
+.ctx:focus-visible { box-shadow: var(--shadow-float); }
+.modal:focus-visible { box-shadow: var(--shadow-overlay); }
 .picker-item.hi { background: var(--bg-3); }
-.picker-menu:focus, .picker-menu:focus-visible { outline: none; box-shadow: 0 8px 24px #010409cc; }
+.picker-menu:focus, .picker-menu:focus-visible { outline: none; box-shadow: var(--shadow-float); }
 .launcher-app.on .launcher-close { visibility: visible; }
 .update-bar.indeterminate > div { width: 30%; transition: none; animation: update-bar-indet 1.2s ease-in-out infinite; }
 @keyframes update-bar-indet { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
@@ -664,7 +680,9 @@ input.invalid, input[aria-invalid="true"] { border-color: var(--danger); }
 .pdf-home-inner { width: min(620px, 100%); display: flex; flex-direction: column; gap: 16px; }
 .pdf-home-head { display: flex; align-items: center; gap: 14px; }
 .pdf-home-head h2 { margin: 0 0 2px; font-size: 20px; }
-svg.pdf-home-ic { width: 40px; height: 40px; color: #ff7b72; }
+/* Icon màn hình chính PDF / Editor: icon + màu của app (<AppIcon>), cỡ lớn. */
+.pdf-home-ic { display: inline-flex; flex: 0 0 auto; }
+.pdf-home-ic .app-ic { width: 40px; height: 40px; }
 .pdf-guide { border: 1px solid var(--line); border-radius: 0; background: var(--bg-2); padding: 8px 12px; line-height: 1.5; }
 .pdf-guide ol { margin: 4px 0; padding-left: 20px; }
 /* Khối ở màn hình chính PDF / Editor: phẳng như .pane (khung chứa không bo góc), tiêu đề là dải giống .pane-title. */
@@ -717,3 +735,10 @@ svg.pdf-home-ic { width: 40px; height: 40px; color: #ff7b72; }
 .statusbar button.sb-settings { display: inline-flex; align-items: center; padding: 0 5px; }
 button.link-btn { background: none; border: none; padding: 0 2px; color: var(--accent); display: inline-flex; align-items: center; gap: 4px; }
 button.link-btn:hover { background: none; text-decoration: underline; }
+
+/* Bảng phím tắt (bảng chung ShortcutsSheet + bảng riêng của Editor). */
+.key-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px 22px; }
+.key-grid h4 { margin: 0 0 4px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+.key-grid .row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-bottom: 1px solid var(--line-muted); font-size: 12.5px; }
+.key-grid kbd { font-family: inherit; font-size: 11.5px; padding: 0 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 3px; background: var(--bg-2); white-space: nowrap; }
+.key-grid mark { background: color-mix(in srgb, var(--warn) 35%, transparent); color: inherit; }

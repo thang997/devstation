@@ -417,6 +417,7 @@
     "retryConnect": "Thử lại"
   },
   "git": {
+    "cloneUrlPh": "https://github.com/user/repo.git  hoặc  git@github.com:user/repo.git",
     "actions": "Thao tác",
     "addedToGitignore": "đã thêm {p} vào .gitignore",
     "addedToGitignoreUntracked": "đã thêm {p} vào .gitignore và bỏ theo dõi file",
@@ -657,6 +658,10 @@
     "rsOpenSettings": "Git: Repository settings (vị trí, link remote)…"
   },
   "http": {
+    "importMenu": "Import (Postman, file curl, thư mục lệnh)",
+    "clearEnv": "Bỏ đánh dấu môi trường",
+    "markEnv": "Đánh dấu {env}",
+    "collectionsHead": "COLLECTIONS",
     "add": "Thêm",
     "addHeader": "Thêm header",
     "addParam": "Thêm tham số",
@@ -950,6 +955,9 @@
     "appNotAllowedHere": "App này không chạy được trong cửa sổ này. Mở lại từ danh sách app (Ctrl+G) — app sẽ mở ở cửa sổ riêng."
   },
   "ssh": {
+    "environment": "Môi trường",
+    "hostsHead": "HOSTS",
+    "displayNamePh": "vd. prod-web",
     "addAHostToOpenA": "Thêm host để mở terminal thật (qua ssh.exe của máy), tạo tunnel kiểu MobaXterm (-L/-R/-D).",
     "addHost": "Thêm host",
     "addHostToFolder": "Thêm host vào thư mục…",
@@ -1952,5 +1960,39 @@
     "testChatOk": "Model {model} trả lời \"{reply}\" sau {ms} ms",
     "testChatFail": "Model {model} lỗi: {error}",
     "testNoModel": "Điền model mặc định để thử luôn một câu hỏi thật (kiểm hạn mức, quyền dùng model)."
+  },
+  "keys": {
+    "title": "Phím tắt",
+    "filter": "Lọc phím tắt…",
+    "noMatch": "Không có phím tắt nào khớp",
+    "gGlobal": "Mọi nơi",
+    "gLists": "Danh sách & cây (mọi app)",
+    "gDb": "Database",
+    "gOther": "App khác",
+    "launcher": "Danh sách app + tìm lệnh",
+    "appByOrder": "Mở app ở vị trí đó trong danh sách",
+    "switchTab": "Tab kế / tab trước",
+    "closeTab": "Đóng tab",
+    "closeApp": "Tắt app đang mở (đóng cửa sổ)",
+    "sidebar": "Ẩn / hiện sidebar của app",
+    "outputPanel": "Ẩn / hiện panel Output",
+    "thisSheet": "Bảng phím tắt này",
+    "moveRow": "Di chuyển giữa các hàng",
+    "selectRow": "Chọn hàng (kết nối không bị mở)",
+    "openRow": "Mở / kết nối",
+    "rename": "Đổi tên",
+    "deleteRow": "Xoá (có hỏi lại)",
+    "tick": "Tick / bỏ tick",
+    "foldUnfold": "Gập / mở thư mục",
+    "closeMenu": "Đóng menu, dropdown, hộp thoại",
+    "dbRun": "Chạy câu lệnh (hoặc đoạn bôi đen)",
+    "dbEditCell": "Sửa ô đang chọn trong lưới",
+    "dbCopyCell": "Copy ô đang chọn",
+    "dbNull": "Đặt ô thành NULL",
+    "dbPickSuggestion": "Chọn gợi ý SQL",
+    "httpNew": "HTTP: request mới",
+    "httpSend": "HTTP: gửi (trong ô URL)",
+    "sshReconnect": "SSH: kết nối lại phiên đã đóng",
+    "editorSheet": "Editor: bảng phím tắt riêng"
   }
 }

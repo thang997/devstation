@@ -28,7 +28,7 @@
 .sql-sug {
   position: fixed; z-index: 200; min-width: 200px; max-width: 280px; max-height: 250px; overflow: auto;
   background: var(--bg-2); border: 1px solid var(--line); border-radius: 0; padding: 4px;
-  box-shadow: 0 8px 24px #0008;
+  box-shadow: var(--shadow-float);
 }
 
 .sug-item { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 0; cursor: pointer; }

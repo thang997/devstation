@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { Check, Trash2, X } from "lucide-react";
 import { Modal } from "./Modal";
 import { t, useT } from "../store/lang";
@@ -8,6 +8,7 @@ interface Req {
   message: string;
   confirmLabel: string;
   danger: boolean;
+  icon?: ReactNode;
   resolve: (ok: boolean) => void;
 }
 
@@ -21,6 +22,8 @@ export function confirmDialog(opts: {
   message: string;
   confirmLabel?: string;
   danger?: boolean;
+  /** Icon nút xác nhận (mặc định: Trash2 khi danger, Check khi không) — vd. <Play /> cho "Chạy trên PROD". */
+  icon?: ReactNode;
 }): Promise<boolean> {
   return new Promise((resolve) => {
     // Nếu có hộp cũ chưa trả lời → coi như huỷ nó.
@@ -30,6 +33,7 @@ export function confirmDialog(opts: {
       message: opts.message,
       confirmLabel: opts.confirmLabel ?? t("shell.delete"),
       danger: opts.danger ?? true,
+      icon: opts.icon,
       resolve,
     };
     emit();
@@ -55,7 +59,7 @@ export function ConfirmHost() {
         <div className="toolbar">
           <span className="grow" />
           <button onClick={() => close(false)}><X />{tr("shell.cancel")}</button>
-          <button className={`primary ${req.danger ? "danger" : ""}`} autoFocus onClick={() => close(true)}>{req.danger ? <Trash2 /> : <Check />}{req.confirmLabel}</button>
+          <button className={`primary ${req.danger ? "danger" : ""}`} autoFocus onClick={() => close(true)}>{req.icon ?? (req.danger ? <Trash2 /> : <Check />)}{req.confirmLabel}</button>
         </div>
       </div>
     </Modal>

@@ -1,8 +1,9 @@
 import { Swap } from "../../shell/Swap";
+import { Welcome } from "../../shell/Welcome";
 import "./redis.css";
 import { copyText } from "../../shell/clipboard";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Braces, ChevronDown, ChevronRight, ChevronsDown, Copy, Database, Folder, FolderOpen, FolderTree, Info, KeyRound, List, Minimize2, Pencil, Plug, Plus, RefreshCw, Save, Search, Trash2, TriangleAlert, Unplug, WandSparkles, X } from "lucide-react";
+import { Braces, ChevronDown, ChevronRight, ChevronsDown, Copy, Folder, FolderOpen, FolderTree, Info, KeyRound, List, Minimize2, Pencil, Plug, Plus, RefreshCw, Save, Search, Trash2, TriangleAlert, Unplug, WandSparkles, X } from "lucide-react";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import type { AppModule, Tab } from "../types";
@@ -381,6 +382,7 @@ function ConnForm({ connId, onClose }: { connId?: string; onClose: () => void })
           <button onClick={test}><Plug />{tr("redis.testConnection")}</button>
           <span className="grow" />
           {editing && <button className="danger" onClick={() => void confirmDialog({ message: tr("redis.deleteConnectionNamed", { name: c.name || tr("redis.thisFallback") }) }).then((ok) => { if (!ok) return; remove(c.id); onClose(); })}><Trash2 />{tr("redis.delete")}</button>}
+          <button onClick={onClose}><X />{tr("redis.cancel")}</button>
           <button className="primary" onClick={submit}><Save />{tr("redis.saveOpen")}</button>
         </div>
         {status && <div className={status.ok ? "muted" : "error-box"}>{status.text}</div>}
@@ -646,7 +648,7 @@ function SessionBody({ tab }: { tab: Tab }) {
           <Unplug />
           <div><b>{conn.name}</b> — {tr("redis.notConnected")}</div>
           <div className="muted small">Redis · {describe(conn)}</div>
-          {error && <div className="error-box pre"><TriangleAlert /> {error}</div>}
+          {error && <div className="error-box pre">{error}</div>}
           <div className="toolbar">
             <button onClick={() => useWorkbench.getState().closeTab(tab.id)}><X />{tr("redis.closeTab")}</button>
             <button onClick={() => openForm(conn.id)}><Pencil />{tr("redis.editConfig")}</button>
@@ -670,7 +672,7 @@ function SessionBody({ tab }: { tab: Tab }) {
               <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
               {tr("redis.savePassword")}
             </label>
-            {error && <div className="error-box"><TriangleAlert /> {error}</div>}
+            {error && <div className="error-box">{error}</div>}
             <div className="toolbar">
               <button onClick={() => openForm(conn.id)}><Pencil />{tr("redis.editConfig")}</button>
               <span className="grow" />
@@ -713,7 +715,7 @@ function SessionBody({ tab }: { tab: Tab }) {
         }}><Unplug />{tr("redis.disconnect")}</button>
       </div>
 
-      {error && <div className="error-box pre"><TriangleAlert /> {error}</div>}
+      {error && <div className="error-box pre">{error}</div>}
 
       <div className="split">
         <div className="pane rkeys" style={{ width: keysW, flex: "0 0 auto" }}>
@@ -798,8 +800,8 @@ function SessionBody({ tab }: { tab: Tab }) {
                   </>
                 ) : (
                   <>
-                    <button className="primary" onClick={() => void saveValue()}><Save />{tr("redis.saveSetKeepTtl")}</button>
                     <button onClick={() => setEditValue(null)}><X />{tr("redis.cancel")}</button>
+                    <button className="primary" onClick={() => void saveValue()}><Save />{tr("redis.saveSetKeepTtl")}</button>
                     {editJson !== undefined && <button onClick={() => setEditValue(JSON.stringify(editJson, null, 2))}><WandSparkles />{tr("redis.formatJson")}</button>}
                     {editJson !== undefined && <button onClick={() => setEditValue(JSON.stringify(editJson))}><Minimize2 />{tr("redis.minifyJson")}</button>}
                     {isJson && editJson === undefined && <span className="small rjson-bad"><TriangleAlert /> {tr("redis.invalidJson")}</span>}
@@ -845,11 +847,11 @@ const redisApp: AppModule = {
         Sidebar={Sidebar}
         TabView={TabView}
         empty={
-          <div className="welcome">
-            <h1><Database /> Redis</h1>
-            <p className="muted">{t("redis.browseKeysViewValuesDeleteKeys")}</p>
-            <button className="primary" onClick={() => openForm()}><Plus /> {t("redis.newConnection")}</button>
-          </div>
+          <Welcome
+            app="redis"
+            subtitle={t("redis.browseKeysViewValuesDeleteKeys")}
+            actions={<button className="primary" onClick={() => openForm()}><Plus /> {t("redis.newConnection")}</button>}
+          />
         }
       />
       <ConnFormHost />

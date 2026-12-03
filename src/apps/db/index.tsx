@@ -1,4 +1,5 @@
 import { Swap } from "../../shell/Swap";
+import { Welcome } from "../../shell/Welcome";
 import "./db.css";
 import { copyText } from "../../shell/clipboard";
 import { listNav, rowKey } from "../../shell/listNav";
@@ -10,7 +11,7 @@ import { useWorkbench } from "../../store/workbench";
 import { TabbedLayout } from "../../shell/TabbedLayout";
 import { Picker } from "../../shell/Picker";
 import { DbIcon, TableIcon } from "../../shell/icons";
-import { AlarmClock, CalendarClock, CircleCheck, CornerDownLeft, CircleSlash, Code, DatabaseZap, Eraser, FileCode, FileDown, ListOrdered, Network, Settings, Settings2, Undo2, Unplug, ArrowDown, ArrowLeft, ArrowLeftRight, ArrowRight, ArrowUp, ArrowUpDown, BookMarked, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ChevronsLeft, ChevronsRight, Cog, Columns3, Copy, Database, Eye, Folder, FolderOpen, FolderInput, FolderOutput, FolderPlus, KeyRound, ListTree, Lock, Pencil, Play, Plug, Plus, RefreshCw, RotateCcw, Save, Sigma, Square, SquareFunction, Table, Timer, Trash2, TriangleAlert, X, Zap } from "lucide-react";
+import { AlarmClock, CalendarClock, CircleCheck, CornerDownLeft, CircleSlash, Code, DatabaseZap, Eraser, FileCode, FileDown, ListOrdered, Network, Settings, Settings2, Undo2, Unplug, ArrowDown, ArrowLeft, ArrowLeftRight, ArrowRight, ArrowUp, ArrowUpDown, BookMarked, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ChevronsLeft, ChevronsRight, Cog, Columns3, Copy, Database, Eye, Folder, FolderOpen, FolderInput, FolderOutput, FolderPlus, KeyRound, ListTree, Lock, Pencil, Play, Plug, Plus, RefreshCw, RotateCcw, Save, Sigma, Square, SquareFunction, Table, Timer, Trash2, X, Zap } from "lucide-react";
 import { ContextMenu, type CtxItem } from "../../shell/ContextMenu";
 import { Modal } from "../../shell/Modal";
 import { confirmDialog } from "../../shell/confirm";
@@ -606,11 +607,12 @@ function ConnForm({ connId, folderId, onClose }: { connId?: string; folderId?: s
           </>
         )}
         <div className="toolbar">
-          <button onClick={test}><Zap /> {tr("db.testConnection")}</button>
+          <button onClick={test}><Plug /> {tr("db.testConnection")}</button>
           <span className="grow" />
           {editing && (
             <button className="danger" onClick={() => void confirmDialog({ message: tr("db.deleteConnectionAndPassword", { name: c.name || tr("db.thisFallback") }) }).then((ok) => { if (!ok) return; void call("db_forget_password", { id: c.id }).catch(() => {}); remove(c.id); onClose(); })}><Trash2 /> {tr("db.delete")}</button>
           )}
+          <button onClick={onClose}><X /> {tr("db.cancel")}</button>
           <button className="primary" onClick={submit}><Save /> {tr("db.saveOpen")}</button>
         </div>
         {status && <div className={status.ok ? "muted" : "error-box"}>{status.text}</div>}
@@ -1106,7 +1108,6 @@ function SessionBody({ tab }: { tab: Tab }) {
   /** Cỡ trang mặc định cho kết quả phân trang (nhớ localStorage). */
   const [pageSize, setPageSize] = useState(() => Number(localStorage.getItem("db.pageSize")) || 200);
   const [timeoutSecs, setTimeoutSecs] = useState(() => Number(localStorage.getItem("db.timeoutSecs")) || 0);
-  const [confirmSql, setConfirmSql] = useState<string | null>(null);
   /** Bề rộng cột danh sách bảng — kéo được, nhớ lại. (Phải đặt trước mọi lệnh return sớm.) */
   const [tablesW, setTablesW] = useSplitSize("db.tables", 220, 160, 480);
   const [infoW, setInfoW] = useSplitSize("db.tableInfo", 280, 200, 520);
@@ -1419,8 +1420,14 @@ function SessionBody({ tab }: { tab: Tab }) {
       if (!(await confirmDialog({ message: tr("db.discardGridEditsConfirm", { n: pendingEdits }), confirmLabel: tr("db.discardAndRun") }))) return;
       dirtyGrids.current.clear();
     }
-    if (conn.env === "prod" && !confirmed && isWrite(text)) return setConfirmSql(text);
-    setConfirmSql(null);
+    // PROD + câu ghi → hỏi bằng confirmDialog dùng chung (quy tắc Red Means Danger: hỏi xác nhận không dùng khung đỏ báo lỗi).
+    if (conn.env === "prod" && !confirmed && isWrite(text)) {
+      const preview = text.trim().length > 400 ? `${text.trim().slice(0, 400)}…` : text.trim();
+      const ok = await confirmDialog({ title: conn.name, message: `${tr("db.thisIsAProdConnectionAnd")}
+
+${preview}`, confirmLabel: tr("db.runOnProd"), icon: <Play /> });
+      if (!ok) return;
+    }
     setRunning(true);
     setError("");
     const stmts = splitStatements(text);
@@ -1823,7 +1830,7 @@ function SessionBody({ tab }: { tab: Tab }) {
           <Unplug />
           <div><b>{conn.name}</b> — {tr("db.notConnected")}</div>
           <div className="muted small">{DRIVERS[conn.driver].name} · {describe(conn)}</div>
-          {error && <div className="error-box pre"><TriangleAlert /> {error}</div>}
+          {error && <div className="error-box pre">{error}</div>}
           <div className="toolbar">
             <button onClick={() => useWorkbench.getState().closeTab(tab.id)}><X />{tr("db.closeTab")}</button>
             <button onClick={() => openForm(conn.id)}><Pencil />{tr("db.editConfig2")}</button>
@@ -1847,7 +1854,7 @@ function SessionBody({ tab }: { tab: Tab }) {
               <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
               {tr("db.savePassword")}
             </label>
-            {error && <div className="error-box"><TriangleAlert /> {error}</div>}
+            {error && <div className="error-box">{error}</div>}
             <div className="toolbar">
               <button onClick={() => openForm(conn.id)}><Pencil /> {tr("db.editConfig2")}</button>
               <span className="grow" />
@@ -1969,15 +1976,7 @@ function SessionBody({ tab }: { tab: Tab }) {
           onRun={sessApi.run}
           onEmptyChange={setSqlEmpty}
         />
-        {confirmSql && (
-          <div className="error-box toolbar">
-            {tr("db.thisIsAProdConnectionAnd")}
-            <span className="grow" />
-            <button onClick={() => setConfirmSql(null)}><X /> {tr("db.cancel")}</button>
-            <button className="primary danger" onClick={() => exec(confirmSql, true)}><Play /> {tr("db.runOnProd")}</button>
-          </div>
-        )}
-        {error && <div className="error-box"><TriangleAlert /> {error}</div>}
+        {error && <div className="error-box">{error}</div>}
         {(() => {
           // Câu KHÔNG trả bảng (INSERT/UPDATE/DELETE/DDL…) → gom thành MỘT danh sách dòng "n dòng bị ảnh hưởng";
           // chỉ câu trả bảng mới có lưới kết quả riêng.
@@ -3298,7 +3297,7 @@ function TableStructModal({ conn, dbId, table, tables, onClose, onChanged, getDd
           <span className="grow" />
           <button className="icon-btn" title={tr("db.refresh")} onClick={reload}><RefreshCw /></button>
         </div>
-        {err && <div className="error-box pre"><TriangleAlert /> {err}</div>}
+        {err && <div className="error-box pre">{err}</div>}
         <div className="struct-body">
           {tab === "columns" ? (
             !cols ? <Loading /> : (
@@ -4330,7 +4329,7 @@ function StructSyncModal({ current, conns, onClose, onReloadSession }: {
             </div>
           </div>
         )}
-        {err && <div className="error-box pre"><TriangleAlert /> {err}</div>}
+        {err && <div className="error-box pre">{err}</div>}
         {ok && <div className="muted small" style={{ color: "var(--ok)" }}>{ok}</div>}
         {notes.length > 0 && step !== 3 && <div className="muted small">{notes.map((n, i) => <div key={i}>• {n}</div>)}</div>}
         {step === 1 && !plan && !busy && !err && !notes.length && <div className="muted small">{tr("db.pickServerDatabaseForSourceAnd")}</div>}
@@ -4405,7 +4404,18 @@ function SyncPicker({ plan, picked, open, onToggle, onToggleOpen }: {
           const expanded = open.has(tb.table);
           return (
             <div key={tb.table}>
-              <div className="sync-pick-table" onClick={() => onToggleOpen(tb.table)}>
+              <div
+                className="sync-pick-table"
+                role="button"
+                tabIndex={0}
+                aria-expanded={expanded}
+                onClick={() => onToggleOpen(tb.table)}
+                onKeyDown={(e) => {
+                  if (e.target !== e.currentTarget) return;
+                  if (e.key === "Enter" || (e.key === "ArrowRight" && !expanded) || (e.key === "ArrowLeft" && expanded)) { e.preventDefault(); onToggleOpen(tb.table); }
+                  else if (e.key === " ") { e.preventDefault(); onToggle(ids, on !== ids.length); }
+                }}
+              >
                 <span className="tree-caret">{expanded ? <ChevronDown /> : <ChevronRight />}</span>
                 <TriCheck checked={on === ids.length} indeterminate={on > 0 && on < ids.length} onChange={(v) => onToggle(ids, v)} />
                 <b className="ellipsis">{tb.table}</b>
@@ -4450,11 +4460,11 @@ const dbApp: AppModule = {
         Sidebar={Sidebar}
         TabView={TabView}
         empty={
-          <div className="welcome">
-            <h1><Database /> Database</h1>
-            <p className="muted">PostgreSQL · MySQL/MariaDB · SQLite</p>
-            <button className="primary" onClick={() => openForm()}><Plus /> {t("db.newConnection")}</button>
-          </div>
+          <Welcome
+            app="db"
+            subtitle="PostgreSQL · MySQL/MariaDB · SQLite · Cassandra/ScyllaDB"
+            actions={<button className="primary" onClick={() => openForm()}><Plus /> {t("db.newConnection")}</button>}
+          />
         }
       />
       <ConnFormHost />

@@ -1,4 +1,5 @@
 import { confirmDialog } from "../../shell/confirm";
+import { Welcome } from "../../shell/Welcome";
 import "./git.css";
 import { Swap } from "../../shell/Swap";
 import { copyText } from "../../shell/clipboard";
@@ -17,7 +18,7 @@ import { Loading } from "../../shell/Loading";
 import { rowKey } from "../../shell/listNav";
 import { git, errText, type Branch, type Commit, type FileChange, type GitAccount, type RemoteOp, type Status } from "./api";
 import { CommitView, FileDiff } from "./DiffParts";
-import { Archive, ArchiveRestore, ArrowDownToLine, ArrowUpFromLine, Check, Cloud, CloudDownload, Copy, Download, ExternalLink, EyeOff, FolderGit2, FolderOpen, GitBranch, GitBranchPlus, GitCommitHorizontal, GitMerge, History, LogIn, LogOut, Minus, Pencil, Plus, RefreshCw, RotateCcw, Save, Search, Settings, Trash2, TriangleAlert, Undo2, X } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowDownToLine, ArrowUpFromLine, Check, Cloud, CloudDownload, Copy, Download, ExternalLink, EyeOff, FolderGit2, FolderOpen, GitBranch, GitBranchPlus, GitCommitHorizontal, GitMerge, History, LogIn, LogOut, Minus, Pencil, Plus, RefreshCw, RotateCcw, Save, Search, Settings, Trash2, Undo2, X } from "lucide-react";
 import { refreshAllSummaries, repoName, setSummaryFrom, useRepos, type Repo } from "./repos";
 import { initTrace, toggleTrace, traceDone, traceOn, traceStep } from "./trace";
 import { openRepoSettings, RepoSettingsHost } from "./RepoSettings";
@@ -819,7 +820,7 @@ function RepoView({ tab }: { tab: Tab }) {
         <button disabled={!!busy || !status?.stashCount} onClick={() => run("stash pop", () => git.stash(path, true))} title={status?.stashCount ? tr("git.popRestoreStashedChanges") : tr("git.noStashToPop")}><ArchiveRestore />Pop{status?.stashCount ? ` (${status.stashCount})` : ""}</button>
       </div>
 
-      {error && <div className="error-box pre"><TriangleAlert /> {error}</div>}
+      {error && <div className="error-box pre">{error}</div>}
       {commitAction && (
         <div className="inline-panel commit-action">
           {commitAction.kind === "reword" && (
@@ -1494,7 +1495,7 @@ function CloneView({ onClose }: { onClose: () => void }) {
             className="mono"
             autoFocus
             value={url}
-            placeholder="https://github.com/user/repo.git  hoặc  git@github.com:user/repo.git"
+            placeholder={tr("git.cloneUrlPh")}
             onChange={(e) => setUrl(e.target.value)}
           />
         </label>
@@ -1516,7 +1517,7 @@ function CloneView({ onClose }: { onClose: () => void }) {
           <button className="primary" disabled={busy} onClick={() => void clone()}><Download /><Swap on={busy} a={tr("git.cloning")} b="Clone" /></button>
           {busy && <Loading variant="inline" className="small progress-text" label={progress || tr("git.cloning")} />}
         </div>
-        {error && <div className="error-box pre"><TriangleAlert /> {error}</div>}
+        {error && <div className="error-box pre">{error}</div>}
         <div className="muted small">
           {rich(tr("git.privateRepoLoginRich"), { account: <b>{tr("git.gitAccountLabel")}</b> })}
         </div>
@@ -1688,7 +1689,7 @@ function AccountView() {
         <div className="muted small">
           {rich(tr("git.tokenStorageRich"), { cmd: <span className="mono">git credential approve</span> })}
         </div>
-        {error && <div className="error-box pre"><TriangleAlert /> {error}</div>}
+        {error && <div className="error-box pre">{error}</div>}
     </div>
   );
 }
@@ -1728,8 +1729,15 @@ function GitEmpty() {
     else if (e.key === "Escape" && q) { e.preventDefault(); e.stopPropagation(); setQ(""); setSel(0); }
   };
   return (
-    <div className="welcome git-empty">
-      <h1><GitBranch /> Git</h1>
+    <Welcome
+      app="git"
+      className="git-empty"
+      actions={<>
+        <button onClick={() => void addRepos().catch(() => {})}><Plus /> {tr("git.addExistingRepo2")}</button>
+        <button className="primary" onClick={openClone}><Download /> {tr("git.cloneFromUrl2")}</button>
+        <button onClick={openAccount}><Settings /> {tr("git.gitAccount2")}</button>
+      </>}
+    >
       {repos.length > 0 ? (
         <>
           <p className="muted">{tr("git.pickARepositoryToOpen")}</p>
@@ -1762,12 +1770,7 @@ function GitEmpty() {
       ) : (
         <p className="muted">{tr("git.noRepositoriesYet")}</p>
       )}
-      <div className="toolbar">
-        <button onClick={() => void addRepos().catch(() => {})}><Plus /> {tr("git.addExistingRepo2")}</button>
-        <button className="primary" onClick={openClone}><Download /> {tr("git.cloneFromUrl2")}</button>
-        <button onClick={openAccount}><Settings /> {tr("git.gitAccount2")}</button>
-      </div>
-    </div>
+    </Welcome>
   );
 }
 

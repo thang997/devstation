@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import type { Env } from "../../shell/env";
 
 /** Một host SSH đã lưu (localStorage; mật khẩu KHÔNG lưu — ssh.exe tự hỏi hoặc dùng key). */
 export interface SavedHost {
@@ -9,13 +10,18 @@ export interface SavedHost {
   user: string;
   /** Đường dẫn private key (tuỳ chọn). */
   keyPath: string;
-  /** Đánh dấu prod → viền đỏ, cảnh báo. */
+  /** Đánh dấu prod → viền đỏ, cảnh báo. Luôn = (env === "prod"); giữ để mọi chỗ cũ (tab danger, Docker, picker) đọc thẳng. */
   prod: boolean;
+  /** Môi trường DEV / STAGING / PROD (giống DB/Redis/Registry). Host cũ chưa có → suy ra từ `prod` (hostEnv). */
+  env?: Env;
   /** Id thư mục chứa host ("" = ngoài thư mục). */
   folderId: string;
   /** Jump host: id một host đã lưu khác dùng làm máy trung gian (bastion). Rỗng = kết nối thẳng. */
   jumpHostId?: string;
 }
+
+/** Môi trường hiển thị của host: env đã chọn, host cũ thì suy ra từ cờ prod. */
+export const hostEnv = (h: SavedHost): Env => h.env ?? (h.prod ? "prod" : "dev");
 
 /** Cấu hình jump host của một host (tra theo jumpHostId trong danh sách host đã lưu). */
 export function jumpCfgFor(h: SavedHost | undefined, all: SavedHost[]): { host: string; port: number; user: string; keyPath: string } | undefined {

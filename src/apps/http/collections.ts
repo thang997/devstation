@@ -1,3 +1,4 @@
+import type { Env } from "../../shell/env";
 import { useSyncExternalStore } from "react";
 import { t } from "../../store/lang";
 import type { Auth, Header } from "./api";
@@ -31,6 +32,8 @@ export interface FolderNode {
   children: TreeNode[];
   /** Thư mục PROD: request bên trong (kể cả thư mục con) mở ra tab viền đỏ, gửi lệnh ghi phải xác nhận. */
   prod?: boolean;
+  /** Môi trường của thư mục (DEV / STAGING / PROD), con kế thừa. `prod` luôn = (env === "prod") — thư mục cũ chỉ có prod. */
+  env?: Env;
 }
 export type TreeNode = ReqNode | FolderNode;
 
@@ -190,9 +193,13 @@ export function renameNode(id: string, name: string) {
   commit(updateIn(tree, id, (n) => ({ ...n, name })));
 }
 
-export function setFolderProd(id: string, prod: boolean) {
-  commit(updateIn(tree, id, (n) => (n.kind === "folder" ? { ...n, prod } : n)));
+/** Đặt / bỏ môi trường của thư mục (undefined = bỏ). Giữ `prod` đồng bộ cho kiểm tra PROD khi gửi request. */
+export function setFolderEnv(id: string, env: Env | undefined) {
+  commit(updateIn(tree, id, (n) => (n.kind === "folder" ? { ...n, env, prod: env === "prod" } : n)));
 }
+
+/** Môi trường hiển thị của thư mục (thư mục cũ chỉ có cờ prod). */
+export const folderEnv = (n: { env?: Env; prod?: boolean }): Env | undefined => n.env ?? (n.prod ? "prod" : undefined);
 
 /** Node `id` có nằm trong (hoặc chính là) thư mục PROD không. */
 export function isUnderProd(id: string, nodes: TreeNode[] = tree, inherited = false): boolean | null {

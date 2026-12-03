@@ -128,11 +128,11 @@
 
 .dv-add .dv-g { background: #2ea0433d; color: var(--fg); }
 
-.dv-add .dv-s { color: #3fb950; }
+.dv-add .dv-s { color: var(--ok); }
 
 .dv-del .dv-g { background: #f851493d; color: var(--fg); }
 
-.dv-del .dv-s { color: #f85149; }
+.dv-del .dv-s { color: var(--danger); }
 
 .dv-hunk { background: #388bfd1a; color: var(--muted); }
 
@@ -200,13 +200,13 @@
 
 .cv-st { flex: 0 0 auto; width: 16px; height: 16px; display: inline-grid; place-items: center; font-size: 10px; font-weight: 700; border: 1px solid currentColor; border-radius: 3px; }
 
-.cv-st.st-A { color: #3fb950; }
+.cv-st.st-A { color: var(--ok); }
 
-.cv-st.st-M { color: #d29922; }
+.cv-st.st-M { color: var(--warn); }
 
-.cv-st.st-D { color: #f85149; }
+.cv-st.st-D { color: var(--danger); }
 
-.cv-st.st-R, .cv-st.st-C { color: #58a6ff; }
+.cv-st.st-R, .cv-st.st-C { color: var(--accent); }
 
 .cv-diff { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 

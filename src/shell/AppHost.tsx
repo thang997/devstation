@@ -1,5 +1,5 @@
 import { Component, Suspense, memo, use, useMemo, useState, type ReactNode } from "react";
-import { RefreshCw, TriangleAlert } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { appById, loadApp } from "../apps/registry";
 import type { AppId, AppModule } from "../apps/types";
 import { t, useT, type TKey } from "../store/lang";
@@ -61,7 +61,7 @@ class AppErrorBoundary extends Component<{ title: string; children: ReactNode },
     if (!this.state.error) return this.props.children;
     return (
       <div className="welcome">
-        <div className="error-box"><TriangleAlert /> {this.props.title} {t("shell.crashed")} {this.state.error.message}</div>
+        <div className="error-box">{this.props.title} {t("shell.crashed")} {this.state.error.message}</div>
         <button onClick={() => this.setState({ error: null })}><RefreshCw />{t("shell.retry")}</button>
       </div>
     );

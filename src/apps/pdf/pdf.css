@@ -42,7 +42,7 @@
 
 .pdf-sig-btn.lv-invalid { color: var(--danger); }
 
-.pdf-badge { position: absolute; top: -2px; right: -4px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: var(--bg-3); color: var(--fg); font-size: 10px; line-height: 15px; text-align: center; border: 1px solid var(--line); }
+.pdf-badge { position: absolute; top: -2px; right: -4px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 2em; background: var(--bg-3); color: var(--fg); font-size: 10px; line-height: 15px; text-align: center; border: 1px solid var(--line); }
 
 .pdf-badge.inline { position: static; margin-left: 4px; }
 
@@ -170,7 +170,7 @@ svg.sig-ic.invalid { color: var(--danger); }
 
 .cert-name { flex: 1; min-width: 0; font-weight: 600; }
 
-.cert-tag { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; padding: 0 6px; border-radius: 10px; border: 1px solid var(--line); }
+.cert-tag { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; padding: 0 6px; border-radius: 2em; border: 1px solid var(--line); }
 
 .cert-tag.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
 

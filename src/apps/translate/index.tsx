@@ -1,6 +1,7 @@
 import { memo, useEffect, useState } from "react";
+import { AppIcon } from "../../shell/AppIcon";
 import "./translate.css";
-import { ArrowLeftRight, Check, ExternalLink, FlaskConical, Globe, KeyRound, Languages, Save, ShieldAlert, Trash2, TriangleAlert, X, Info } from "lucide-react";
+import { ArrowLeftRight, Check, ExternalLink, FlaskConical, Globe, KeyRound, Save, ShieldAlert, Trash2, TriangleAlert, X, Info } from "lucide-react";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { AppModule } from "../types";
 import { Picker } from "../../shell/Picker";
@@ -160,7 +161,7 @@ function TranslateView() {
   return (
     <div className="webtr">
       <div className="webtr-box">
-        <h2><Languages /> Web Translate</h2>
+        <h2><AppIcon id="translate" /> Web Translate</h2>
         <p className="muted small">{tr("webtr.intro")}</p>
         <div className="webtr-url">
           <input

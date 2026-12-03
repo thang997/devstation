@@ -26,7 +26,7 @@
 
 .reg-grid tr:hover td { background: var(--bg-3); }
 
-.reg-tag { display: inline-block; padding: 0 6px; margin: 1px 4px 1px 0; border: 1px solid var(--line); border-radius: 10px; font-size: 12px; font-family: var(--mono, monospace); }
+.reg-tag { display: inline-block; padding: 0 6px; margin: 1px 4px 1px 0; border: 1px solid var(--line); border-radius: 2em; font-size: 12px; font-family: var(--mono, monospace); }
 
 .reg-actions { white-space: nowrap; text-align: right; }
 

@@ -45,7 +45,7 @@ export const APPS: AppManifest[] = [
     load: () => import("./db"),
   },
   {
-    id: "redis", title: "Redis", icon: "", iconNode: ic(Zap, "#f85149"),
+    id: "redis", title: "Redis", icon: "", iconNode: ic(Zap, "#db6d28"),
     description: "Browse keys, view values, delete keys",
     keywords: "cache redis key value nosql kv",
     load: () => import("./redis"),
@@ -69,7 +69,7 @@ export const APPS: AppManifest[] = [
     load: () => import("./pdf"),
   },
   {
-    id: "editor", title: "Editor", icon: "", iconNode: ic(FileCode2, "#3fb950"),
+    id: "editor", title: "Editor", icon: "", iconNode: ic(FileCode2, "#8957e5"),
     description: "Text editor: syntax colors, format JSON/XML/JS, Base64/URL/JWT decode, keeps unsaved tabs",
     keywords: "editor notepad notepad++ soan thao text txt json xml js format lam dep base64 decode van ban",
     load: () => import("./editor"),

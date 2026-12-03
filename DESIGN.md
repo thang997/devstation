@@ -27,6 +27,13 @@ colors:
   light-ink: "#1b1f24"
   light-ink-muted: "#5a626c"
   light-accent: "#0969da"
+  light-tab-marker: "#fd8c73"
+  placeholder: "#7d8590"
+  light-placeholder: "#6e7781"
+  diff-add-light: "#dafbe1"
+  diff-del-light: "#ffebe9"
+  diff-hunk-light: "#ddf4ff"
+  data-blue-light: "#0550ae"
 typography:
   title:
     fontFamily: "system-ui, -apple-system, Segoe UI, Noto Sans, sans-serif"
@@ -46,6 +53,14 @@ typography:
     fontSize: "11px"
     fontWeight: 600
     letterSpacing: "0.5px"
+  subtitle:
+    fontFamily: "system-ui, -apple-system, Segoe UI, Noto Sans, sans-serif"
+    fontSize: "14px"
+    fontWeight: 600
+  badge:
+    fontFamily: "system-ui, -apple-system, Segoe UI, Noto Sans, sans-serif"
+    fontSize: "10px"
+    fontWeight: 600
   tag:
     fontFamily: "system-ui, -apple-system, Segoe UI, Noto Sans, sans-serif"
     fontSize: "9px"
@@ -140,7 +155,7 @@ Bảng Primer dark: các bậc xám-xanh lạnh làm nền, một xanh dương b
 - **Selection Wash** (`selection`): nền hàng đang chọn (sidebar, cây, picker, launcher).
 
 ### Secondary
-- **Tab Coral** (`tab-marker`): gạch chân 2px của tab / sub-tab đang mở. Chỉ dùng cho vị trí "đang ở đây", không dùng cho hành động.
+- **Tab Coral** (`tab-marker`, biến `--tab-marker`; sáng `light-tab-marker`): gạch chân 2px của tab / sub-tab đang mở. Chỉ dùng cho vị trí "đang ở đây", không dùng cho hành động.
 
 ### Neutral
 - **Night Canvas** (`canvas`): nền vùng nội dung, khung `.pane`, modal body.
@@ -153,7 +168,14 @@ Bảng Primer dark: các bậc xám-xanh lạnh làm nền, một xanh dương b
 ### Signal
 - **Ok Green** (`ok`): thành công, nhãn DEV, tunnel đang chạy, bước đã xong.
 - **Caution Amber** (`warn`): cảnh báo không chặn (thành công một phần, thiếu cấu hình), nhãn STAGING.
-- **Alarm Red** (`danger`, `danger-fill`): lỗi, nhãn và nền hàng PROD, nút / mục menu xoá.
+- **Alarm Red** (`danger`, `danger-fill`): lỗi, nhãn và nền hàng PROD, nút / mục menu xoá. Màu riêng của app (icon launcher) KHÔNG được trùng các màu tín hiệu này.
+
+### Diff & dữ liệu
+Màu riêng cho nội dung dữ liệu, có bản cho cả hai theme (khai báo trong khối `:root[data-theme="light"]` cạnh quy tắc dùng chúng):
+- Dòng thêm / xoá trong diff: tối `#2ea0433d` / `#f851493d`; sáng `diff-add-light` / `diff-del-light`. Dấu +/− và chữ trạng thái file (A/M/D/R) dùng `var(--ok)` / `var(--warn)` / `var(--danger)` / `var(--accent)`, không đặt cứng.
+- Dòng hunk, ref nhánh, khoá JSON: tối `#79c0ff`; sáng `data-blue-light` trên nền `diff-hunk-light`.
+- Tô cú pháp: biến `--hl-*` (GitHub dark / light).
+- Chữ gợi ý trong ô nhập: tối `placeholder` (5,5:1), sáng `light-placeholder` (4,55:1).
 
 ### Named Rules
 **The One Blue Rule.** Mỗi màn hình chỉ có một khối xanh đặc: nút hành động chính. Lựa chọn đang bật (segmented, tab) dùng nền chọn trung tính hoặc gạch chân, không dùng nền xanh đặc.
@@ -174,6 +196,8 @@ Bảng Primer dark: các bậc xám-xanh lạnh làm nền, một xanh dương b
 - **Body** (400, 13px): mặc định toàn app, nút, ô nhập, hàng danh sách.
 - **Secondary** (400, 12px): status bar, thông báo phụ, hint dưới trường, log Output.
 - **Label** (600, 11px, 0.5px): dải `.pane-title`, `.side-head`, `.field-cap` (12px), nhóm trong picker.
+- **Subtitle** (600, 14px): tiêu đề nhỏ trong khung, ô tìm của launcher.
+- **Badge** (600, 10px): số đếm, nhãn trạng thái nhỏ (`.badge`, `.rjson-badge`, số trên icon).
 - **Tag** (700, 9px, 0.4px, viền currentColor): nhãn DEV / STAGING / PROD, PROD tag.
 
 ### Named Rules
@@ -199,8 +223,8 @@ Thang khoảng cách: 4 / 6 / 8 / 12 / 16px. Hàng danh sách 4px×10px; gap tro
 Phẳng. Chiều sâu ở trạng thái nghỉ đến từ các bậc nền (well → canvas → surface → raised) và viền tóc 1px. Bóng chỉ dành cho lớp NỔI tách khỏi mặt phẳng: dropdown / menu chuột phải / modal / launcher.
 
 ### Shadow Vocabulary
-- **Float** (`box-shadow: 0 8px 24px #010409cc`): picker menu, menu chuột phải, toast.
-- **Overlay** (`box-shadow: 0 12px 48px #000a`): modal; launcher dùng `0 16px 48px #010409cc, 0 0 0 1px #30363d80`.
+- **Float** (`var(--shadow-float)`: tối `0 8px 24px #010409cc`, sáng `0 8px 24px #8c959f40`): picker menu, menu chuột phải, gợi ý SQL, toast.
+- **Overlay** (`var(--shadow-overlay)`: tối `0 12px 48px #000a`, sáng `0 12px 48px #1f232866`): modal; launcher dùng `0 16px 48px #010409cc, 0 0 0 1px #30363d80`.
 - **Focus ring** (`box-shadow: 0 0 0 2px var(--accent)`): chỉ `:focus-visible` (bàn phím); bấm chuột không vẽ vòng.
 
 ### Named Rules
@@ -260,6 +284,19 @@ Phẳng. Chiều sâu ở trạng thái nghỉ đến từ các bậc nền (wel
 - **Do** để lỗi tại chỗ (`.error-box`), cảnh báo bằng vàng, xác nhận bằng `confirmDialog`.
 - **Do** gắn PROD bằng nhãn chữ + nền đỏ nhạt + hỏi lại trước thao tác ghi.
 - **Do** dùng một cột giữa ≤760px + nhãn trên trường cho màn hình một trang dạng form.
+- **Do** dựng màn hình chào của app bằng `<Welcome>` (`src/shell/Welcome.tsx`: `<AppIcon>` + tên + một dòng mô tả + hàng nút); màn hình chính PDF/Editor (`.pdf-home`) cũng dùng `<AppIcon>`.
+- **Do** gắn môi trường bằng `EnvTag` / `EnvPicker` (`src/shell/env.tsx`) — mọi app dùng ba mức DEV / STAGING / PROD.
+- **Do** để `.error-box` tự vẽ icon cảnh báo (CSS `::before`), không chèn icon trong JSX.
+- **Do** ghi phím tắt mới vào bảng chung `ShortcutsSheet` (F1).
+
+### Quy ước khi viết phần mới
+- **Giá trị:** chỉ dùng màu, cỡ chữ (9 / 10 / 11 / 12 / 13 / 14px, tiêu đề 1.5em), khoảng cách (4 / 6 / 8 / 12 / 16px), bo góc (0 / 3px / 2em) và bóng (`--shadow-float`, `--shadow-overlay`) đã khai báo ở trên; màu luôn qua biến CSS. Giá trị mới dùng ở ≥2 chỗ → thêm biến + ghi vào tệp này.
+- **Thành phần dùng chung (tái sử dụng trước khi tạo mới):** `Modal`, `confirmDialog`, `Picker`, `Combo`, `ContextMenu`, `Loading` / `Spinner`, `Swap`, `Splitter`, `TabbedLayout`, `copyText` (toast), `listNav` / `rowKey`, `AppIcon` — đều ở `src/shell/`; lớp CSS chung ở `src/styles.css` (`.pane`, `.side-item`, `.tree-row`, `.toolbar`, `.form`, `.field`, `.error-box`, `.env-tag` / `.prod-tag`, `.badge`).
+- **Trạng thái bắt buộc cho mỗi thành phần tương tác:** bình thường, rê chuột (`--bg-3`), đang chọn (`--sel`; hàng PROD đang chọn giữ sắc đỏ + vạch trong 2px), focus bàn phím (`:focus-visible` vòng 2px `--accent`; phần tử không phải `button` thì có `role` + `tabIndex={0}` + Enter/Space), vô hiệu (mờ 0.5, nút chính/nguy hiểm chuyển xám), đang tải (`<Spinner />` thay icon trong nút, `<Loading />` cho vùng), lỗi (`.error-box` tại chỗ), trống (`.empty` hoặc `muted small pad` trong sidebar).
+- **Chân form / hộp thoại:** `[Thử kết nối]` bên trái, khoảng giãn, rồi `[Xoá]` (khi đang sửa) · `[Huỷ]` · `[nút chính]` — nút Huỷ luôn đứng TRƯỚC nút chính, nút chính luôn cuối cùng.
+- **PROD:** mọi hàng thuộc PROD (kể cả con của thư mục PROD) tô nền đỏ nhạt (`.prod`), có nhãn chữ; thao tác ghi lên PROD hỏi bằng `confirmDialog` (không dùng khung đỏ báo lỗi).
+- **Cỡ cửa sổ:** app desktop, cửa sổ tối thiểu 960×600 — không có mốc màn hình di động. Dưới ~1100px: sidebar thu gọn được (Ctrl+B), các cột kéo giãn bằng `Splitter` và nhớ kích thước; màn hình form một cột giữ tối đa 760px; hàng nút dùng `flex-wrap`.
+- **Chữ hiển thị:** câu hướng dẫn / thông báo viết câu thường, ngắn, nói rõ việc gì xảy ra và làm gì tiếp; thuật ngữ kỹ thuật giữ tiếng Anh (Commit, Tunnel, HOSTS…); mọi chuỗi qua `tr()` + có ở cả `en.json` / `vi.json`. Tiếng Việt: ngày giờ `dd/MM/yyyy HH:mm` (`toLocaleString()` theo ngôn ngữ đang chọn), số dùng dấu chấm ngăn hàng nghìn và dấu phẩy thập phân, tiền tệ `1.234.000 ₫`; số luôn `tabular-nums`.
 
 ### Don't:
 - **Don't** đặt cứng mã màu của theme tối (vd. `#010409`) trong quy tắc dùng chung — theme sáng sẽ hỏng.

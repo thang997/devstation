@@ -401,7 +401,7 @@ export function StatusLines({ err, cancelled }: { err: string; cancelled: boolea
   const tr = useT();
   return (
     <>
-      {err && <div className="error-box"><TriangleAlert /> {err}</div>}
+      {err && <div className="error-box">{err}</div>}
       {cancelled && <div className="muted ax-cancelled"><CircleSlash /> {tr("vtrans.axCancelled")}</div>}
     </>
   );

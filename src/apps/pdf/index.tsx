@@ -1,4 +1,5 @@
 import { useEffect, useState, type DragEvent } from "react";
+import { AppIcon } from "../../shell/AppIcon";
 import "./pdf.css";
 import { BadgeCheck, FileText, TriangleAlert, FolderOpen, Settings, Star, Trash2, Unlink, X } from "lucide-react";
 import { isTauri } from "@tauri-apps/api/core";
@@ -90,7 +91,7 @@ function Home() {
     <div className="pdf-home">
       <div className="pdf-home-inner">
         <div className="pdf-home-head">
-          <FileText className="pdf-home-ic" />
+          <span className="pdf-home-ic"><AppIcon id="pdf" /></span>
           <div>
             <h2>{tr("apps.pdf.title")}</h2>
             <div className="muted">{tr("pdf.homeHint")}</div>
