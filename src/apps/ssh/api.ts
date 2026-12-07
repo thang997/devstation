@@ -70,7 +70,8 @@ export const ssh = {
   send: (id: string, data: string) => invoke<void>("ssh_send", { id, data }),
   resize: (id: string, cols: number, rows: number) => invoke<void>("ssh_resize", { id, cols, rows }),
   disconnect: (id: string) => invoke<void>("ssh_disconnect", { id }),
-  tunnelOpen: (cfg: TunnelCfg) => (isTauri() ? invoke<void>("ssh_tunnel_open", { cfg }) : needApp()),
+  /** Trả pid tiến trình ssh (sự kiện `ssh-tunnel` kèm pid). */
+  tunnelOpen: (cfg: TunnelCfg) => (isTauri() ? invoke<number>("ssh_tunnel_open", { cfg }) : needApp()),
   tunnelClose: (id: string) => invoke<void>("ssh_tunnel_close", { id }),
   /** Id các tunnel đang chạy phía Rust (dùng chung mọi cửa sổ). */
   tunnelRunning: () => (isTauri() ? invoke<string[]>("ssh_tunnel_running") : Promise.resolve([] as string[])),
@@ -213,8 +214,11 @@ export function dockerFs(cfg: ConnectCfg, container: string): FsDriver {
 export const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** Thao tác file bằng sudo trên host (thư mục cần quyền root). `install`: chép file tạm `path` đè lên `to` rồi xoá file tạm. */
-export const sudoFs = (cfg: SftpCfg, op: "touch" | "mkdir" | "rm" | "rmdir" | "rename" | "install", path: string, to?: string) =>
+export const sudoFs = (cfg: SftpCfg, op: "touch" | "mkdir" | "rm" | "rmdir" | "rmrf" | "rename" | "install", path: string, to?: string) =>
   invoke<void>("ssh_sudo_fs", { cfg, op, path, to: to ?? null });
+
+/** Xoá thư mục KÈM nội dung trên host (`rm -rf` qua ssh một-lần) — sftp chỉ xoá được thư mục rỗng. */
+export const sshRmrf = (cfg: SftpCfg, path: string) => invoke<void>("ssh_fs_rmrf", { cfg, path });
 
 /** Lỗi SFTP do thiếu quyền ghi. */
 export const isPermDenied = (e: unknown) => /permission denied/i.test(errText(e));

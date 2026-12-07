@@ -219,6 +219,7 @@ fn main() {
             ssh::ssh_docker_rm,
             ssh::ssh_shell_history,
             ssh::ssh_sudo_fs,
+            ssh::ssh_fs_rmrf,
             ssh::docker_fs_list,
             ssh::docker_fs_home,
             ssh::docker_fs_cd,

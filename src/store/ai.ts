@@ -21,6 +21,8 @@ export interface AiProvider {
 export const AI_PROVIDERS: AiProvider[] = [
   { id: "gemini", name: "Google Gemini (AI Studio)", base: "https://generativelanguage.googleapis.com/v1beta", auth: "query-key", keyUrl: "https://aistudio.google.com/apikey", free: "settings.freeGemini", example: "gemini-3.5-flash" },
   { id: "deepseek", name: "DeepSeek", base: "https://api.deepseek.com", auth: "bearer", keyUrl: "https://platform.deepseek.com/api_keys", free: "settings.freeDeepseek", example: "deepseek-chat" },
+  // Kimi (Moonshot AI): API chuẩn OpenAI — base chính thức api.moonshot.ai/v1 (docs platform.kimi.ai), model kimi-k3.
+  { id: "kimi", name: "Kimi (Moonshot AI)", base: "https://api.moonshot.ai/v1", auth: "bearer", keyUrl: "https://platform.kimi.ai", free: "settings.freeKimi", example: "kimi-k3" },
   { id: "groq", name: "Groq", base: "https://api.groq.com/openai/v1", auth: "bearer", keyUrl: "https://console.groq.com/keys", free: "settings.freeGroq", example: "openai/gpt-oss-120b" },
   { id: "openrouter", name: "OpenRouter", base: "https://openrouter.ai/api/v1", auth: "bearer", keyUrl: "https://openrouter.ai/keys", free: "settings.freeOpenrouter", example: "deepseek/deepseek-chat-v3-0324:free" },
   { id: "mistral", name: "Mistral", base: "https://api.mistral.ai/v1", auth: "bearer", keyUrl: "https://console.mistral.ai/api-keys", free: "settings.freeMistral", example: "mistral-small-latest" },

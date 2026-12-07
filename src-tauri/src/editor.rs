@@ -107,18 +107,76 @@ pub async fn editor_write(path: String, text: String, encoding: String, bom: boo
                 out.extend_from_slice(text.as_bytes());
             }
         }
-        let dest = std::path::Path::new(&path);
-        let tmp = dest.with_file_name(format!(".{}.ds-tmp", dest.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()));
-        std::fs::write(&tmp, &out).map_err(|e| e.to_string())?;
-        // Giữ thuộc tính chỉ-đọc: rename đè lên file read-only sẽ lỗi → báo rõ.
-        if let Err(e) = std::fs::rename(&tmp, dest) {
-            let _ = std::fs::remove_file(&tmp);
-            return Err(e.to_string());
-        }
-        Ok(())
+        write_in_place(std::path::Path::new(&path), &out)
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+/// Lưu file **ghi đè tại chỗ** (giữ nguyên file, không xoá-tạo lại) — trước đây ghi file tạm cạnh file gốc rồi `rename`
+/// đè lên: Explorer thấy file bị xoá + tạo mới → icon file trên Desktop nhảy về ô trống kế tiếp (người dùng xếp icon
+/// tay), file tạm `.x.ds-tmp` còn hiện thoáng qua trên Desktop, mất ngày tạo / ACL / hardlink. Giờ:
+/// 1. ghi bản đầy đủ ra file tạm trong %TEMP% (lỗi đầy ổ… → file gốc còn nguyên);
+/// 2. mở file gốc truncate + ghi + `sync_all` (file chỉ-đọc / đang bị khoá → báo lỗi, file gốc không đổi);
+/// 3. ghi đè lỗi GIỮA CHỪNG → giữ file tạm và báo đường dẫn để lấy lại nội dung; xong thì xoá file tạm.
+/// File chưa có (Lưu thành… tên mới) → ghi thẳng.
+pub(crate) fn write_in_place(dest: &std::path::Path, data: &[u8]) -> Result<(), String> {
+    use std::io::Write;
+    if !dest.exists() {
+        return std::fs::write(dest, data).map_err(|e| e.to_string());
+    }
+    let dir = std::env::temp_dir().join("devstation-editor");
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let name = dest.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "file".into());
+    let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
+    let backup = dir.join(format!("{}-{stamp}-{name}", std::process::id()));
+    std::fs::write(&backup, data).map_err(|e| e.to_string())?;
+    let mut f = match std::fs::OpenOptions::new().write(true).truncate(true).open(dest) {
+        Ok(f) => f,
+        Err(e) => {
+            let _ = std::fs::remove_file(&backup);
+            return Err(e.to_string());
+        }
+    };
+    if let Err(e) = f.write_all(data).and_then(|_| f.sync_all()) {
+        return Err(format!("Ghi file lỗi giữa chừng ({e}) — bản đầy đủ đang ở {}", backup.display()));
+    }
+    drop(f);
+    let _ = std::fs::remove_file(&backup);
+    Ok(())
+}
+
+#[cfg(test)]
+mod write_tests {
+    use super::write_in_place;
+    #[test]
+    fn overwrite_keeps_same_file() {
+        let dir = std::env::temp_dir().join(format!("ds-ed-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = dir.join("a.txt");
+        // file mới
+        write_in_place(&p, b"hello world, long content").unwrap();
+        assert_eq!(std::fs::read(&p).unwrap(), b"hello world, long content");
+        let created = std::fs::metadata(&p).unwrap().created().ok();
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        // ghi đè ngắn hơn: phải truncate, ngày tạo giữ nguyên (cùng file, không xoá-tạo lại)
+        write_in_place(&p, b"hi").unwrap();
+        assert_eq!(std::fs::read(&p).unwrap(), b"hi");
+        assert_eq!(std::fs::metadata(&p).unwrap().created().ok(), created);
+        // không để lại file tạm cạnh file gốc
+        let names: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name()).collect();
+        assert_eq!(names.len(), 1);
+        // file chỉ-đọc → lỗi, nội dung giữ nguyên
+        let mut perm = std::fs::metadata(&p).unwrap().permissions();
+        perm.set_readonly(true);
+        std::fs::set_permissions(&p, perm.clone()).unwrap();
+        assert!(write_in_place(&p, b"zzz").is_err());
+        assert_eq!(std::fs::read(&p).unwrap(), b"hi");
+        #[allow(clippy::permissions_set_readonly_false)]
+        perm.set_readonly(false);
+        std::fs::set_permissions(&p, perm).unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }
 
 /* ── Bản nháp tab chưa lưu ── */

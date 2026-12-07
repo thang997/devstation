@@ -14,7 +14,7 @@ import { confirmDialog } from "../../shell/confirm";
 import { listNav, rowKey } from "../../shell/listNav";
 import { useT } from "../../store/lang";
 import { Loading, Spinner } from "../../shell/Loading";
-import { sftp, errText, isPermDenied, sudoFs, type FsDriver, type SftpCfg, type SftpEntry, type SftpPreview } from "./api";
+import { sftp, errText, isPermDenied, sshRmrf, sudoFs, type FsDriver, type SftpCfg, type SftpEntry, type SftpPreview } from "./api";
 
 /** Chặn preview ở ~2MB — file lớn hơn chỉ cho Download. */
 const PREVIEW_MAX = 2 * 1024 * 1024;
@@ -128,12 +128,12 @@ function normalize(p: string): string {
  *  (chọn, gõ đường dẫn, busy, preview…). Thư mục hàng nghìn mục chỉ vẽ lại hàng đổi `sel`. */
 interface SftpRowApi {
   select: (name: string) => void;
-  /** `kbd`: mở bằng bàn phím (Enter) → sau khi tải xong focus hàng đầu. */
-  open: (e: SftpEntry, kbd?: boolean) => void;
+  /** Mở thư mục → tải xong focus hàng đầu (giữ focus trong panel cho Backspace). */
+  open: (e: SftpEntry) => void;
   rename: (name: string) => void;
   menu: (ev: React.MouseEvent, e: SftpEntry) => void;
-  /** Backspace: lên thư mục cha (`kbd` → focus lại hàng thư mục vừa rời). */
-  up: (kbd?: boolean) => void;
+  /** Backspace / nút lên / hàng "..": lên thư mục cha, focus lại hàng thư mục vừa rời. */
+  up: () => void;
   /** Delete: xoá (có hỏi xác nhận). */
   del: (e: SftpEntry) => void;
 }
@@ -148,10 +148,10 @@ const SftpRow = memo(function SftpRow({ e, sel, api }: { e: SftpEntry; sel: bool
       onClick={() => api.current.select(e.name)}
       onDoubleClick={() => api.current.open(e)}
       onKeyDown={(ev) => rowKey(ev, {
-        Enter: () => api.current.open(e, true),
+        Enter: () => api.current.open(e),
         F2: () => api.current.rename(e.name),
         Delete: () => api.current.del(e),
-        Backspace: () => api.current.up(true),
+        Backspace: () => api.current.up(),
       })}
       onContextMenu={(ev) => api.current.menu(ev, e)}
     >
@@ -356,8 +356,10 @@ export const SftpPanel = memo(function SftpPanel({
     }
   };
 
-  const openEntry = (e: SftpEntry, kbd = false) => {
-    if (kbd && e.kind !== "file") kbdNav.current = { path: joinPath(cwd, e.name), focus: null };
+  const openEntry = (e: SftpEntry) => {
+    // Mở thư mục (bàn phím HAY chuột) → tải xong focus hàng đầu: danh sách vẽ lại làm mất hàng đang focus, focus rơi ra
+    // ngoài panel → Backspace (lên thư mục cha) không chạy nữa.
+    if (e.kind !== "file") kbdNav.current = { path: joinPath(cwd, e.name), focus: null };
     if (e.kind === "dir") go(joinPath(cwd, e.name));
     else if (e.kind === "link") void openLink(e);
     else void doPreview(e);
@@ -405,14 +407,17 @@ export const SftpPanel = memo(function SftpPanel({
     if (!sid) return;
     const ok = await confirmDialog({
       message: e.kind === "dir"
-        ? tr("ssh.deleteFolderMustBeEmpty", { name: e.name })
+        ? tr("ssh.deleteFolderRecursive", { name: e.name, path: joinPath(cwd, e.name) })
         : tr("ssh.deleteThisCannotBeUndone", { name: e.name }),
     });
     if (!ok) return;
     setBusy(true);
     try {
       const path = joinPath(cwd, e.name);
-      await viaSudo(path, () => (e.kind === "dir" ? drv.rmdir(sid, path) : drv.rm(sid, path)), () => sudoFs(cfg, e.kind === "dir" ? "rmdir" : "rm", path));
+      // Thư mục: xoá KÈM nội dung. Host → `rm -rf` qua ssh một-lần (sftp chỉ có rmdir cho thư mục rỗng: "remote rmdir …: Failure");
+      // container → driver docker vốn đã `rm -rf`. Thiếu quyền → hỏi rồi làm lại bằng sudo.
+      const rmDir = () => (driver ? drv.rmdir(sid, path) : sshRmrf(cfg, path));
+      await viaSudo(path, () => (e.kind === "dir" ? rmDir() : drv.rm(sid, path)), () => sudoFs(cfg, e.kind === "dir" ? "rmrf" : "rm", path));
       await load(sid, cwd);
     } catch (er) {
       setErr(errText(er));
@@ -508,10 +513,10 @@ export const SftpPanel = memo(function SftpPanel({
     open: openEntry,
     rename: setRenaming,
     menu: (ev, e) => { ev.preventDefault(); ev.stopPropagation(); setSel(e.name); setMenu({ x: ev.clientX, y: ev.clientY, items: entryMenu(e) }); },
-    up: (kbd) => {
+    up: () => {
       if (cwd === "/") return;
       const parent = parentPath(cwd);
-      if (kbd) kbdNav.current = { path: parent, focus: baseName(cwd) };
+      kbdNav.current = { path: parent, focus: baseName(cwd) };
       go(parent);
     },
     del: (e) => void del(e),
@@ -539,11 +544,21 @@ export const SftpPanel = memo(function SftpPanel({
   }
 
   return (
-    <div className="sftp-panel">
+    <div
+      className="sftp-panel"
+      onKeyDown={(ev) => {
+        // Backspace ở BẤT CỨ đâu trong panel (nút toolbar, khung danh sách, hàng…) → lên thư mục cha; ô nhập giữ Backspace để xoá chữ.
+        if (ev.key !== "Backspace" || ev.defaultPrevented || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+        const t = ev.target as HTMLElement;
+        if (t.closest("input, textarea, select, [contenteditable='true'], .modal")) return;
+        ev.preventDefault();
+        rowApi.current.up();
+      }}
+    >
       <div className="sftp-bar">
         <span className="sftp-title ellipsis">{title ?? tr("ssh.files")}</span>
         <span className="grow" />
-        <button className="icon-btn" title={tr("ssh.up")} disabled={cwd === "/"} onClick={() => go(parentPath(cwd))}><ArrowUp /></button>
+        <button className="icon-btn" title={`${tr("ssh.up")} (Backspace)`} disabled={cwd === "/"} onClick={() => rowApi.current.up()}><ArrowUp /></button>
         <button className="icon-btn" title={tr("ssh.refresh2")} onClick={() => sid && void load(sid, cwd)}><RefreshCw /></button>
         <button className="icon-btn" title={tr("ssh.newFolder")} onClick={() => { setMkName(""); setMkOpen(true); }}><FolderPlus /></button>
         <button className="icon-btn" title={tr("ssh.newFile2")} onClick={() => { setMkFileDir(cwd); setMkFileName(""); }}><FilePlus /></button>
@@ -577,8 +592,6 @@ export const SftpPanel = memo(function SftpPanel({
         className="sftp-list"
         tabIndex={-1}
         onKeyDown={(ev) => {
-          // Thư mục rỗng: khung được focus → Backspace vẫn lên được thư mục cha.
-          if (ev.key === "Backspace" && ev.target === ev.currentTarget) { ev.preventDefault(); rowApi.current.up(true); return; }
           listNav(ev, { row: ".sftp-row[tabindex]", select: true });
         }}
         onContextMenu={(ev) => { ev.preventDefault(); setMenu({ x: ev.clientX, y: ev.clientY, items: emptyMenu() }); }}
@@ -596,8 +609,7 @@ export const SftpPanel = memo(function SftpPanel({
             <div
               className="sftp-row sftp-up"
               title={tr("ssh.parentFolder")}
-              onClick={() => go(parentPath(cwd))}
-              onDoubleClick={() => go(parentPath(cwd))}
+              onClick={() => rowApi.current.up()}
             >
               <span className="sftp-ic"><CornerLeftUp /></span>
               <span className="grow">..</span>

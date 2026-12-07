@@ -29,7 +29,7 @@ pub const APP_COMMANDS: &[(&str, &[&str])] = &[
         &[
             "ssh_connect", "ssh_send", "ssh_resize", "ssh_disconnect", "ssh_forget_password", "ssh_has_password", "ssh_tunnel_open",
             "ssh_tunnel_close", "ssh_tunnel_running", "ssh_stat_start", "ssh_stat_stop", "ssh_docker_ps", "ssh_docker_rm",
-            "ssh_shell_history", "ssh_sudo_fs", "docker_fs_list", "docker_fs_home", "docker_fs_cd", "docker_fs_read", "docker_fs_get",
+            "ssh_shell_history", "ssh_sudo_fs", "ssh_fs_rmrf", "docker_fs_list", "docker_fs_home", "docker_fs_cd", "docker_fs_read", "docker_fs_get",
             "docker_fs_mkdir", "docker_fs_rm", "docker_fs_rmdir", "docker_fs_rename", "docker_fs_touch", "docker_fs_write", "sftp_open",
             "sftp_close", "sftp_home", "sftp_cd", "sftp_list", "sftp_read", "sftp_get", "sftp_put", "sftp_mkdir", "sftp_touch",
             "sftp_write", "sftp_rm", "sftp_rmdir", "sftp_rename",

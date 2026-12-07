@@ -132,6 +132,7 @@ input::placeholder, textarea::placeholder { color: #7d8590; } /* 5:1 trên --bg-
 .pad { padding: 6px 10px; }
 .ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .danger-text { color: var(--danger); }
+.warn-text { color: var(--warn); }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
 .icon-btn { border: none; background: none; padding: 0 4px; }
 .icon-btn:hover { background: var(--bg-3); border: none; }
@@ -342,7 +343,8 @@ input::placeholder, textarea::placeholder { color: #7d8590; } /* 5:1 trên --bg-
 .env-tag.use { color: var(--ok); font-size: 9px; }
 .dot.tun-running { background: var(--ok); }
 .dot.tun-starting { background: var(--warn); }
-.dot.tun-error { background: var(--danger); }
+.dot.tun-error, .dot.tun-retrying { background: var(--danger); }
+.dot.tun-warn { background: var(--warn); }
 .dot.tun-stopped { background: var(--muted); }
 
 .welcome { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }

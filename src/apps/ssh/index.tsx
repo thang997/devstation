@@ -30,7 +30,7 @@ import { ssh, dockerFs, errText, type ConnectCfg, type DockerContainer } from ".
 import { findOrphans, groupByService, isUnhealthy, serviceOf, type Orphan } from "./dockerGroup";
 import { hostEnv, jumpCfgFor, removeHost, saveHost, setHosts, uid, useHosts, type SavedHost } from "./hosts";
 import { addFolder, removeFolder, renameFolder, toggleFolder, tunnelFolders, useFolders } from "./folders";
-import {
+import { tunActive,
   newTunnel, onTunnelEvent, removeTunnel, saveTunnel, setTunnels, startAutostartTunnels, startTunnel, stopTunnel, syncRunningTunnels,
   tunnelDesc, useTunnelRuntime, useTunnels, type SavedTunnel,
 } from "./tunnels";
@@ -187,7 +187,7 @@ const TunRow = memo(function TunRow({ tn, inFolder, sel, dragging, renaming, st,
   api: { current: TunRowApi };
 }) {
   const tr = useT();
-  const on = st === "running" || st === "starting";
+  const on = tunActive(st);
   const style = inFolder ? INDENT : undefined;
   if (renaming) return (
     <div className="side-item ssh-tunnel" style={style}>
@@ -233,7 +233,8 @@ const TunRow = memo(function TunRow({ tn, inFolder, sel, dragging, renaming, st,
       </button>
       <span className={`dot tun-${st}`} />
       <span className="grow ellipsis">{tn.name}</span>
-      {st === "error" && <span className="tun-err-ic danger-text" title={msg || tr("ssh.sshExitedCheckKeyPort")}><TriangleAlert /></span>}
+      {(st === "error" || st === "retrying") && <span className="tun-err-ic danger-text" title={msg || tr("ssh.sshExitedCheckKeyPort")}><TriangleAlert /></span>}
+      {st === "warn" && <span className="tun-err-ic warn-text" title={msg}><TriangleAlert /></span>}
       {tn.autostart && <span className="tun-autostart" title={tr("ssh.autoStartOnAppLaunch")}><Zap /></span>}
       <span className="muted small ellipsis">{tunnelDesc(tn)}</span>
       <span className="row-actions" onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
@@ -281,7 +282,7 @@ function Sidebar() {
   const startTunDrag = (id: string | null) => { tunDragRef.current = id; setTunDrag(id); };
   const [editingTunFolder, setEditingTunFolder] = useState<string | null>(null);
   const [renamingTun, setRenamingTun] = useState<string | null>(null);
-  const isOn = (id: string) => { const st = runtime[id]?.status; return st === "running" || st === "starting"; };
+  const isOn = (id: string) => tunActive(runtime[id]?.status);
   const dropTunnel = (targetId: string | null, folderId: string) => {
     const dragging = tunDragRef.current;
     if (!dragging) return;
@@ -313,6 +314,8 @@ function Sidebar() {
     isOn(tn.id)
       ? { id: "stop", icon: <Square />, label: tr("ssh.stopTunnel"), action: () => void stopTunnel(tn.id) }
       : { id: "start", icon: <Play />, label: tr("ssh.openTunnel"), action: () => void startTunnel(tn.id) },
+    // Đang bật (kể cả đang chờ tự nối lại / cảnh báo): giết tiến trình ssh hiện tại và mở mới ngay.
+    ...(isOn(tn.id) ? [{ id: "restart", icon: <RefreshCw />, label: tr("ssh.reconnectTunnel"), action: () => void startTunnel(tn.id) }] : []),
     { id: "rename", icon: <Pencil />, label: tr("ssh.renameF2"), action: () => setRenamingTun(tn.id) },
     { id: "edit", icon: <Settings />, label: tr("ssh.edit"), action: () => setTunModal(tn) },
     { id: "dup", icon: <Copy />, label: tr("ssh.duplicateTunnel"), action: () => setTunModal({ ...tn, id: uid("t"), name: `${tn.name} (copy)`, autostart: false }) },
@@ -1240,7 +1243,7 @@ function SshRoot() {
   const setSidebar = useWorkbench((s) => s.setSidebar);
   useEffect(() => {
     let un: (() => void) | undefined;
-    void listen<{ id: string; line?: string; closed?: boolean }>("ssh-tunnel", (ev) => onTunnelEvent(ev.payload.id, ev.payload)).then((f) => { un = f; });
+    void listen<{ id: string; pid?: number; line?: string; closed?: boolean }>("ssh-tunnel", (ev) => onTunnelEvent(ev.payload.id, ev.payload)).then((f) => { un = f; });
     // Mở app SSH → biết tunnel nào đang chạy rồi tự mở các tunnel đánh dấu ⚡ (một lần mỗi cửa sổ).
     // Ở đây (View đã mount = AppHost đã xin quyền app) chứ KHÔNG ở cấp module: launcher nạp sẵn module khi rê chuột
     // qua app, lúc cửa sổ chưa có quyền SSH → "ssh_tunnel_open not allowed by ACL" và cờ autostarted đã bật nên không thử lại.

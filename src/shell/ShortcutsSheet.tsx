@@ -52,6 +52,7 @@ const GROUPS: { title: TKey; items: Row[] }[] = [
       { keys: "Ctrl+N", label: "keys.httpNew" },
       { keys: "Enter", label: "keys.httpSend" },
       { keys: "R", label: "keys.sshReconnect" },
+      { keys: "Backspace", label: "keys.sftpUp" },
       { keys: "F1", label: "keys.editorSheet" },
     ],
   },

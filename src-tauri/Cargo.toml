@@ -1,6 +1,6 @@
 [package]
 name = "devstation"
-version = "0.8.11"
+version = "0.8.12"
 edition = "2021"
 license = "LicenseRef-Proprietary"
 publish = false

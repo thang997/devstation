@@ -955,6 +955,9 @@
     "appNotAllowedHere": "App này không chạy được trong cửa sổ này. Mở lại từ danh sách app (Ctrl+G) — app sẽ mở ở cửa sổ riêng."
   },
   "ssh": {
+    "reconnectTunnel": "Kết nối lại ngay",
+    "tunnelRetrying": "Tự kết nối lại sau {secs}s (lần {n}) — {reason}",
+    "deleteFolderRecursive": "Xoá thư mục “{name}” cùng TOÀN BỘ nội dung bên trong?\n{path}\n\nKhông thể hoàn tác.",
     "environment": "Môi trường",
     "hostsHead": "HOSTS",
     "displayNamePh": "vd. prod-web",
@@ -1945,6 +1948,7 @@
     "testNoKey": "Lưu key trước đã",
     "freeGemini": "Miễn phí — hạn mức theo ngày khá rộng với Gemini Flash; lấy key ở Google AI Studio.",
     "freeDeepseek": "Trả theo dùng nhưng rất rẻ (đôi khi tặng credit cho tài khoản mới); mạnh về code.",
+    "freeKimi": "Có credit khi đăng ký, không miễn phí lâu dài — model Kimi K3 của Moonshot AI, API tương thích OpenAI; tạo key và nạp tiền ở platform.kimi.ai.",
     "freeGroq": "Miễn phí — model Llama / Qwen / Gemma chạy rất nhanh, giới hạn theo phút.",
     "freeOpenrouter": "Miễn phí — nhiều model \":free\" (DeepSeek, Llama, Qwen…) có giới hạn theo ngày; một key dùng nhiều nhà cung cấp.",
     "freeMistral": "Miễn phí (gói \"Experiment\") — model Mistral có giới hạn tốc độ.",
@@ -1993,6 +1997,7 @@
     "httpNew": "HTTP: request mới",
     "httpSend": "HTTP: gửi (trong ô URL)",
     "sshReconnect": "SSH: kết nối lại phiên đã đóng",
-    "editorSheet": "Editor: bảng phím tắt riêng"
+    "editorSheet": "Editor: bảng phím tắt riêng",
+    "sftpUp": "SSH panel file: lên thư mục cha"
   }
 }

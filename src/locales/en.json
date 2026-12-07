@@ -955,6 +955,9 @@
     "appNotAllowedHere": "This app can't run in this window. Open it from the app list (Ctrl+G) — it opens in its own window."
   },
   "ssh": {
+    "reconnectTunnel": "Reconnect now",
+    "tunnelRetrying": "Reconnecting in {secs}s (attempt {n}) — {reason}",
+    "deleteFolderRecursive": "Delete folder “{name}” and EVERYTHING inside it?\n{path}\n\nThis cannot be undone.",
     "environment": "Environment",
     "hostsHead": "HOSTS",
     "displayNamePh": "e.g. prod-web",
@@ -1945,6 +1948,7 @@
     "testNoKey": "Save a key first",
     "freeGemini": "Free tier — generous daily limits on Gemini Flash models; key from Google AI Studio.",
     "freeDeepseek": "Pay-as-you-go but very cheap (free credit for new accounts at times); strong for code.",
+    "freeKimi": "Signup credits, no permanent free tier — Moonshot AI's Kimi K3 model, OpenAI-compatible API; create the key and top up at platform.kimi.ai.",
     "freeGroq": "Free tier — very fast Llama / Qwen / Gemma models with per-minute limits.",
     "freeOpenrouter": "Free tier — many \":free\" models (DeepSeek, Llama, Qwen…) with daily limits; one key for many providers.",
     "freeMistral": "Free tier (\"Experiment\" plan) — Mistral models with rate limits.",
@@ -1993,6 +1997,7 @@
     "httpNew": "HTTP: new request",
     "httpSend": "HTTP: send (in the URL box)",
     "sshReconnect": "SSH: reconnect a closed session",
-    "editorSheet": "Editor: its own shortcut sheet"
+    "editorSheet": "Editor: its own shortcut sheet",
+    "sftpUp": "SSH files panel: go to the parent folder"
   }
 }

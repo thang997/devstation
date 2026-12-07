@@ -1117,8 +1117,10 @@ fn local_port_free(port: u16) -> Result<(), String> {
 }
 
 /// Mở tunnel bằng `ssh -N`. BatchMode=yes để không treo chờ mật khẩu (tunnel cần key/agent).
+/// Trả **pid** của tiến trình ssh: sự kiện `ssh-tunnel` kèm `pid` để UI bỏ qua sự kiện muộn của tiến trình cũ (vd. vừa
+/// giết để mở lại — luồng đọc stderr của nó vẫn phát "closed" sau khi tiến trình mới đã chạy).
 #[tauri::command]
-pub async fn ssh_tunnel_open(app: AppHandle, window: tauri::Window, state: State<'_, SshState>, cfg: TunnelCfg) -> Result<(), String> {
+pub async fn ssh_tunnel_open(app: AppHandle, window: tauri::Window, state: State<'_, SshState>, cfg: TunnelCfg) -> Result<u32, String> {
     // Tunnel cùng id đang chạy (vd. cửa sổ chính autostart rồi, cửa sổ SSH bấm mở lần nữa) → giữ cái cũ.
     // Trước đây ghi đè vào map làm mất handle tiến trình cũ → mồ côi; và trên Windows ssh bật SO_REUSEADDR
     // nên hai tiến trình cùng nghe một cổng được (ExitOnForwardFailure không bắt được) → tunnel chạy trùng.
@@ -1126,7 +1128,7 @@ pub async fn ssh_tunnel_open(app: AppHandle, window: tauri::Window, state: State
         let mut map = state.tunnels.lock().unwrap();
         if let Some(old) = map.get_mut(&cfg.id) {
             if matches!(old.try_wait(), Ok(None)) {
-                return Ok(());
+                return Ok(old.id());
             }
             map.remove(&cfg.id);
         }
@@ -1148,7 +1150,12 @@ pub async fn ssh_tunnel_open(app: AppHandle, window: tauri::Window, state: State
     }
 
     let mut c = std::process::Command::new("ssh");
-    c.args(["-N", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=accept-new", "-o", "ExitOnForwardFailure=yes", "-o", "ServerAliveInterval=30"]);
+    // ConnectTimeout: server chết / sai IP → báo lỗi sau 10s thay vì chờ TCP timeout của hệ điều hành.
+    // ServerAlive 15s × 3: mất kết nối giữa chừng (server khởi động lại, rớt mạng) → ssh tự thoát sau ~45s → UI tự nối lại.
+    c.args([
+        "-N", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=accept-new", "-o", "ExitOnForwardFailure=yes",
+        "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3",
+    ]);
     c.arg(flag);
     c.arg(&spec);
     c.arg("-p");
@@ -1180,21 +1187,22 @@ pub async fn ssh_tunnel_open(app: AppHandle, window: tauri::Window, state: State
         if let Some(old) = map.get_mut(&cfg.id) {
             if matches!(old.try_wait(), Ok(None)) {
                 let _ = child.kill();
-                return Ok(());
+                return Ok(old.id());
             }
         }
     }
 
+    let pid = child.id();
     if let Some(stderr) = child.stderr.take() {
         let app = app.clone();
         let id = cfg.id.clone();
         std::thread::spawn(move || {
             let r = std::io::BufReader::new(stderr);
             for line in r.lines().map_while(Result::ok) {
-                let _ = app.emit("ssh-tunnel", serde_json::json!({ "id": id, "line": line }));
+                let _ = app.emit("ssh-tunnel", serde_json::json!({ "id": id, "pid": pid, "line": line }));
             }
             // stderr đóng = tiến trình ssh thoát (lỗi auth / forward / mất kết nối).
-            let _ = app.emit("ssh-tunnel", serde_json::json!({ "id": id, "closed": true }));
+            let _ = app.emit("ssh-tunnel", serde_json::json!({ "id": id, "pid": pid, "closed": true }));
         });
     }
 
@@ -1202,14 +1210,17 @@ pub async fn ssh_tunnel_open(app: AppHandle, window: tauri::Window, state: State
     // tunnel phụ của kết nối DB/Redis tắt khi đóng cửa sổ DB/Redis. Tắt hẳn app → Job Object kill nốt (procjob.rs).
     crate::owners::track(&app, window.label(), crate::owners::Kind::Tunnel, &cfg.id);
     state.tunnels.lock().unwrap().insert(cfg.id.clone(), child);
-    Ok(())
+    Ok(pid)
 }
 
-/// Đóng tunnel: kill tiến trình ssh.
+/// Đóng tunnel: kill tiến trình ssh và CHỜ nó thoát — mở lại ngay sau đó (nút ▶ trên tunnel lỗi, tự nối lại) cần cổng
+/// local đã được nhả, nếu không `local_port_free` báo nhầm "cổng đang bận".
 #[tauri::command]
 pub fn ssh_tunnel_close(state: State<SshState>, id: String) -> Result<(), String> {
-    if let Some(mut child) = state.tunnels.lock().unwrap().remove(&id) {
+    let child = state.tunnels.lock().unwrap().remove(&id);
+    if let Some(mut child) = child {
         let _ = child.kill();
+        let _ = child.wait();
     }
     Ok(())
 }
@@ -1801,10 +1812,43 @@ async fn ssh_run_cmd(cfg: ConnectCfg, command: String, secs: u64, max_bytes: usi
     .map_err(|e| e.to_string())?
 }
 
+/// Chặn `rm -rf` ở đường dẫn nguy hiểm: phải là đường dẫn tuyệt đối, ít nhất 2 cấp (`/a/b`), không có `..` / `~`.
+/// (Thư mục cấp 1 như `/etc`, `/var`, `/home`… hay `/` không bao giờ xoá đệ quy từ app.)
+fn rmrf_guard(path: &str) -> Result<(), String> {
+    let p = path.trim();
+    let segs: Vec<&str> = p.split('/').filter(|s| !s.is_empty()).collect();
+    if !p.starts_with('/') || segs.len() < 2 || segs.iter().any(|s| *s == ".." || *s == "." || s.starts_with('~')) {
+        return Err(format!("Không xoá đệ quy đường dẫn này: {p}"));
+    }
+    Ok(())
+}
+
+/// Xoá thư mục KÈM nội dung trên host (`rm -rf`) bằng một lệnh ssh một-lần — sftp.exe chỉ có `rmdir` cho thư mục rỗng
+/// (thư mục còn file → "remote rmdir …: Failure"). Chạy bằng user SSH; không đủ quyền thì lỗi có "Permission denied" →
+/// UI hỏi rồi thử lại bằng `ssh_sudo_fs` op `rmrf`.
+#[tauri::command]
+pub async fn ssh_fs_rmrf(cfg: ConnectCfg, path: String) -> Result<(), String> {
+    rmrf_guard(&path)?;
+    let cmd = format!("rm -rf -- {} 2>&1; echo __DS_RC__$?", shq(&path));
+    let out = tauri::async_runtime::spawn_blocking(move || ssh_run_once(&cfg, &cmd, std::time::Duration::from_secs(120), 200_000))
+        .await
+        .map_err(|e| e.to_string())??;
+    if out.lines().any(|l| l.trim() == "__DS_RC__0") {
+        return Ok(());
+    }
+    let msg: Vec<&str> = out.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with("__DS_RC__")).collect();
+    // rm -rf in mỗi file không xoá được một dòng — giữ dòng đầu (đủ để thấy "Permission denied") + số dòng còn lại.
+    Err(match msg.len() {
+        0 => "Xoá thư mục thất bại.".to_string(),
+        1 => msg[0].to_string(),
+        n => format!("{} (+{} lỗi khác)", msg[0], n - 1),
+    })
+}
+
 /// Thao tác file bằng **sudo** trên host — cho thư mục cần quyền root mà phiên SFTP (chạy bằng user SSH) không ghi được.
 /// Một lệnh ssh một-lần: `sudo -p __DS_SUDO__: sh -c '…'`; dấu nhắc mật khẩu được `ssh_run_once` tự điền bằng mật khẩu SSH
 /// đã lưu (keyring), sudo NOPASSWD thì không hỏi. `install`: chép file tạm (UI vừa đưa lên /tmp bằng SFTP) đè lên `to`
-/// bằng `cp` — file đích đã có thì GIỮ owner/quyền — rồi xoá file tạm. `rmdir` chỉ xoá thư mục rỗng (như SFTP).
+/// bằng `cp` — file đích đã có thì GIỮ owner/quyền — rồi xoá file tạm. `rmdir` chỉ xoá thư mục rỗng (như SFTP); `rmrf` xoá kèm nội dung (qua `rmrf_guard`).
 #[tauri::command]
 pub async fn ssh_sudo_fs(cfg: ConnectCfg, op: String, path: String, to: Option<String>) -> Result<(), String> {
     let p = shq(&path);
@@ -1814,6 +1858,10 @@ pub async fn ssh_sudo_fs(cfg: ConnectCfg, op: String, path: String, to: Option<S
         "mkdir" => format!("mkdir -- {p}"),
         "rm" => format!("rm -f -- {p}"),
         "rmdir" => format!("rmdir -- {p}"),
+        "rmrf" => {
+            rmrf_guard(&path)?;
+            format!("rm -rf -- {p}")
+        }
         "rename" => format!("mv -- {p} {}", dest()?),
         "install" => format!("cp -- {p} {} && rm -f -- {p}", dest()?),
         o => return Err(format!("thao tác không hỗ trợ: {o}")),
@@ -2209,5 +2257,19 @@ mod conpty_osc_probe {
         let _ = child.kill();
         println!("{:?}", String::from_utf8_lossy(&all));
         println!("OSC qua được: {}", String::from_utf8_lossy(&all).contains("633;DS;123"));
+    }
+}
+
+#[cfg(test)]
+mod rmrf_tests {
+    use super::rmrf_guard;
+    #[test]
+    fn guard() {
+        for ok in ["/storage/vm/vpn-users/thangbn", "/home/u/x", "/a/b/"] {
+            assert!(rmrf_guard(ok).is_ok(), "{ok}");
+        }
+        for bad in ["/", "", "/etc", "/home/", "relative/a/b", "/a/../b", "/a/./b", "~/x/y", "/home/~u"] {
+            assert!(rmrf_guard(bad).is_err(), "{bad}");
+        }
     }
 }
