@@ -41,7 +41,9 @@ const ENCODINGS: { id: string; enc: string; bom: boolean; label: string }[] = [
 ];
 const encLabel = (enc: string, bom: boolean) => ENCODINGS.find((e) => e.enc === enc && (e.enc !== "utf-8" || e.bom === bom))?.label ?? enc;
 
-const LS_WRAP = "devstation.editor.wrap";
+/** Tự xuống dòng (Alt+Z). Mặc định BẬT (thu nhỏ cửa sổ thì chữ co theo, như người dùng muốn). Khoá mới: khoá cũ
+ *  `devstation.editor.wrap` bị effect ghi "0" ngay lần mở đầu nên không phân biệt được "người dùng tắt" với "mặc định". */
+const LS_WRAP = "devstation.editor.wordWrap";
 const LS_FONT = "devstation.editor.fontSize";
 const LS_PREVIEW = "devstation.editor.preview";
 /** Ngôn ngữ có xem trước. */
@@ -92,7 +94,7 @@ export const EditorTab = memo(function EditorTab({ tab }: { tab: Tab }) {
   const silent = useRef(false);
   const [pos, setPos] = useState({ line: 1, col: 1, sel: 0, lines: 1 });
   const [msg, setMsg] = useState<Msg | null>(null);
-  const [wrap, setWrap] = useState(() => localStorage.getItem(LS_WRAP) === "1");
+  const [wrap, setWrap] = useState(() => localStorage.getItem(LS_WRAP) !== "0");
   const [font, setFont] = useState(() => Number(localStorage.getItem(LS_FONT)) || 13);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const checkTimer = useRef<ReturnType<typeof setTimeout>>(undefined);

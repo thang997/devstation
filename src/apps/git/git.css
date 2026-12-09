@@ -87,6 +87,13 @@
 
 .commit-actions .primary { width: auto; }
 
+/* Thanh công cụ repo: cửa sổ hẹp thì XUỐNG DÒNG (nhóm Fetch/Pull/Push… sang hàng 2) thay vì ép các nút co lại — trước đây
+   ô chọn nhánh giữ min-width theo tên nhánh dài nhất (No Layout Shift) nên nút Merge bị co tới mức chữ bị cắt / đè lên
+   dòng "→ origin/…". Nút không co dưới bề rộng chữ; chỉ dòng upstream co + cắt "…". */
+.git-toolbar { flex-wrap: wrap; row-gap: 6px; }
+.git-toolbar > button, .git-toolbar > .picker, .git-toolbar .remote-actions, .git-toolbar .remote-actions > button { flex-shrink: 0; }
+.git-toolbar .git-upstream { flex: 0 1 auto; min-width: 40px; max-width: 260px; }
+
 /* Nhóm Fetch/Pull/Push tách khỏi phần còn lại của toolbar. */
 .remote-actions {
   display: flex; gap: 6px; padding-left: 8px; margin-left: 2px; border-left: 1px solid var(--line);

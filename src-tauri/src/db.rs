@@ -62,6 +62,9 @@ pub struct DbState {
     next_id: Mutex<u64>,
     /// Kênh hủy cho từng query đang chạy (query_id → Notify) — để nút Cancel dừng câu lệnh treo.
     cancels: Mutex<HashMap<String, Arc<Notify>>>,
+    /// Kênh hủy cho từng LƯỢT KẾT NỐI đang chạy (connect_id → Notify): đóng tab / đóng cửa sổ khi đang nối
+    /// → dừng ngay thay vì chờ hết thời hạn rồi mới báo lỗi.
+    connects: Mutex<HashMap<String, Arc<Notify>>>,
     /// Kết nối đi qua ProxySQL (nhận diện lúc connect) → không gắn thẻ hủy / không gửi KILL.
     proxysql: Mutex<std::collections::HashSet<String>>,
 }
@@ -588,10 +591,19 @@ pub async fn db_connect(
     state: State<'_, DbState>,
     cfg: ConnConfig,
     timeout_ms: Option<u64>,
+    connect_id: Option<String>,
 ) -> Result<String, String> {
     // Không nối được trong thời hạn (mặc định 5s, như SSH) → báo `__TIMEOUT__` cho UI (bỏ future = huỷ lượt nối).
     // Trước đây chờ tới acquire_timeout 10s (Pg/MySQL) hoặc lâu hơn nữa (Cassandra).
     let ms = timeout_ms.unwrap_or(5000).clamp(500, 120_000);
+    // Hủy lượt nối theo `connect_id`: UI gọi `db_connect_cancel` khi đóng tab, Rust tự gọi khi đóng cửa sổ
+    // (owners Kind::DbConnect) → bỏ future (probe TCP / bắt tay / đọc ProxySQL dừng ngay).
+    let notify = connect_id.as_ref().map(|cid| {
+        let n = Arc::new(Notify::new());
+        state.connects.lock().unwrap().insert(cid.clone(), n.clone());
+        crate::owners::track(&app, window.label(), crate::owners::Kind::DbConnect, cid);
+        n
+    });
     let work = async {
         let default_port = match cfg.driver.as_str() { "postgres" => Some(5432), "mysql" => Some(3306), "cassandra" => Some(9042), _ => None };
         if let Some(dp) = default_port {
@@ -601,9 +613,20 @@ pub async fn db_connect(
         let via = is_proxysql(&pool).await;
         Ok::<_, String>((pool, via))
     };
-    let (pool, via_proxysql) = match timeout(Duration::from_millis(ms), work).await {
-        Ok(r) => r?,
-        Err(_) => return Err(format!("__TIMEOUT__:{}", ms.div_ceil(1000))),
+    let timed = match &notify {
+        Some(n) => tokio::select! {
+            r = timeout(Duration::from_millis(ms), work) => Some(r),
+            _ = n.notified() => None,
+        },
+        None => Some(timeout(Duration::from_millis(ms), work).await),
+    };
+    if let Some(cid) = &connect_id {
+        state.connects.lock().unwrap().remove(cid);
+    }
+    let (pool, via_proxysql) = match timed {
+        None => return Err("__CANCELLED__".into()),
+        Some(Ok(r)) => r?,
+        Some(Err(_)) => return Err(format!("__TIMEOUT__:{}", ms.div_ceil(1000))),
     };
     let id = {
         let mut n = state.next_id.lock().unwrap();
@@ -617,6 +640,15 @@ pub async fn db_connect(
     }
     crate::owners::track(&app, window.label(), crate::owners::Kind::Db, &id);
     Ok(id)
+}
+
+/// Hủy một LƯỢT KẾT NỐI đang chạy (đóng tab trong lúc đang nối). `db_connect` trả `__CANCELLED__` ngay.
+#[tauri::command]
+pub fn db_connect_cancel(state: State<DbState>, connect_id: String) -> Result<(), String> {
+    if let Some(n) = state.connects.lock().unwrap().get(&connect_id) {
+        n.notify_one();
+    }
+    Ok(())
 }
 
 #[tauri::command]

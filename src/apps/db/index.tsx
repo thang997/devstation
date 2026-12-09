@@ -14,7 +14,7 @@ import { DbIcon, TableIcon } from "../../shell/icons";
 import { AlarmClock, CalendarClock, CircleCheck, CornerDownLeft, CircleSlash, Code, DatabaseZap, Eraser, FileCode, FileDown, ListOrdered, Network, Settings, Settings2, Undo2, Unplug, ArrowDown, ArrowLeft, ArrowLeftRight, ArrowRight, ArrowUp, ArrowUpDown, BookMarked, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ChevronsLeft, ChevronsRight, Cog, Columns3, Copy, Database, Eye, Folder, FolderOpen, FolderInput, FolderOutput, FolderPlus, KeyRound, ListTree, Lock, Pencil, Play, Plug, Plus, RefreshCw, RotateCcw, Save, Sigma, Square, SquareFunction, Table, Timer, Trash2, X, Zap } from "lucide-react";
 import { ContextMenu, type CtxItem } from "../../shell/ContextMenu";
 import { Modal } from "../../shell/Modal";
-import { confirmDialog } from "../../shell/confirm";
+import { confirmDialog, dismissConfirm } from "../../shell/confirm";
 import { Splitter, useSplitSize } from "../../shell/Resizable";
 import { Loading, Spinner } from "../../shell/Loading";
 import { DRIVERS, describe, newConn, sessionPasswords, useConns, type Conn, type Driver } from "./connections";
@@ -46,12 +46,29 @@ const connectTimeoutSecs = (e: unknown): number | null => {
 const isAuthError = (msg: string) =>
   /access denied|password authentication failed|no password (was )?(supplied|provided)|authentication failed|auth(entication)? (error|required)|bad credentials|invalid (username|password|credentials)|28P01|\b1045\b/i.test(msg);
 
+/** Một LƯỢT KẾT NỐI đang chạy. Đóng tab → `cancelled = true` + `db_connect_cancel` (Rust bỏ future: probe TCP /
+ *  bắt tay dừng ngay) và đóng tunnel vừa mở. Trước đây lượt nối vẫn chạy tiếp tới hết 5s rồi mới báo lỗi
+ *  (kịp cả popup) vào một tab đã đóng. */
+interface ConnAttempt { id: string; cancelled: boolean; tunnelId: string | null }
+const newAttempt = (): ConnAttempt => ({
+  id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`,
+  cancelled: false,
+  tunnelId: null,
+});
+/** Lỗi nội bộ khi lượt nối bị huỷ — không hiện cho người dùng. */
+const CANCELLED = "__CANCELLED__";
+
 /** Mở kết nối DB, nếu bật SSH tunnel thì mở `ssh -L` tới một cổng local rồi nối DB qua đó.
     Trả về id kết nối DB + id tunnel (để đóng khi disconnect). */
-async function dbConnectMaybeTunnel(conn: Conn, password: string): Promise<{ id: string; tunnelId: string | null }> {
+async function dbConnectMaybeTunnel(conn: Conn, password: string, attempt: ConnAttempt = newAttempt()): Promise<{ id: string; tunnelId: string | null }> {
   const useTunnel = !!conn.ssh?.enabled && conn.driver !== "sqlite";
   if (!useTunnel) {
-    const id = await call<string>("db_connect", { cfg: { ...conn, password }, timeoutMs: CONNECT_TIMEOUT_MS });
+    const id = await call<string>("db_connect", { cfg: { ...conn, password }, timeoutMs: CONNECT_TIMEOUT_MS, connectId: attempt.id });
+    // Đóng tab đúng lúc nối xong → bỏ kết nối vừa mở (nếu không sẽ sống tới khi tắt app).
+    if (attempt.cancelled) {
+      await call("db_disconnect", { id }).catch(() => {});
+      throw new Error(CANCELLED);
+    }
     return { id, tunnelId: null };
   }
   const s = conn.ssh!;
@@ -63,23 +80,36 @@ async function dbConnectMaybeTunnel(conn: Conn, password: string): Promise<{ id:
       kind: "L", localPort, remoteHost: conn.host || "127.0.0.1", remotePort: conn.port ?? DRIVERS[conn.driver].port ?? 5432,
     },
   });
+  // Ghi ngay để cleanup lúc đóng tab/window đóng được tunnel này.
+  attempt.tunnelId = tunnelId;
+  if (attempt.cancelled) {
+    await invoke("ssh_tunnel_close", { id: tunnelId }).catch(() => {});
+    attempt.tunnelId = null;
+    throw new Error(CANCELLED);
+  }
   const cfg = { ...conn, host: "127.0.0.1", port: localPort, password };
   // Forward vừa mở có thể chưa sẵn sàng ngay → thử lại vài lần trước khi bỏ cuộc.
   // Thời hạn chung = SSH bắt tay + nối DB (mỗi phần ~5s như app SSH). Hết hạn, quá thời gian hay sai mật khẩu → thôi.
   const deadline = Date.now() + 2 * CONNECT_TIMEOUT_MS;
   let lastErr: unknown;
   for (;;) {
+    if (attempt.cancelled) { lastErr = new Error(CANCELLED); break; }
     const left = deadline - Date.now();
     try {
-      const id = await call<string>("db_connect", { cfg, timeoutMs: Math.max(1000, Math.min(CONNECT_TIMEOUT_MS, left)) });
+      const id = await call<string>("db_connect", { cfg, timeoutMs: Math.max(1000, Math.min(CONNECT_TIMEOUT_MS, left)), connectId: attempt.id });
+      if (attempt.cancelled) {
+        await call("db_disconnect", { id }).catch(() => {});
+        throw new Error(CANCELLED);
+      }
       return { id, tunnelId };
     } catch (e) {
       lastErr = e;
-      if (connectTimeoutSecs(e) != null || isAuthError(errText(e)) || Date.now() + 400 >= deadline) break;
+      if (attempt.cancelled || connectTimeoutSecs(e) != null || isAuthError(errText(e)) || Date.now() + 400 >= deadline) break;
       await new Promise((r) => setTimeout(r, 400));
     }
   }
   await invoke("ssh_tunnel_close", { id: tunnelId }).catch(() => {});
+  attempt.tunnelId = null;
   throw lastErr;
 }
 
@@ -1036,6 +1066,11 @@ function SessionBody({ tab }: { tab: Tab }) {
   const [dbId, setDbId] = useState<string | null>(null);
   const dbIdRef = useRef<string | null>(null);
   const tunnelIdRef = useRef<string | null>(null);
+  /** Lượt kết nối đang chạy + còn sống hay không (đóng tab → huỷ ngay; đừng báo lỗi/state lên tab đã đóng). */
+  const attemptRef = useRef<ConnAttempt | null>(null);
+  /** Hộp hỏi "không kết nối được — đóng tab?" đang mở (đóng tab bằng tay thì đóng luôn hộp này). */
+  const failAskRef = useRef<Promise<boolean> | null>(null);
+  const aliveRef = useRef(true);
   const [password, setPassword] = useState(sessionPasswords.get(String(tab.payload.connId)) ?? "");
   const [remember, setRemember] = useState(true);
   const [connecting, setConnecting] = useState(false);
@@ -1144,10 +1179,26 @@ function SessionBody({ tab }: { tab: Tab }) {
   }), []);
   const closeInfo = useCallback(() => setSelTable(null), []);
 
-  // Đóng tab → đóng kết nối + SSH tunnel phía Rust.
-  useEffect(() => () => {
-    if (dbIdRef.current) void call("db_disconnect", { id: dbIdRef.current }).catch(() => {});
-    if (tunnelIdRef.current) void invoke("ssh_tunnel_close", { id: tunnelIdRef.current }).catch(() => {});
+  // Đóng tab → HUỶ lượt nối đang chạy (Rust dừng probe/bắt tay ngay, không chờ hết 5s), đóng tunnel vừa mở,
+  // rồi đóng kết nối + SSH tunnel phía Rust. Chờ một nhịp: StrictMode (dev) chạy cleanup giả rồi mount lại ngay
+  // trong cùng nhịp — mount lại thì aliveRef = true, KHÔNG huỷ lượt nối vừa bắt đầu.
+  useEffect(() => {
+    aliveRef.current = true;
+    return () => {
+      aliveRef.current = false;
+      setTimeout(() => {
+        if (aliveRef.current) return;
+        if (failAskRef.current) dismissConfirm(failAskRef.current);
+        const a = attemptRef.current;
+        if (a) {
+          a.cancelled = true;
+          void call("db_connect_cancel", { connectId: a.id }).catch(() => {});
+          if (a.tunnelId) void invoke("ssh_tunnel_close", { id: a.tunnelId }).catch(() => {});
+        }
+        if (dbIdRef.current) void call("db_disconnect", { id: dbIdRef.current }).catch(() => {});
+        if (tunnelIdRef.current) void invoke("ssh_tunnel_close", { id: tunnelIdRef.current }).catch(() => {});
+      }, 0);
+    };
   }, []);
 
   if (!conn) return <div className="empty">{t("db.connectionWasDeleted")}</div>;
@@ -1155,11 +1206,13 @@ function SessionBody({ tab }: { tab: Tab }) {
 
   const connect = async (pw: string = password) => {
     if (!conn) return;
+    const attempt = newAttempt();
+    attemptRef.current = attempt;
     setConnecting(true);
     setOffline(false);
     setError("");
     try {
-      const { id, tunnelId } = await dbConnectMaybeTunnel(conn, pw);
+      const { id, tunnelId } = await dbConnectMaybeTunnel(conn, pw, attempt);
       dbIdRef.current = id;
       tunnelIdRef.current = tunnelId;
       setDbId(id);
@@ -1178,6 +1231,8 @@ function SessionBody({ tab }: { tab: Tab }) {
       const auto = configured || (list.length === 1 ? list[0] : null);
       if (auto) { setOpened(new Set([auto])); setExpanded(new Set([auto])); void loadTables(id, auto); }
     } catch (e) {
+      // Tab đã đóng / lượt nối bị huỷ → im lặng: không báo lỗi, không popup cho một tab không còn tồn tại.
+      if (attempt.cancelled || !aliveRef.current) return;
       const msg = errText(e);
       const secs = connectTimeoutSecs(e);
       const shown = secs != null ? t("db.connectTimeout", { s: secs }) : msg;
@@ -1191,13 +1246,16 @@ function SessionBody({ tab }: { tab: Tab }) {
         setNeedPw(false);
         setOffline(true);
         useWorkbench.getState().focusTab(tab.id);
-        void confirmDialog({
+        const ask = confirmDialog({
           title: t("db.connectFailTitle"),
           message: t("db.connectFailClose", { name: conn.name, reason: shown }),
           confirmLabel: t("db.closeTab"),
-        }).then((ok) => { if (ok) useWorkbench.getState().closeTab(tab.id); });
+        });
+        failAskRef.current = ask;
+        void ask.then((ok) => { failAskRef.current = null; if (ok) useWorkbench.getState().closeTab(tab.id); });
       }
     } finally {
+      if (attemptRef.current === attempt) attemptRef.current = null;
       setConnecting(false);
     }
   };

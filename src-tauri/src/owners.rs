@@ -15,6 +15,8 @@ pub enum Kind {
     Sftp,
     Tunnel,
     Db,
+    /// Lượt kết nối DB đang chạy (đóng cửa sổ → huỷ ngay, không chờ hết thời hạn).
+    DbConnect,
     Redis,
     /// Lượt tải image của app Registry (đóng cửa sổ → hủy).
     RegJob,
@@ -74,6 +76,9 @@ pub fn cleanup(app: &AppHandle, label: &str) {
                 }
                 Kind::Db => {
                     let _ = crate::db::db_disconnect(app.state(), id).await;
+                }
+                Kind::DbConnect => {
+                    let _ = crate::db::db_connect_cancel(app.state(), id);
                 }
                 Kind::RegJob => {
                     let _ = crate::registry::registry_cancel(app.state(), id);

@@ -2,13 +2,15 @@
    Quy ước chung (màu, nút, ô nhập, .pane, .grid, Picker, Modal…) ở src/styles.css. */
 
 /* ── Editor ── */
-.ed-app { position: relative; display: flex; flex-direction: column; min-height: 0; height: 100%; }
+.ed-app { position: relative; display: flex; flex-direction: column; min-height: 0; min-width: 0; height: 100%; }
 
 .ed-app.file-drop::after { content: ""; position: absolute; inset: 4px; border: 2px dashed var(--primary); border-radius: 0; background: color-mix(in srgb, var(--primary) 8%, transparent); pointer-events: none; z-index: 5; }
 
-.ed-tab { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+/* min-width: 0 + thanh công cụ / trạng thái xuống dòng: trước đây thanh công cụ ~15 nút không xuống dòng ép cả tab rộng
+   hơn cửa sổ khi thu nhỏ → chữ bên phải bị khuất (kể cả bật tự xuống dòng, vì dòng ngắt theo bề rộng bị ép). */
+.ed-tab { display: flex; flex-direction: column; height: 100%; min-height: 0; min-width: 0; overflow: hidden; }
 
-.ed-tab > .toolbar { flex: 0 0 auto; border-bottom: 1px solid var(--line); padding: 4px 8px; gap: 4px; }
+.ed-tab > .toolbar { flex: 0 0 auto; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding: 4px 8px; gap: 4px; }
 
 .ed-body { flex: 1; min-height: 0; display: flex; }
 
@@ -16,7 +18,7 @@
 
 .ed-host .cm-editor { height: 100%; }
 
-.ed-status { flex: 0 0 auto; display: flex; align-items: center; gap: 14px; padding: 2px 10px; border-top: 1px solid var(--line); background: var(--bg-2); font-size: 12px; color: var(--muted); min-height: 24px; }
+.ed-status { flex: 0 0 auto; display: flex; flex-wrap: wrap; min-width: 0; align-items: center; gap: 2px 14px; padding: 2px 10px; border-top: 1px solid var(--line); background: var(--bg-2); font-size: 12px; color: var(--muted); min-height: 24px; }
 
 .ed-status button { border: none; background: none; color: var(--muted); padding: 1px 4px; font-size: 12px; }
 

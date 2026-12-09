@@ -46,7 +46,7 @@ pub const APP_COMMANDS: &[(&str, &[&str])] = &[
     (
         "db",
         &[
-            "db_connect", "db_disconnect", "db_query", "db_cancel", "db_tables", "db_databases", "db_columns", "db_table_columns", "db_struct",
+            "db_connect", "db_connect_cancel", "db_disconnect", "db_query", "db_cancel", "db_tables", "db_databases", "db_columns", "db_table_columns", "db_struct",
             "db_save_password", "db_get_password", "db_forget_password", "ssh_tunnel_open", "ssh_tunnel_close", "write_text_file",
         ],
     ),

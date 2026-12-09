@@ -143,6 +143,7 @@ fn main() {
             pdfedit::pdf_temp_bytes,
             write_text_file,
             db::db_connect,
+            db::db_connect_cancel,
             db::db_disconnect,
             db::db_query,
             db::db_cancel,

@@ -25,10 +25,11 @@ export function confirmDialog(opts: {
   /** Icon nút xác nhận (mặc định: Trash2 khi danger, Check khi không) — vd. <Play /> cho "Chạy trên PROD". */
   icon?: ReactNode;
 }): Promise<boolean> {
-  return new Promise((resolve) => {
+  let req: Req | null = null;
+  const p = new Promise<boolean>((resolve) => {
     // Nếu có hộp cũ chưa trả lời → coi như huỷ nó.
     current?.resolve(false);
-    current = {
+    current = req = {
       title: opts.title ?? t("shell.confirm"),
       message: opts.message,
       confirmLabel: opts.confirmLabel ?? t("shell.delete"),
@@ -38,7 +39,15 @@ export function confirmDialog(opts: {
     };
     emit();
   });
+  if (req) owners.set(req, p);
+  return p;
 }
+
+/** Đóng (= Huỷ) hộp hỏi đang mở nếu nó vẫn là hộp `p` trả về — vd. tab hỏi "đóng tab?" đã bị đóng bằng tay. */
+export function dismissConfirm(p: Promise<boolean>) {
+  if (current && owners.get(current) === p) close(false);
+}
+const owners = new WeakMap<Req, Promise<boolean>>();
 
 function close(ok: boolean) {
   const c = current;

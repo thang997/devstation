@@ -734,7 +734,7 @@ function RepoView({ tab }: { tab: Tab }) {
 
   return (
     <div className="view">
-      <div className="toolbar">
+      <div className="toolbar git-toolbar">
         <RepoSwitcher currentPath={path} />
         <button className="icon-btn" title={tr("git.repoSettings")} onClick={() => openRepoSettings(path)}><Settings /></button>
         <span className="tb-sep" />
@@ -780,7 +780,7 @@ function RepoView({ tab }: { tab: Tab }) {
         >
           <GitMerge /> Merge
         </button>
-        <span className="muted small ellipsis" title={path}>
+        <span className="muted small ellipsis git-upstream" title={status?.upstream ?? path}>
           {status?.upstream ? `→ ${status.upstream}` : status ? tr("git.noUpstream") : ""}
         </span>
         <span className="grow" />

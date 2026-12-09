@@ -268,6 +268,8 @@ export const SftpPanel = memo(function SftpPanel({
 
   useEffect(() => openSession(), [openSession]);
 
+  /** Thư mục mà `entries` đang hiển thị đã tải XONG (để biết danh sách trên màn hình là của thư mục mới). */
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const load = useCallback(async (id: string, path: string) => {
     setLoading(true);
     setErr("");
@@ -278,6 +280,7 @@ export const SftpPanel = memo(function SftpPanel({
       setEntries([]);
     } finally {
       setLoading(false);
+      setLoadedFor(path);
     }
   }, []);
 
@@ -289,10 +292,13 @@ export const SftpPanel = memo(function SftpPanel({
 
   const go = (path: string) => setCwd(path || "/");
 
-  // Tải xong sau khi điều hướng bằng bàn phím → focus hàng đầu / hàng thư mục vừa rời (thư mục rỗng → focus khung).
+  // Tải XONG thư mục vừa mở → focus hàng đầu / hàng thư mục vừa rời (thư mục rỗng → focus khung) để Backspace / ↑↓ dùng
+  // được ngay. Phải chờ `loadedFor` = thư mục đích: effect này chạy cùng lượt vẽ với lúc đổi `cwd`, khi `loading` CHƯA kịp
+  // thành true và danh sách trên màn hình vẫn là thư mục CŨ → trước đây focus nhầm hàng cũ, rồi danh sách bị thay bằng
+  // vòng xoay → mất focus, phải click ra khoảng trống mới bấm Backspace được.
   useEffect(() => {
     const nav = kbdNav.current;
-    if (loading || !nav || nav.path !== cwd) return;
+    if (loading || !nav || nav.path !== cwd || loadedFor !== nav.path) return;
     kbdNav.current = null;
     const list = listRef.current;
     if (!list) return;
@@ -303,7 +309,7 @@ export const SftpPanel = memo(function SftpPanel({
       row.scrollIntoView({ block: "nearest" });
       setSel(row.dataset.name ?? null);
     } else list.focus();
-  }, [loading, cwd]);
+  }, [loading, cwd, loadedFor]);
 
   // Đi theo lệnh `cd` gõ ở terminal. Để phiên sftp tự resolve + kiểm tra (đúng cả path tương đối/symlink);
   // chỉ điều hướng khi thư mục hợp lệ, cd sai thì bỏ qua (không nhảy, không báo lỗi).
@@ -546,6 +552,8 @@ export const SftpPanel = memo(function SftpPanel({
   return (
     <div
       className="sftp-panel"
+      // Nhận focus khi click vào chỗ không bấm được trong panel (thanh tiêu đề, vùng trống) → Backspace vẫn lên thư mục cha.
+      tabIndex={-1}
       onKeyDown={(ev) => {
         // Backspace ở BẤT CỨ đâu trong panel (nút toolbar, khung danh sách, hàng…) → lên thư mục cha; ô nhập giữ Backspace để xoá chữ.
         if (ev.key !== "Backspace" || ev.defaultPrevented || ev.ctrlKey || ev.altKey || ev.metaKey) return;
