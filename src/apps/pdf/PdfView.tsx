@@ -152,16 +152,22 @@ export function PdfTab({ tab }: { tab: Tab }) {
       setPages(p.numPages);
       setState("ready");
       // Vị trí ô chữ ký (để bấm chữ ký trong danh sách → nhảy tới đúng chỗ).
-      void p.getFieldObjects().then((objs) => {
-        fields.current.clear();
-        if (!objs) return;
-        const entries: [string, unknown[]][] = objs instanceof Map ? [...objs.entries()] : Object.entries(objs as Record<string, unknown[]>);
-        for (const [name, arr] of entries) {
-          for (const o of arr as { type?: string; page?: number; rect?: number[] }[]) {
-            if (o.type === "signature" && typeof o.page === "number" && o.rect) fields.current.set(name, { page: o.page, rect: o.rect });
+      // pdf.js không đưa ô chữ ký vào getFieldObjects (và không có khung) → đọc annotation từng trang, lấy ô kiểu "Sig".
+      // File không có biểu mẫu (AcroForm) thì không có ô chữ ký → bỏ qua.
+      fields.current.clear();
+      void (async () => {
+        const info = (await p.getMetadata()).info as { IsAcroFormPresent?: boolean };
+        if (!info?.IsAcroFormPresent) return;
+        for (let n = 1; n <= p.numPages; n++) {
+          if (ctx.current?.pdf !== p) return; // đã mở file khác
+          const annots = (await (await p.getPage(n)).getAnnotations()) as { fieldName?: string; fieldType?: string; rect?: number[] }[];
+          for (const a of annots) {
+            if (a.fieldType === "Sig" && a.fieldName && a.rect && !fields.current.has(a.fieldName)) {
+              fields.current.set(a.fieldName, { page: n - 1, rect: a.rect });
+            }
           }
         }
-      }).catch(() => {});
+      })().catch(() => {});
     } catch (e) {
       const err = e as { name?: string; code?: number; message?: string };
       if (err?.name === "PasswordException") {
