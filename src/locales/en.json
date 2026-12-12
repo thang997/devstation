@@ -1551,7 +1551,10 @@
     "redactDone": "Permanently removed {chars} character(s) and {images} image(s) — opened the new file.",
     "redactVerified": "Re-checked: nothing remains in the selected areas.",
     "redactLeft": "Re-check found {chars} character(s) / {images} image(s) still in the areas: \"{text}\"",
-    "redactLog": "PDF: removed {chars} characters, {images} images → {path}"
+    "redactLog": "PDF: removed {chars} characters, {images} images → {path}",
+    "sigHitLabel": "Signature by {name}: {state}",
+    "sigHitBy": "Signed by: {name}",
+    "sigHitHint": "Click to see signature details"
   },
   "editor": {
     "kgFile": "File",

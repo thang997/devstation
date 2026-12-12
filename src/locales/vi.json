@@ -1551,7 +1551,10 @@
     "redactDone": "Đã xoá vĩnh viễn {chars} ký tự và {images} ảnh — đã mở file mới.",
     "redactVerified": "Đã kiểm lại: không còn gì trong các vùng đã chọn.",
     "redactLeft": "Kiểm lại thấy còn {chars} ký tự / {images} ảnh trong vùng: \"{text}\"",
-    "redactLog": "PDF: đã xoá {chars} ký tự, {images} ảnh → {path}"
+    "redactLog": "PDF: đã xoá {chars} ký tự, {images} ảnh → {path}",
+    "sigHitLabel": "Chữ ký của {name}: {state}",
+    "sigHitBy": "Người ký: {name}",
+    "sigHitHint": "Bấm để xem chi tiết chữ ký"
   },
   "editor": {
     "kgFile": "File",

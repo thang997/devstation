@@ -240,3 +240,28 @@ svg.sig-ic.invalid { color: var(--danger); }
   display: none; align-items: center; justify-content: center; background: var(--danger); color: #fff; border: none; pointer-events: auto; }
 .pdf-redact-x svg.lucide { width: 12px; height: 12px; }
 .pdf-redact-mark:hover .pdf-redact-x { display: inline-flex; }
+
+/* Vùng chữ ký trên trang (như Adobe): rê chuột → viền màu theo trạng thái + ghi chú, bấm → chi tiết chữ ký.
+   Nút trong suốt gắn vào `.page` của pdf.js (PdfView decorate) — pdf.js vẽ lại trang thì gắn lại. */
+.pdfViewer .page > .pdf-sig-hit {
+  position: absolute; z-index: 6; padding: 0; margin: 0; min-width: 0; min-height: 0; display: block;
+  background: transparent; border: 1.5px solid transparent; border-radius: 0; cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+.pdfViewer .page > .pdf-sig-hit:hover, .pdfViewer .page > .pdf-sig-hit:focus-visible { outline: none; box-shadow: none; }
+.pdfViewer .page > .pdf-sig-hit.ok:hover, .pdfViewer .page > .pdf-sig-hit.ok:focus-visible { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.pdfViewer .page > .pdf-sig-hit.warn:hover, .pdfViewer .page > .pdf-sig-hit.warn:focus-visible { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
+.pdfViewer .page > .pdf-sig-hit.bad:hover, .pdfViewer .page > .pdf-sig-hit.bad:focus-visible { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.pdf-sig-hit-tip {
+  position: absolute; left: 0; top: calc(100% + 6px); z-index: 1; display: none; flex-direction: column; gap: 2px;
+  min-width: 220px; max-width: 320px; padding: 7px 10px; text-align: left; white-space: normal;
+  background: var(--bg-2); color: var(--fg); border: 1px solid var(--line); border-radius: 0;
+  box-shadow: var(--shadow-float); font-size: 12px; line-height: 1.4; font-weight: 400; pointer-events: none;
+}
+.pdf-sig-hit-tip.up { top: auto; bottom: calc(100% + 6px); }
+.pdf-sig-hit.ok .pdf-sig-hit-tip b { color: var(--ok); }
+.pdf-sig-hit.warn .pdf-sig-hit-tip b { color: var(--warn); }
+.pdf-sig-hit.bad .pdf-sig-hit-tip b { color: var(--danger); }
+.pdf-sig-hit-hint { color: var(--muted); font-size: 11px; }
+.pdf-sig-hit:hover .pdf-sig-hit-tip, .pdf-sig-hit:focus-visible .pdf-sig-hit-tip { display: flex; }
+.pdf-tab.redacting .pdf-sig-hit { display: none; }

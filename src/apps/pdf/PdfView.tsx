@@ -84,6 +84,10 @@ export function PdfTab({ tab }: { tab: Tab }) {
   const [printing, setPrinting] = useState<{ i: number; n: number } | null>(null);
   const printSignal = useRef({ cancelled: false });
   const fields = useRef(new Map<string, { page: number; rect: number[] }>());
+  /** Tăng khi đã đọc xong vị trí ô chữ ký → vẽ lại vùng chữ ký trên trang. */
+  const [fieldsVer, setFieldsVer] = useState(0);
+  /** Gắn vùng chữ ký (rê chuột / bấm như Adobe) vào một trang vừa vẽ — gọi từ sự kiện pdf.js. */
+  const decorateRef = useRef<(n: number) => void>(() => {});
   const trustVer = useTrustVersion();
   /* Chế độ Xoá nội dung (Redact.tsx): vùng đã chọn, công cụ, cách xử lý ảnh, đang chạy, kết quả lần trước. */
   const [redactOn, setRedactOn] = useState(false);
@@ -142,6 +146,9 @@ export function PdfTab({ tab }: { tab: Tab }) {
       bus.on("scalechanging", () => requestAnimationFrame(() => setViewVer((v) => v + 1)));
       bus.on("rotationchanging", () => requestAnimationFrame(() => setViewVer((v) => v + 1)));
       bus.on("pagesinit", () => setViewVer((v) => v + 1));
+      // pdf.js xoá phần tử lạ trong trang mỗi lần vẽ lại (zoom, xoay) → gắn lại vùng chữ ký.
+      bus.on("pagerendered", (e: { pageNumber: number }) => decorateRef.current(e.pageNumber));
+      bus.on("annotationlayerrendered", (e: { pageNumber: number }) => decorateRef.current(e.pageNumber));
       bus.on("updatefindmatchescount", (e: { matchesCount: { current: number; total: number } }) => setMatches((m) => ({ ...m, ...e.matchesCount })));
       bus.on("updatefindcontrolstate", (e: { state: number; matchesCount?: { current: number; total: number } }) =>
         setMatches({ current: e.matchesCount?.current ?? 0, total: e.matchesCount?.total ?? 0, notFound: e.state === viewerLib.FindState.NOT_FOUND }));
@@ -167,6 +174,7 @@ export function PdfTab({ tab }: { tab: Tab }) {
             }
           }
         }
+        setFieldsVer((v) => v + 1);
       })().catch(() => {});
     } catch (e) {
       const err = e as { name?: string; code?: number; message?: string };
@@ -265,8 +273,10 @@ export function PdfTab({ tab }: { tab: Tab }) {
     finally { setPrinting(null); }
   };
 
+  const fieldOf = (s: SigOut) =>
+    fields.current.get(s.field) ?? [...fields.current.entries()].find(([k]) => k.endsWith(s.field) || s.field.endsWith(k))?.[1];
   const jumpToSig = (s: SigOut) => {
-    const f = fields.current.get(s.field) ?? [...fields.current.entries()].find(([k]) => k.endsWith(s.field) || s.field.endsWith(k))?.[1];
+    const f = fieldOf(s);
     const c = ctx.current;
     if (!f || !c) return;
     c.viewer.scrollPageIntoView({ pageNumber: f.page + 1, destArray: [null, { name: "XYZ" }, f.rect[0] - 20, f.rect[3] + 40, null] });
@@ -276,6 +286,61 @@ export function PdfTab({ tab }: { tab: Tab }) {
     setDetails(null);
     void docBytes(doc).then((b) => openPdfBytes(b.slice(0, s.revEnd), t("pdf.signedVersionTitle", { name: doc.name, signer: s.signer ?? s.field })));
   };
+
+  /* ── Vùng chữ ký trên trang: rê chuột → viền + ghi chú trạng thái, bấm → chi tiết chữ ký (giống Adobe) ──
+     pdf.js không vẽ khung cho ô chữ ký → tự gắn nút trong suốt vào `.page` theo rect của annotation "Sig". */
+  const openDetails = useRef<(s: SigOut) => void>(() => {});
+  openDetails.current = setDetails;
+  useEffect(() => {
+    const c = ctx.current;
+    if (!c || state !== "ready") return;
+    // chữ ký → (trang, khung); bỏ chữ ký ẩn (khung rỗng)
+    const hits = (verify?.signatures ?? []).flatMap((s) => {
+      const f = fieldOf(s);
+      if (!f || f.rect.length < 4 || Math.abs(f.rect[2] - f.rect[0]) < 2 || Math.abs(f.rect[3] - f.rect[1]) < 2) return [];
+      return [{ s, page: f.page + 1, rect: f.rect }];
+    });
+    const decorate = (n: number) => {
+      const pv = c.viewer.getPageView(n - 1) as { div?: HTMLElement; viewport?: { width: number; height: number; convertToViewportPoint(x: number, y: number): number[] } } | undefined;
+      if (!pv?.div || !pv.viewport) return;
+      pv.div.querySelectorAll(":scope > .pdf-sig-hit").forEach((el) => el.remove());
+      const vp = pv.viewport;
+      for (const h of hits) {
+        if (h.page !== n) continue;
+        const [x1, y1] = vp.convertToViewportPoint(h.rect[0], h.rect[1]);
+        const [x2, y2] = vp.convertToViewportPoint(h.rect[2], h.rect[3]);
+        const s = h.s;
+        const lv = s.status === "invalid" ? "bad" : sigWarn(s) ? "warn" : "ok";
+        const who = s.kind === "timestamp" ? t("pdf.docTimestamp") : s.signer ?? s.field;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `pdf-sig-hit ${lv}`;
+        btn.style.left = `${(Math.min(x1, x2) / vp.width) * 100}%`;
+        btn.style.top = `${(Math.min(y1, y2) / vp.height) * 100}%`;
+        btn.style.width = `${(Math.abs(x2 - x1) / vp.width) * 100}%`;
+        btn.style.height = `${(Math.abs(y2 - y1) / vp.height) * 100}%`;
+        btn.setAttribute("aria-label", t("pdf.sigHitLabel", { name: who, state: sigStateText(s) }));
+        const tip = document.createElement("span");
+        tip.className = "pdf-sig-hit-tip";
+        // khung ở nửa dưới trang → ghi chú hiện phía trên
+        if (Math.min(y1, y2) > vp.height / 2) tip.classList.add("up");
+        const b = document.createElement("b");
+        b.textContent = sigStateText(s);
+        const line = document.createElement("span");
+        line.textContent = t("pdf.sigHitBy", { name: who });
+        const hint = document.createElement("span");
+        hint.className = "pdf-sig-hit-hint";
+        hint.textContent = t("pdf.sigHitHint");
+        tip.append(b, line, hint);
+        btn.append(tip);
+        btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openDetails.current(s); });
+        pv.div.append(btn);
+      }
+    };
+    decorateRef.current = decorate;
+    for (let n = 1; n <= c.pdf.numPages; n++) decorate(n);
+    return () => { decorateRef.current = () => {}; };
+  }, [verify, fieldsVer, state]);
 
   const setDefault = () => setDefaultPdfApp(doc?.path || undefined);
 
@@ -345,7 +410,7 @@ export function PdfTab({ tab }: { tab: Tab }) {
   ];
 
   return (
-    <div className="pdf-tab" ref={rootRef}>
+    <div className={`pdf-tab ${redactOn ? "redacting" : ""}`} ref={rootRef}>
       <div className="pdf-toolbar toolbar">
         <button className={`icon-btn ${side ? "on" : ""}`} title={tr("pdf.sidePanel")} aria-label={tr("pdf.sidePanel")} onClick={() => setSide(side ? null : "thumbs")}><PanelLeft /></button>
         <span className="pdf-sep" />
@@ -634,6 +699,13 @@ function Outline({ pdf, link }: { pdf: PDFDocumentProxy; link: Ctx["link"] }) {
 
 /* ───────────────── Danh sách chữ ký ───────────────── */
 
+/** Trạng thái một chữ ký bằng chữ (danh sách chữ ký + ghi chú khi rê chuột vào vùng chữ ký trên trang). */
+function sigStateText(s: SigOut, tr: (k: TKey, p?: Record<string, string | number>) => string = t) {
+  return s.revoked ? tr("pdf.stRevoked") : s.docmdpViolation ? tr("pdf.stDocmdp") : s.status === "invalid" ? tr("pdf.stInvalid")
+    : s.weakHash && s.trusted ? tr("pdf.stWeak", { alg: s.weakHash }) : s.status === "unknown" ? tr("pdf.stUnknown")
+    : s.unsafeChanges ? tr("pdf.stValidModified") : tr("pdf.stValid");
+}
+
 function SigList({ verify, verifying, onPick, onOpen }: { verify: VerifyOut | null; verifying: boolean; onPick: (s: SigOut) => void; onOpen: (s: SigOut) => void }) {
   const tr = useT();
   if (!verify) return verifying ? <Loading variant="row" label={tr("pdf.verifying")} /> : null;
@@ -653,7 +725,7 @@ function SigList({ verify, verifying, onPick, onOpen }: { verify: VerifyOut | nu
             {s.reason ? ` · ${s.reason}` : ""}
           </div>
           <div className="small pdf-sig-state">
-            {s.revoked ? tr("pdf.stRevoked") : s.docmdpViolation ? tr("pdf.stDocmdp") : s.status === "invalid" ? tr("pdf.stInvalid") : s.weakHash && s.trusted ? tr("pdf.stWeak", { alg: s.weakHash }) : s.status === "unknown" ? tr("pdf.stUnknown") : s.unsafeChanges ? tr("pdf.stValidModified") : tr("pdf.stValid")}
+            {sigStateText(s, tr)}
             {s.modifiedAfter && !s.unsafeChanges && <span className="muted"> · <FileClock className="inline-ic" />{tr("pdf.stUpdatedAfter")}</span>}
           </div>
           <button className="link-btn small" onClick={(e) => { e.stopPropagation(); onOpen(s); }}>{tr("pdf.details")}</button>
